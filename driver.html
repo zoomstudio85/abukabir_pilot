@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>أبوكبير أسهل بكتير — شاشة السائق والمركبة</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --ink: #f8fafc; --muted: #94a3b8;
+    --brand: #f59e0b; --ok: #10b981; --warn: #ef4444; --border: #334155;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 40px; }
+  header {
+    background: #111827; border-bottom: 1px solid var(--border); padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  input, select {
+    width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+    background: #0f172a; color: #fff; font-size: .95rem; margin-bottom: 10px;
+  }
+  .btn {
+    width: 100%; border: none; border-radius: 14px; padding: 14px; font-weight: 800;
+    font-size: 1rem; cursor: pointer; margin-bottom: 8px;
+  }
+  .btn-gold { background: var(--brand); color: #0f172a; }
+  .btn-green { background: var(--ok); color: #052e16; }
+  .btn-red { background: var(--warn); color: #fff; }
+  .btn-voice {
+    background: #7f1d1d; color: #fecaca; border: 1.5px solid #f87171; border-radius: 14px;
+    padding: 14px; font-weight: 800; font-size: 1rem; width: 100%; cursor: pointer;
+  }
+  .btn-voice.recording { background: #dc2626; color: #fff; }
+  #driver-map { height: 220px; width: 100%; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; z-index: 1; }
+  .order-box { background: #0f172a; border: 1.5px solid var(--brand); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  .voice-list { max-height: 180px; overflow-y: auto; }
+  .voice-item { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="font-weight:800;">🛺 شاشة السائق — أبوكبير أسهل بكتير</div>
+  <span id="online-pill" style="font-size:.8rem;color:var(--muted);">غير متصل</span>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div style="font-weight:800;margin-bottom:8px;">دخول بيوزر المركبة</div>
+    <input type="text" id="drv-user" placeholder="مثال: @tk_ahmed01 أو @tr_tarek02" value="@tk_ahmed01" />
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn btn-green" onclick="setOnline(true)">🟢 أونلاين (استقبال)</button>
+      <button class="btn btn-red" onclick="setOnline(false)">🔴 أوفلاين</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:800;margin-bottom:8px;">🗺️ خريطة المشوار في أبوكبير</div>
+    <div id="driver-map"></div>
+
+    <div class="order-box">
+      <div style="font-weight:800;color:var(--brand);" id="drv-order-id">طلب وارد جاهز للتجربة: ORD-9476</div>
+      <div style="font-size:.88rem;margin-top:4px;" id="drv-order-route">من: شارع المحطة • إلى: موقف أبوكبير العمومي</div>
+      <div style="font-size:.84rem;color:#cbd5e1;margin-top:2px;" id="drv-order-meta">الأجرة: 20 ج • الدفع: نقدي (كاش)</div>
+      <div style="font-size:.84rem;color:var(--ok);font-weight:700;margin-top:6px;" id="drv-stage-label">المرحلة الحالية: بانتظار قبول الطلب</div>
+    </div>
+
+    <button class="btn btn-gold" onclick="updateStage('تم قبول الطلب — متجه للعميل')">1️⃣ قبول الطلب والبدء</button>
+    <button class="btn btn-green" onclick="updateStage('تم استلام الراكب — في الطريق للوجهة')">2️⃣ تم استلام الراكب / الحمولة</button>
+    <button class="btn btn-gold" onclick="updateStage('تم الوصول وإنهاء المشوار بنجاح')">3️⃣ إنهاء الرحلة</button>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:800;margin-bottom:6px;">🎤 تواصل صوتي سريع (نوت فويس — بدون كتابة)</div>
+    <p style="font-size:.8rem;color:var(--muted);margin:0 0 10px;">اضغط وسجّل رسالتك الصوتية مباشرة للعميل أو الإدارة.</p>
+    <button class="btn-voice" id="drv-voice-btn" onclick="toggleDrvVoice()">🎤 اضغط لتسجيل نوت فويس</button>
+    <div id="drv-voice-st" style="font-size:.8rem;color:#fca5a5;margin:8px 0;font-weight:700;"></div>
+    <div class="voice-list" id="drv-voice-list"></div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPjHpme6h3aVWMvI5K_5qWx7pKmSdJNGa1Y9U9J7buOHqbVSGZie5NoPxCl3pDCFZjZw/exec";
+const ABUKABIR_CENTER = [30.7235, 31.6635];
+let dMap = null, dMarker = null;
+let mr = null, chunks = [], rec = false;
+
+function initDMap() {
+  if (!window.L) return;
+  dMap = L.map("driver-map").setView(ABUKABIR_CENTER, 15);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(dMap);
+  dMarker = L.marker(ABUKABIR_CENTER).addTo(dMap).bindPopup("موقع المركبة في أبوكبير").openPopup();
+}
+
+async function setOnline(isOn) {
+  const u = document.getElementById("drv-user").value.trim() || "@tk_driver";
+  const pill = document.getElementById("online-pill");
+  pill.textContent = isOn ? `أونلاين (${u})` : "أوفلاين";
+  pill.style.color = isOn ? "#10b981" : "#ef4444";
+
+  if (isOn) {
+    try {
+      const res = await fetch(`${SCRIPT_URL}?sheet=Orders`);
+      const orders = await res.json();
+      if (Array.isArray(orders) && orders.length) {
+        const last = orders[orders.length - 1];
+        document.getElementById("drv-order-id").textContent = `طلب وارد: ${last.ID || "ORD"} • موبايل: ${last.CustomerPhone || ""}`;
+        document.getElementById("drv-order-route").textContent = `من: ${last.Pickup || ""} • إلى: ${last.Dropoff || ""}`;
+        document.getElementById("drv-order-meta").textContent = `الأجرة: ${last.Price || ""} • الدفع: ${last.Payment || ""}`;
+      }
+    } catch (e) {}
+  }
+}
+
+function updateStage(label) {
+  document.getElementById("drv-stage-label").textContent = "المرحلة الحالية: " + label;
+  if (dMarker) {
+    const nextPt = [30.7258, 31.6660];
+    dMarker.setLatLng(nextPt).bindPopup(label).openPopup();
+    dMap?.panTo(nextPt);
+  }
+}
+
+async function toggleDrvVoice() {
+  const btn = document.getElementById("drv-voice-btn");
+  const st = document.getElementById("drv-voice-st");
+  if (!rec) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mr = new MediaRecorder(stream);
+      chunks = [];
+      mr.ondataavailable = e => chunks.push(e.data);
+      mr.onstop = () => {
+        const blob = new Blob(chunks, { type: "audio/webm" });
+        const url = URL.createObjectURL(blob);
+        const u = document.getElementById("drv-user").value.trim() || "السائق";
+        document.getElementById("drv-voice-list").innerHTML =
+          `<div class="voice-item"><div style="font-size:.78rem;color:#fbbf24;font-weight:700;">${u} • ${new Date().toLocaleTimeString("ar-EG")}</div><audio controls src="${url}" style="width:100%;height:34px;margin-top:6px;"></audio></div>` +
+          document.getElementById("drv-voice-list").innerHTML;
+        st.textContent = "تم حفظ النوت فويس وجاهز للتشغيل.";
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mr.start();
+      rec = true;
+      btn.classList.add("recording");
+      btn.textContent = "⏹ إيقاف التسجيل الآن";
+      st.textContent = "جاري التسجيل... اتكلم بوضوح";
+    } catch (e) {
+      st.textContent = "تعذر تشغيل الميكروفون — تأكد من السماح بالمايك.";
+    }
+  } else {
+    mr?.stop();
+    rec = false;
+    btn.classList.remove("recording");
+    btn.textContent = "🎤 اضغط لتسجيل نوت فويس";
+  }
+}
+
+window.addEventListener("load", initDMap);
+</script>
+</body>
+</html>

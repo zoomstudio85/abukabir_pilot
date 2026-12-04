@@ -6,13 +6,8 @@
 <title>أبوكبير أسهل بكتير — لوحة الإدارة والمركبات</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --ink: #f8fafc;
-    --muted: #94a3b8;
-    --brand: #f59e0b;
-    --ok: #10b981;
-    --border: #334155;
+    --bg: #0f172a; --card: #1e293b; --ink: #f8fafc; --muted: #94a3b8;
+    --brand: #f59e0b; --ok: #10b981; --border: #334155;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--ink); }
@@ -20,37 +15,30 @@
     position: fixed; inset: 0; background: var(--bg); z-index: 99;
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;
   }
-  .lock-box {
-    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-    padding: 24px; width: 100%; max-width: 380px;
-  }
+  .lock-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; width: 100%; max-width: 380px; }
   input, select {
     width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
     background: #0f172a; color: #fff; font-size: .92rem; margin-bottom: 12px;
   }
   .btn {
     background: var(--brand); color: #0f172a; border: none; border-radius: 12px;
-    padding: 11px 16px; font-weight: 800; cursor: pointer; font-size: .9rem;
+    padding: 11px 16px; font-weight: 800; cursor: pointer; font-size: .9rem; text-decoration: none; display: inline-block;
   }
   .btn-sm { padding: 6px 10px; font-size: .78rem; border-radius: 8px; }
   .btn-ghost { background: #334155; color: #fff; }
-
   header {
-    background: #111827; border-bottom: 1px solid var(--border);
-    padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: #111827; border-bottom: 1px solid var(--border); padding: 14px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 18px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
   .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
   .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--brand); margin-top: 4px; }
-
   .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; }
   .tab-btn.active { background: var(--brand); color: #0f172a; border-color: var(--brand); }
-
   .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
   .panel.active { display: block; }
-
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: .86rem; }
   th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
@@ -71,11 +59,12 @@
 </div>
 
 <header>
-  <div style="font-weight:800;font-size:1.05rem;">⚙️ إدارة أبوكبير أسهل بكتير — الطلبات والمركبات</div>
-  <div style="display:flex;align-items:center;gap:10px;">
+  <div style="font-weight:800;font-size:1.05rem;">⚙️ إدارة أبوكبير أسهل بكتير</div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
     <span id="sync-status" style="font-size:.8rem;color:var(--ok);">متصل بالشيت</span>
     <button class="btn btn-sm" onclick="refreshAll()">تحديث الآن</button>
-    <a class="btn btn-sm btn-ghost" style="text-decoration:none;" href="index.html" target="_blank">فتح واجهة العميل</a>
+    <a class="btn btn-sm btn-ghost" href="driver.html" target="_blank">شاشة السائق</a>
+    <a class="btn btn-sm btn-ghost" href="index.html" target="_blank">واجهة العميل</a>
   </div>
 </header>
 
@@ -191,12 +180,11 @@ async function refreshAll() {
     ]);
     const orders = await ordersRes.json();
     const drivers = await driversRes.json();
-
     renderOrders(Array.isArray(orders) ? orders : []);
     renderDriversTable(Array.isArray(drivers) ? drivers : []);
     document.getElementById("sync-status").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
   } catch (e) {
-    document.getElementById("sync-status").textContent = "تعذر الجلب — تأكد من نشر Apps Script كـ Anyone";
+    document.getElementById("sync-status").textContent = "تعذر الجلب — تحقق من نشر Apps Script";
   }
 }
 
@@ -249,16 +237,12 @@ async function registerDriver() {
     alert("من فضلك أكمل بيانات السائق والمركبة.");
     return;
   }
-
   const msg = document.getElementById("drv-msg");
   msg.textContent = "جاري الحفظ...";
   try {
     await fetch(SCRIPT_URL, {
       method: "POST",
-      body: JSON.stringify({
-        action: "register_driver",
-        name, phone, vehicleType, plateNumber
-      })
+      body: JSON.stringify({ action: "register_driver", name, phone, vehicleType, plateNumber })
     });
     msg.textContent = "تم حفظ بيانات المركبة في شيت Drivers بنجاح!";
     document.getElementById("drv-name").value = "";
