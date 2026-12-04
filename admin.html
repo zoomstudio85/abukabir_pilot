@@ -3,57 +3,66 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>أبوكبير أسهل بكتير — لوحة الإدارة والمركبات</title>
+<title>أبوكبير أسهل بكتير — لوحة التحكم الكاملة</title>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --ink: #f8fafc; --muted: #94a3b8;
-    --brand: #f59e0b; --ok: #10b981; --border: #334155;
+    --brand: #f59e0b; --ok: #10b981; --warn: #ef4444; --info: #38bdf8; --border: #334155;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 40px; }
   #lock-screen {
     position: fixed; inset: 0; background: var(--bg); z-index: 99;
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;
   }
   .lock-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; width: 100%; max-width: 380px; }
-  input, select {
-    width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
-    background: #0f172a; color: #fff; font-size: .92rem; margin-bottom: 12px;
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+    background: #0f172a; color: #fff; font-size: .9rem; margin-bottom: 10px;
   }
+  label { display: block; font-size: .8rem; color: #cbd5e1; font-weight: 700; margin-bottom: 4px; }
   .btn {
     background: var(--brand); color: #0f172a; border: none; border-radius: 12px;
-    padding: 11px 16px; font-weight: 800; cursor: pointer; font-size: .9rem; text-decoration: none; display: inline-block;
+    padding: 10px 14px; font-weight: 800; cursor: pointer; font-size: .88rem; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
   }
-  .btn-sm { padding: 6px 10px; font-size: .78rem; border-radius: 8px; }
+  .btn-sm { padding: 6px 9px; font-size: .76rem; border-radius: 8px; }
+  .btn-ok { background: var(--ok); color: #052e16; }
+  .btn-warn { background: var(--warn); color: #fff; }
   .btn-ghost { background: #334155; color: #fff; }
   header {
     background: #111827; border-bottom: 1px solid var(--border); padding: 14px 20px;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 18px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-  .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--brand); margin-top: 4px; }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
+  .stat-val { font-size: 1.45rem; font-weight: 800; color: var(--brand); margin-top: 4px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
   .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; }
   .tab-btn.active { background: var(--brand); color: #0f172a; border-color: var(--brand); }
   .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
   .panel.active { display: block; }
   .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: .86rem; }
-  th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-  th { color: var(--brand); background: rgba(15,23,42,.5); }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; vertical-align: middle; }
+  th { color: var(--brand); background: rgba(15,23,42,.6); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .thumb { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #0f172a; }
+  .badge { padding: 3px 8px; border-radius: 999px; font-size: .74rem; font-weight: 800; display: inline-block; }
+  .b-active { background: #064e3b; color: #6ee7b7; }
+  .b-frozen { background: #7f1d1d; color: #fecaca; }
+  .b-review { background: #78350f; color: #fde68a; }
+  .preview-box { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; background: #0f172a; padding: 8px; border-radius: 12px; border: 1px dashed var(--border); }
 </style>
 </head>
 <body>
 
 <div id="lock-screen">
   <div class="lock-box">
-    <h2 style="margin:0 0 8px;">🔐 لوحة تحكم أبوكبير أسهل بكتير</h2>
-    <p style="color:var(--muted);font-size:.85rem;margin:0 0 14px;">مخصصة للإدارة ومتابعة الطلبات والمركبات</p>
-    <input type="password" id="pin-input" placeholder="أدخل الرقم السري (الافتراضي: 2026)" />
-    <button class="btn" style="width:100%;" onclick="unlock()">دخول للوحة التحكم</button>
+    <h2 style="margin:0 0 8px;">🔐 لوحة التحكم الكاملة — أبوكبير أسهل بكتير</h2>
+    <p style="color:var(--muted);font-size:.85rem;margin:0 0 14px;">تحكم كامل بالسائقين والصور واليوزر والتسعيرة والطلبات</p>
+    <input type="password" id="pin-input" placeholder="أدخل الرقم السري (الافتراضي: 2026)" onkeydown="if(event.key==='Enter')unlock()" />
+    <button class="btn" style="width:100%;justify-content:center;" onclick="unlock()">دخول للوحة التحكم</button>
     <div id="lock-err" style="color:#f87171;font-size:.82rem;margin-top:8px;"></div>
   </div>
 </div>
@@ -61,7 +70,7 @@
 <header>
   <div style="font-weight:800;font-size:1.05rem;">⚙️ إدارة أبوكبير أسهل بكتير</div>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-    <span id="sync-status" style="font-size:.8rem;color:var(--ok);">متصل بالشيت</span>
+    <span id="sync-status" style="font-size:.8rem;color:var(--ok);">جاهز</span>
     <button class="btn btn-sm" onclick="refreshAll()">تحديث الآن</button>
     <a class="btn btn-sm btn-ghost" href="driver.html" target="_blank">شاشة السائق</a>
     <a class="btn btn-sm btn-ghost" href="index.html" target="_blank">واجهة العميل</a>
@@ -70,19 +79,144 @@
 
 <div class="wrap">
   <div class="stats">
-    <div class="stat-card"><div style="color:var(--muted);font-size:.82rem;">إجمالي الطلبات المسجلة</div><div class="stat-val" id="st-orders">0</div></div>
-    <div class="stat-card"><div style="color:var(--muted);font-size:.82rem;">طلبات قيد الانتظار</div><div class="stat-val" id="st-pending">0</div></div>
-    <div class="stat-card"><div style="color:var(--muted);font-size:.82rem;">طلبات تسجيل المركبات</div><div class="stat-val" id="st-drivers">0</div></div>
-    <div class="stat-card"><div style="color:var(--muted);font-size:.82rem;">رابط Google Sheet</div><div style="font-size:.82rem;margin-top:8px;"><a style="color:#38bdf8;" href="https://docs.google.com/spreadsheets/d/1H-Ncw6BA1NSwcPgtn3E2YWKj4onIf1IMjgjN-RmRB8w/edit" target="_blank">فتح الشيت المباشر ↗</a></div></div>
+    <div class="stat-card"><div style="color:var(--muted);font-size:.8rem;">إجمالي الطلبات</div><div class="stat-val" id="st-orders">0</div></div>
+    <div class="stat-card"><div style="color:var(--muted);font-size:.8rem;">سائقون نشطون</div><div class="stat-val" id="st-active-drv">0</div></div>
+    <div class="stat-card"><div style="color:var(--muted);font-size:.8rem;">سائقون مجمدون</div><div class="stat-val" id="st-frozen-drv">0</div></div>
+    <div class="stat-card"><div style="color:var(--muted);font-size:.8rem;">Google Sheet</div><div style="font-size:.82rem;margin-top:8px;"><a style="color:var(--info);" href="https://docs.google.com/spreadsheets/d/1H-Ncw6BA1NSwcPgtn3E2YWKj4onIf1IMjgjN-RmRB8w/edit" target="_blank">فتح الشيت المباشر ↗</a></div></div>
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="openPanel('p-orders', this)">📋 الطلبات الواردة</button>
-    <button class="tab-btn" onclick="openPanel('p-drivers', this)">🛺 المركبات وتسجيل سائق جديد</button>
-    <button class="tab-btn" onclick="openPanel('p-zones', this)">🗺️ تسعيرة مناطق أبوكبير</button>
+    <button class="tab-btn active" onclick="openPanel('p-drivers', this)">🛺 إدارة السائقين والصور واليوزر</button>
+    <button class="tab-btn" onclick="openPanel('p-pricing', this)">💰 التحكم في التسعيرة</button>
+    <button class="tab-btn" onclick="openPanel('p-orders', this)">📋 الطلبات الواردة</button>
+    <button class="tab-btn" onclick="openPanel('p-ads', this)">📢 الإعلانات والأنشطة</button>
   </div>
 
-  <div id="p-orders" class="panel active">
+  <div id="p-drivers" class="panel active">
+    <div class="grid-2">
+      <div>
+        <h3 style="margin-top:0;color:var(--brand);" id="drv-form-title">➕ إضافة سائق / مركبة جديدة</h3>
+        <input type="hidden" id="drv-edit-index" value="-1" />
+
+        <label>اسم السائق بالكامل</label>
+        <input type="text" id="drv-name" placeholder="مثال: خالد محمد علي" />
+
+        <label>يوزر السائق (من عندك مباشرة)</label>
+        <input type="text" id="drv-user" placeholder="مثال: @tk_khaled09 أو khaled_abukabir" />
+
+        <label>رقم الموبايل / واتساب</label>
+        <input type="tel" id="drv-phone" placeholder="010xxxxxxxx" />
+
+        <label>نوع المركبة</label>
+        <select id="drv-type">
+          <option value="توكتوك">توكتوك</option>
+          <option value="تروسيكل">تروسيكل بضائع</option>
+          <option value="عربية نقل">عربية نقل بضائع/أثاث</option>
+          <option value="ملاكي">ملاكي</option>
+        </select>
+
+        <label>رقم اللوحة / كود المركبة</label>
+        <input type="text" id="drv-plate" placeholder="مثال: ر ق أ 4321 أو كود 1115" />
+
+        <label>حالة السائق</label>
+        <select id="drv-status">
+          <option value="نشط">نشط (يظهر للعملاء ويستقبل طلبات)</option>
+          <option value="مجمد">مجمد (موقوف مؤقتاً من استقبال الطلبات)</option>
+          <option value="مراجعة">قيد المراجعة</option>
+        </select>
+
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:6px 0 12px;">
+          <input type="checkbox" id="drv-trusted" style="width:18px;height:18px;margin:0;" checked />
+          <span>أسطى معتمد (مناسب لتوصيل طلاب الدروس)</span>
+        </label>
+
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label>صورة السائق (من الجهاز)</label>
+            <input type="file" id="drv-photo-file" accept="image/*" onchange="handlePhotoUpload(event, 'driver')" />
+            <input type="text" id="drv-photo-url" placeholder="أو ضع رابط صورة السائق" oninput="syncManualPhoto('driver')" />
+          </div>
+          <div>
+            <label>صورة المركبة (من الجهاز)</label>
+            <input type="file" id="veh-photo-file" accept="image/*" onchange="handlePhotoUpload(event, 'vehicle')" />
+            <input type="text" id="veh-photo-url" placeholder="أو ضع رابط صورة المركبة" oninput="syncManualPhoto('vehicle')" />
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <img id="prev-drv-img" class="thumb" src="" alt="سائق" />
+          <span style="font-size:.78rem;color:#cbd5e1;">صورة السائق</span>
+          <img id="prev-veh-img" class="thumb" src="" alt="مركبة" />
+          <span style="font-size:.78rem;color:#cbd5e1;">صورة المركبة</span>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" style="flex:1;justify-content:center;" onclick="saveDriver()">💾 حفظ بيانات السائق</button>
+          <button class="btn btn-ghost" onclick="resetDriverForm()">تفريغ الحقول</button>
+        </div>
+        <div id="drv-msg" style="margin-top:8px;font-size:.84rem;color:var(--ok);font-weight:700;"></div>
+      </div>
+
+      <div>
+        <h3 style="margin-top:0;">قائمة السائقين والمركبات (تحكم فوري)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>السائق</th><th>المركبة</th><th>اليوزر</th><th>الموبايل</th><th>اللوحة</th><th>الحالة</th><th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="drivers-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="p-pricing" class="panel">
+    <h3 style="margin-top:0;color:var(--brand);">💰 التحكم الكامل في تسعيرة المشاوير داخل أبوكبير</h3>
+    <p style="font-size:.84rem;color:var(--muted);margin-top:0;">أي تعديل تحفظه هنا ينعكس فوراً على حاسبة الأجرة في شاشة العميل على نفس المتصفح/الجهاز.</p>
+
+    <div class="grid-2">
+      <div style="background:#0f172a;padding:14px;border-radius:14px;border:1px solid var(--border);">
+        <h4 style="margin:0 0 10px;">أسعار بداية الرحلة حسب المركبة (بالجنيه)</h4>
+        <label>🛺 سعر بداية التوكتوك</label>
+        <input type="number" id="pr-toktok" value="15" min="1" />
+
+        <label>🛵 سعر بداية التروسيكل</label>
+        <input type="number" id="pr-tuktuk-cargo" value="35" min="1" />
+
+        <label>🚚 سعر بداية عربية النقل</label>
+        <input type="number" id="pr-van" value="120" min="1" />
+
+        <label>🚗 سعر بداية الملاكي</label>
+        <input type="number" id="pr-car" value="40" min="1" />
+      </div>
+
+      <div style="background:#0f172a;padding:14px;border-radius:14px;border:1px solid var(--border);">
+        <h4 style="margin:0 0 10px;">إضافات وخصومات الاشتراك والتسعيرة</h4>
+        <label>🎒 إضافة توصيل الأولاد للدروس (جنيه)</label>
+        <input type="number" id="pr-lessons-extra" value="5" min="0" />
+
+        <label>🔀 تكلفة تعديل خط السير أثناء الرحلة (جنيه)</label>
+        <input type="number" id="pr-route-change" value="10" min="0" />
+
+        <label>📅 نسبة خصم الاشتراك الأسبوعي (%)</label>
+        <input type="number" id="pr-weekly-disc" value="10" min="0" max="80" />
+
+        <label>🗓️ نسبة خصم الاشتراك الشهري (%)</label>
+        <input type="number" id="pr-monthly-disc" value="20" min="0" max="80" />
+      </div>
+    </div>
+
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-ok" onclick="savePricing()">✅ حفظ التسعيرة وتطبيقها على واجهة العميل</button>
+      <button class="btn btn-ghost" onclick="resetPricingDefault()">استعادة التسعيرة الافتراضية</button>
+    </div>
+    <div id="pricing-msg" style="margin-top:10px;font-size:.86rem;font-weight:700;color:var(--ok);"></div>
+  </div>
+
+  <div id="p-orders" class="panel">
     <h3 style="margin-top:0;">جدول طلبات العملاء (من ورقة Orders)</h3>
     <div class="table-wrap">
       <table>
@@ -99,67 +233,103 @@
     </div>
   </div>
 
-  <div id="p-drivers" class="panel">
+  <div id="p-ads" class="panel">
+    <h3 style="margin-top:0;color:var(--brand);">📢 إدارة الإعلانات المميزة في واجهة العميل</h3>
     <div class="grid-2">
       <div>
-        <h3 style="margin-top:0;">إضافة / تسجيل سائق ومركبة جديدة</h3>
-        <label>اسم السائق</label>
-        <input type="text" id="drv-name" placeholder="مثال: خالد محمد علي" />
-        <label>رقم الموبايل / واتساب</label>
-        <input type="tel" id="drv-phone" placeholder="010xxxxxxxx" />
-        <label>نوع المركبة</label>
-        <select id="drv-type">
-          <option value="توكتوك">توكتوك (يوزر مقترح @tk_...)</option>
-          <option value="تروسيكل">تروسيكل (يوزر مقترح @tr_...)</option>
-          <option value="عربية نقل">عربية نقل (يوزر مقترح @vn_...)</option>
-          <option value="ملاكي">ملاكي (يوزر مقترح @cr_...)</option>
-        </select>
-        <label>رقم اللوحة / كود المركبة</label>
-        <input type="text" id="drv-plate" placeholder="مثال: ر ق أ 4321" />
-        <button class="btn" style="width:100%;" onclick="registerDriver()">حفظ المركبة في شيت Drivers</button>
-        <div id="drv-msg" style="margin-top:8px;font-size:.84rem;color:var(--ok);"></div>
+        <label>تصنيف الإعلان</label>
+        <input type="text" id="ad-new-cat" placeholder="مثال: مطاعم ومشويات" />
+        <label>عنوان الإعلان</label>
+        <input type="text" id="ad-new-title" placeholder="مثال: كشري ومشويات المدينة — شارع البحر" />
+        <label>وصف العرض</label>
+        <textarea id="ad-new-desc" rows="2" placeholder="اكتب تفاصيل الخصم أو التوصيل..."></textarea>
+        <label>اسم المكان عند الضغط على "اطلب مركبة للمكان"</label>
+        <input type="text" id="ad-new-place" placeholder="مثال: مشويات المدينة - شارع البحر" />
+        <button class="btn" onclick="addCustomAd()">➕ إضافة الإعلان للبانر</button>
+        <div id="ad-admin-msg" style="margin-top:8px;color:var(--ok);font-weight:700;font-size:.84rem;"></div>
       </div>
-
       <div>
-        <h3 style="margin-top:0;">المركبات المسجلة في الشيت</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>التاريخ</th><th>الاسم</th><th>الموبايل</th><th>النوع</th><th>اللوحة</th><th>الحالة</th></tr>
-            </thead>
-            <tbody id="drivers-tbody">
-              <tr><td colspan="6">جاري التحميل...</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <h4 style="margin-top:0;">الإعلانات الحالية</h4>
+        <div id="admin-ads-list"></div>
       </div>
     </div>
-  </div>
-
-  <div id="p-zones" class="panel">
-    <h3 style="margin-top:0;">مرجع أسعار المشاوير التقريبية داخل أبوكبير</h3>
-    <table>
-      <thead><tr><th>المسار</th><th>توكتوك</th><th>تروسيكل</th><th>ملاكي</th></tr></thead>
-      <tbody>
-        <tr><td>داخل وسط المدينة / شارع المحطة</td><td>15 - 20 ج</td><td>35 ج</td><td>40 ج</td></tr>
-        <tr><td>موقف الزقازيق ↔ الطريق الدائري</td><td>20 - 25 ج</td><td>45 ج</td><td>50 ج</td></tr>
-        <tr><td>توصيل درس / مدرسة (مشوار فردي)</td><td>20 ج</td><td>—</td><td>45 ج</td></tr>
-      </tbody>
-    </table>
   </div>
 </div>
 
 <script>
 const ADMIN_PIN = "2026";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPjHpme6h3aVWMvI5K_5qWx7pKmSdJNGa1Y9U9J7buOHqbVSGZie5NoPxCl3pDCFZjZw/exec";
-let pollTimer = null;
+const STORAGE_KEYS = {
+  drivers: "abukabir_drivers_v5",
+  pricing: "abukabir_pricing_v5",
+  ads: "abukabir_ads_v5"
+};
+
+const DEFAULT_DRIVERS = [
+  { name: "الأسطى أحمد منصور", user: "@tk_ahmed01", phone: "01011112221", vehicle: "توكتوك", plate: "ط س ب 102", status: "نشط", trusted: true, extra: 5, driverPhoto: "", vehiclePhoto: "" },
+  { name: "محمود السيد", user: "@tk_mahmoud04", phone: "01011112222", vehicle: "توكتوك", plate: "د ر ق 408", status: "نشط", trusted: false, extra: 0, driverPhoto: "", vehiclePhoto: "" },
+  { name: "طارق عبدالعزيز", user: "@tr_tarek02", phone: "01011112223", vehicle: "تروسيكل", plate: "كود 205", status: "نشط", trusted: true, extra: 10, driverPhoto: "", vehiclePhoto: "" },
+  { name: "سيد حسن", user: "@vn_sayed01", phone: "01011112224", vehicle: "عربية نقل", plate: "ن ق ل 881", status: "نشط", trusted: true, extra: 20, driverPhoto: "", vehiclePhoto: "" },
+  { name: "مصطفى إبراهيم", user: "@cr_mostafa03", phone: "01011112225", vehicle: "ملاكي", plate: "م ص ر 554", status: "نشط", trusted: true, extra: 10, driverPhoto: "", vehiclePhoto: "" }
+];
+
+const DEFAULT_PRICING = {
+  toktok: 15,
+  tuktukCargo: 35,
+  van: 120,
+  car: 40,
+  lessonsExtra: 5,
+  routeChange: 10,
+  weeklyDisc: 10,
+  monthlyDisc: 20
+};
+
+const DEFAULT_ADS = [
+  { cat: "مطاعم ومشويات", proof: "🔥 عرض نشط • زر توصيل مباشر", title: "مطعم ومشويات السلطان — شارع المحطة", desc: "خصم 15% على وجبات العائلات + توصيل سريع لأي مكان في أبوكبير.", place: "مطعم السلطان - شارع المحطة" },
+  { cat: "سناتر تعليمية", proof: "🎒 مناسب لأولياء الأمور", title: "سنتر الأوائل التعليمي — أبوكبير", desc: "حجز مجموعات المراحل الدراسية بأسعار مخفضة وتنسيق مواعيد الدروس.", place: "سنتر الأوائل - أبوكبير" },
+  { cat: "صيدليات وخدمات", proof: "⚡ استجابة سريعة", title: "صيدليات الشفاء — خدمة 24 ساعة", desc: "توفير الأدوية والمستلزمات الطبية وتوصيلها لباب البيت داخل المدينة.", place: "صيدلية الشفاء - أبوكبير" }
+];
+
+let tempDrvPhoto = "";
+let tempVehPhoto = "";
+
+function getDrivers() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.drivers);
+    return raw ? JSON.parse(raw) : DEFAULT_DRIVERS.slice();
+  } catch (e) { return DEFAULT_DRIVERS.slice(); }
+}
+
+function setDrivers(list) {
+  localStorage.setItem(STORAGE_KEYS.drivers, JSON.stringify(list));
+  renderDriversTable();
+  updateStats();
+}
+
+function getPricing() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.pricing);
+    return raw ? { ...DEFAULT_PRICING, ...JSON.parse(raw) } : { ...DEFAULT_PRICING };
+  } catch (e) { return { ...DEFAULT_PRICING }; }
+}
+
+function getAds() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.ads);
+    return raw ? JSON.parse(raw) : DEFAULT_ADS.slice();
+  } catch (e) { return DEFAULT_ADS.slice(); }
+}
 
 function unlock() {
   const pin = document.getElementById("pin-input").value.trim();
   if (pin === ADMIN_PIN) {
     document.getElementById("lock-screen").style.display = "none";
+    renderDriversTable();
+    loadPricingInputs();
+    renderAdminAds();
+    updateStats();
     refreshAll();
-    pollTimer = setInterval(refreshAll, 12000);
+    setInterval(refreshAll, 15000);
   } else {
     document.getElementById("lock-err").textContent = "الرقم السري غير صحيح.";
   }
@@ -172,33 +342,284 @@ function openPanel(id, btn) {
   btn.classList.add("active");
 }
 
+function updateStats() {
+  const drvs = getDrivers();
+  document.getElementById("st-active-drv").textContent = drvs.filter(d => d.status === "نشط").length;
+  document.getElementById("st-frozen-drv").textContent = drvs.filter(d => d.status === "مجمد").length;
+}
+
+function handlePhotoUpload(ev, kind) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = String(reader.result || "");
+    if (kind === "driver") {
+      tempDrvPhoto = dataUrl;
+      document.getElementById("drv-photo-url").value = dataUrl;
+      document.getElementById("prev-drv-img").src = dataUrl;
+    } else {
+      tempVehPhoto = dataUrl;
+      document.getElementById("veh-photo-url").value = dataUrl;
+      document.getElementById("prev-veh-img").src = dataUrl;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function syncManualPhoto(kind) {
+  if (kind === "driver") {
+    tempDrvPhoto = document.getElementById("drv-photo-url").value.trim();
+    document.getElementById("prev-drv-img").src = tempDrvPhoto;
+  } else {
+    tempVehPhoto = document.getElementById("veh-photo-url").value.trim();
+    document.getElementById("prev-veh-img").src = tempVehPhoto;
+  }
+}
+
+function resetDriverForm() {
+  document.getElementById("drv-edit-index").value = "-1";
+  document.getElementById("drv-form-title").textContent = "➕ إضافة سائق / مركبة جديدة";
+  document.getElementById("drv-name").value = "";
+  document.getElementById("drv-user").value = "";
+  document.getElementById("drv-phone").value = "";
+  document.getElementById("drv-plate").value = "";
+  document.getElementById("drv-status").value = "نشط";
+  document.getElementById("drv-trusted").checked = true;
+  document.getElementById("drv-photo-url").value = "";
+  document.getElementById("veh-photo-url").value = "";
+  document.getElementById("prev-drv-img").src = "";
+  document.getElementById("prev-veh-img").src = "";
+  tempDrvPhoto = "";
+  tempVehPhoto = "";
+}
+
+function editDriver(idx) {
+  const drvs = getDrivers();
+  const d = drvs[idx];
+  if (!d) return;
+  document.getElementById("drv-edit-index").value = String(idx);
+  document.getElementById("drv-form-title").textContent = "✏️ تعديل بيانات السائق: " + d.name;
+  document.getElementById("drv-name").value = d.name || "";
+  document.getElementById("drv-user").value = d.user || "";
+  document.getElementById("drv-phone").value = d.phone || "";
+  document.getElementById("drv-type").value = d.vehicle || "توكتوك";
+  document.getElementById("drv-plate").value = d.plate || "";
+  document.getElementById("drv-status").value = d.status || "نشط";
+  document.getElementById("drv-trusted").checked = Boolean(d.trusted);
+  tempDrvPhoto = d.driverPhoto || "";
+  tempVehPhoto = d.vehiclePhoto || "";
+  document.getElementById("drv-photo-url").value = tempDrvPhoto;
+  document.getElementById("veh-photo-url").value = tempVehPhoto;
+  document.getElementById("prev-drv-img").src = tempDrvPhoto;
+  document.getElementById("prev-veh-img").src = tempVehPhoto;
+}
+
+async function saveDriver() {
+  const name = document.getElementById("drv-name").value.trim();
+  let user = document.getElementById("drv-user").value.trim();
+  const phone = document.getElementById("drv-phone").value.trim();
+  const vehicle = document.getElementById("drv-type").value;
+  const plate = document.getElementById("drv-plate").value.trim();
+  const status = document.getElementById("drv-status").value;
+  const trusted = document.getElementById("drv-trusted").checked;
+  const editIdx = Number(document.getElementById("drv-edit-index").value);
+
+  if (!name || !phone || !plate) {
+    alert("من فضلك اكتب اسم السائق ورقم الموبايل ورقم اللوحة.");
+    return;
+  }
+  if (!user) {
+    user = "@drv_" + phone.slice(-4);
+  } else if (!user.startsWith("@")) {
+    user = "@" + user;
+  }
+
+  const drvs = getDrivers();
+  const record = {
+    name,
+    user,
+    phone,
+    vehicle,
+    plate,
+    status,
+    trusted,
+    extra: status === "نشط" ? 5 : 0,
+    driverPhoto: tempDrvPhoto,
+    vehiclePhoto: tempVehPhoto
+  };
+
+  if (editIdx >= 0 && drvs[editIdx]) {
+    drvs[editIdx] = { ...drvs[editIdx], ...record };
+  } else {
+    drvs.push(record);
+  }
+
+  setDrivers(drvs);
+  resetDriverForm();
+  document.getElementById("drv-msg").textContent = `تم حفظ "${name}" (${user}) بحالة: ${status}.`;
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "register_driver",
+        name,
+        phone,
+        vehicleType: vehicle,
+        plateNumber: plate,
+        driverUser: user,
+        status
+      })
+    });
+  } catch (e) {}
+}
+
+function toggleFreezeDriver(idx) {
+  const drvs = getDrivers();
+  if (!drvs[idx]) return;
+  drvs[idx].status = drvs[idx].status === "مجمد" ? "نشط" : "مجمد";
+  setDrivers(drvs);
+}
+
+function deleteDriver(idx) {
+  const drvs = getDrivers();
+  if (!drvs[idx]) return;
+  if (!confirm(`هل أنت متأكد من حذف السائق "${drvs[idx].name}"؟`)) return;
+  drvs.splice(idx, 1);
+  setDrivers(drvs);
+}
+
+function renderDriversTable() {
+  const drvs = getDrivers();
+  const tbody = document.getElementById("drivers-tbody");
+  if (!drvs.length) {
+    tbody.innerHTML = `<tr><td colspan="7">لا يوجد سائقون مسجلون حالياً.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = drvs.map((d, i) => {
+    const badgeClass = d.status === "نشط" ? "b-active" : (d.status === "مجمد" ? "b-frozen" : "b-review");
+    return `
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <img class="thumb" src="${d.driverPhoto || ''}" onerror="this.style.display='none'" />
+            <div><strong>${d.name}</strong><div style="font-size:.72rem;color:var(--muted);">${d.trusted ? 'أسطى معتمد' : 'عادي'}</div></div>
+          </div>
+        </td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <img class="thumb" src="${d.vehiclePhoto || ''}" onerror="this.style.display='none'" />
+            <span>${d.vehicle}</span>
+          </div>
+        </td>
+        <td style="color:var(--info);font-weight:700;">${d.user}</td>
+        <td>${d.phone}</td>
+        <td>${d.plate}</td>
+        <td><span class="badge ${badgeClass}">${d.status}</span></td>
+        <td>
+          <button class="btn btn-sm btn-ghost" onclick="editDriver(${i})">تعديل</button>
+          <button class="btn btn-sm ${d.status === 'مجمد' ? 'btn-ok' : 'btn-warn'}" onclick="toggleFreezeDriver(${i})">
+            ${d.status === 'مجمد' ? 'فك التجميد' : 'تجميد'}
+          </button>
+          <button class="btn btn-sm btn-warn" onclick="deleteDriver(${i})">حذف</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function loadPricingInputs() {
+  const p = getPricing();
+  document.getElementById("pr-toktok").value = p.toktok;
+  document.getElementById("pr-tuktuk-cargo").value = p.tuktukCargo;
+  document.getElementById("pr-van").value = p.van;
+  document.getElementById("pr-car").value = p.car;
+  document.getElementById("pr-lessons-extra").value = p.lessonsExtra;
+  document.getElementById("pr-route-change").value = p.routeChange;
+  document.getElementById("pr-weekly-disc").value = p.weeklyDisc;
+  document.getElementById("pr-monthly-disc").value = p.monthlyDisc;
+}
+
+function savePricing() {
+  const p = {
+    toktok: Number(document.getElementById("pr-toktok").value) || 15,
+    tuktukCargo: Number(document.getElementById("pr-tuktuk-cargo").value) || 35,
+    van: Number(document.getElementById("pr-van").value) || 120,
+    car: Number(document.getElementById("pr-car").value) || 40,
+    lessonsExtra: Number(document.getElementById("pr-lessons-extra").value) || 0,
+    routeChange: Number(document.getElementById("pr-route-change").value) || 0,
+    weeklyDisc: Number(document.getElementById("pr-weekly-disc").value) || 0,
+    monthlyDisc: Number(document.getElementById("pr-monthly-disc").value) || 0
+  };
+  localStorage.setItem(STORAGE_KEYS.pricing, JSON.stringify(p));
+  document.getElementById("pricing-msg").textContent = "تم حفظ التسعيرة الجديدة بنجاح وتحديث واجهة العميل.";
+}
+
+function resetPricingDefault() {
+  localStorage.setItem(STORAGE_KEYS.pricing, JSON.stringify(DEFAULT_PRICING));
+  loadPricingInputs();
+  document.getElementById("pricing-msg").textContent = "تمت استعادة التسعيرة الافتراضية.";
+}
+
+function renderAdminAds() {
+  const ads = getAds();
+  document.getElementById("admin-ads-list").innerHTML = ads.map((a, i) => `
+    <div style="background:#0f172a;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div>
+        <div style="font-weight:800;color:var(--brand);">${a.title}</div>
+        <div style="font-size:.78rem;color:#cbd5e1;">${a.cat} • ${a.desc}</div>
+      </div>
+      <button class="btn btn-sm btn-warn" onclick="deleteAd(${i})">حذف</button>
+    </div>
+  `).join("");
+}
+
+function addCustomAd() {
+  const cat = document.getElementById("ad-new-cat").value.trim() || "إعلان مميز";
+  const title = document.getElementById("ad-new-title").value.trim();
+  const desc = document.getElementById("ad-new-desc").value.trim();
+  const place = document.getElementById("ad-new-place").value.trim() || title;
+  if (!title || !desc) {
+    alert("من فضلك اكتب عنوان الإعلان ووصفه.");
+    return;
+  }
+  const ads = getAds();
+  ads.unshift({ cat, proof: "🔥 إعلان محلي نشط", title, desc, place });
+  localStorage.setItem(STORAGE_KEYS.ads, JSON.stringify(ads));
+  renderAdminAds();
+  document.getElementById("ad-new-cat").value = "";
+  document.getElementById("ad-new-title").value = "";
+  document.getElementById("ad-new-desc").value = "";
+  document.getElementById("ad-new-place").value = "";
+  document.getElementById("ad-admin-msg").textContent = "تم إضافة الإعلان فوراً إلى بانر العميل.";
+}
+
+function deleteAd(idx) {
+  const ads = getAds();
+  ads.splice(idx, 1);
+  localStorage.setItem(STORAGE_KEYS.ads, JSON.stringify(ads));
+  renderAdminAds();
+}
+
 async function refreshAll() {
   try {
-    const [ordersRes, driversRes] = await Promise.all([
-      fetch(`${SCRIPT_URL}?sheet=Orders`),
-      fetch(`${SCRIPT_URL}?sheet=Drivers`)
-    ]);
-    const orders = await ordersRes.json();
-    const drivers = await driversRes.json();
+    const res = await fetch(`${SCRIPT_URL}?sheet=Orders`);
+    const orders = await res.json();
     renderOrders(Array.isArray(orders) ? orders : []);
-    renderDriversTable(Array.isArray(drivers) ? drivers : []);
     document.getElementById("sync-status").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
   } catch (e) {
-    document.getElementById("sync-status").textContent = "تعذر الجلب — تحقق من نشر Apps Script";
+    document.getElementById("sync-status").textContent = "تعذر الجلب من الشيت — البيانات المحلية نشطة";
   }
 }
 
 function renderOrders(orders) {
   const tbody = document.getElementById("orders-tbody");
   document.getElementById("st-orders").textContent = orders.length;
-  const pending = orders.filter(o => String(o.Status || "").includes("انتظار")).length;
-  document.getElementById("st-pending").textContent = pending;
-
   if (!orders.length) {
     tbody.innerHTML = `<tr><td colspan="10">لا توجد طلبات مسجلة حتى الآن.</td></tr>`;
     return;
   }
-
   tbody.innerHTML = orders.slice().reverse().map(o => `
     <tr>
       <td><strong>${o.ID || ""}</strong></td>
@@ -213,45 +634,6 @@ function renderOrders(orders) {
       <td>${o.Status || ""}</td>
     </tr>
   `).join("");
-}
-
-function renderDriversTable(drivers) {
-  const tbody = document.getElementById("drivers-tbody");
-  document.getElementById("st-drivers").textContent = drivers.length;
-  if (!drivers.length) {
-    tbody.innerHTML = `<tr><td colspan="6">لا توجد مركبات مسجلة بعد.</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = drivers.slice().reverse().map(d => {
-    const vals = Object.values(d);
-    return `<tr>${vals.slice(0, 6).map(v => `<td>${v ?? ""}</td>`).join("")}</tr>`;
-  }).join("");
-}
-
-async function registerDriver() {
-  const name = document.getElementById("drv-name").value.trim();
-  const phone = document.getElementById("drv-phone").value.trim();
-  const vehicleType = document.getElementById("drv-type").value;
-  const plateNumber = document.getElementById("drv-plate").value.trim();
-  if (!name || !phone || !plateNumber) {
-    alert("من فضلك أكمل بيانات السائق والمركبة.");
-    return;
-  }
-  const msg = document.getElementById("drv-msg");
-  msg.textContent = "جاري الحفظ...";
-  try {
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "register_driver", name, phone, vehicleType, plateNumber })
-    });
-    msg.textContent = "تم حفظ بيانات المركبة في شيت Drivers بنجاح!";
-    document.getElementById("drv-name").value = "";
-    document.getElementById("drv-phone").value = "";
-    document.getElementById("drv-plate").value = "";
-    refreshAll();
-  } catch (e) {
-    msg.textContent = "حدث خطأ أثناء الحفظ.";
-  }
 }
 </script>
 </body>

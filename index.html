@@ -5,20 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="theme-color" content="#f59e0b" />
 <title>أبوكبير أسهل بكتير — تطبيق العميل</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root {
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --ink: #0f172a;
-    --muted: #64748b;
-    --brand: #f59e0b;
-    --brand-dark: #d97706;
-    --ok: #10b981;
-    --warn: #ef4444;
-    --border: #e2e8f0;
-    --radius: 16px;
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --brand: #f59e0b; --brand-dark: #d97706; --ok: #10b981; --warn: #ef4444;
+    --border: #e2e8f0; --radius: 16px;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 88px; }
@@ -68,10 +59,12 @@
     border-radius: 12px; font-size: .9rem; margin-bottom: 10px; background: #fff;
   }
   .driver-card {
-    border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
   }
   .driver-card.selected { border-color: var(--ok); background: #ecfdf5; }
+  .drv-avatars { display: flex; gap: 6px; align-items: center; }
+  .drv-avatar { width: 44px; height: 44px; border-radius: 11px; object-fit: cover; border: 1px solid var(--border); background: #f1f5f9; }
   .pill { font-size: .72rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
   .pill-ok { background: #d1fae5; color: #065f46; }
   .pill-warn { background: #fef3c7; color: #92400e; }
@@ -91,9 +84,29 @@
   }
   .btn-voice.recording { background: #dc2626; color: #fff; border-color: #dc2626; }
 
-  #radar-map, #trip-map {
-    height: 230px; width: 100%; border-radius: 14px; border: 1.5px solid #cbd5e1; margin-bottom: 10px; z-index: 1;
+  .map-canvas {
+    height: 210px; width: 100%; border-radius: 14px; border: 1.5px solid #cbd5e1;
+    margin-bottom: 10px; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #ecfeff 0%, #f1f5f9 55%, #fef9c3 100%);
   }
+  .map-grid {
+    position: absolute; inset: 0; opacity: .35;
+    background-image:
+      linear-gradient(to right, #94a3b8 1px, transparent 1px),
+      linear-gradient(to bottom, #94a3b8 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .road-h { position: absolute; left: 0; right: 0; top: 52%; height: 8px; background: #cbd5e1; transform: translateY(-50%); }
+  .road-v { position: absolute; top: 0; bottom: 0; left: 46%; width: 8px; background: #cbd5e1; transform: translateX(-50%); }
+  .road-label { position: absolute; font-size: .7rem; font-weight: 800; color: #334155; background: rgba(255,255,255,.88); padding: 2px 7px; border-radius: 999px; }
+  .pin-spot {
+    position: absolute; transform: translate(-50%, -50%); padding: 4px 8px; border-radius: 999px;
+    font-size: .72rem; font-weight: 800; border: 1.5px solid #0f172a; cursor: pointer; z-index: 5;
+  }
+  .pin-pickup { background: #f59e0b; color: #0f172a; top: 52%; left: 46%; }
+  .pin-driver { background: #10b981; color: #052e16; }
+  .map-hint { position: absolute; bottom: 8px; left: 8px; right: 8px; font-size: .73rem; color: #334155; background: rgba(255,255,255,.92); padding: 5px 8px; border-radius: 8px; }
+
   .route-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0; }
   .route-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #10b981); transition: width .5s ease; }
 
@@ -128,7 +141,7 @@
 <header>
   <div class="brand-title">
     <span>🛺 أبوكبير أسهل بكتير</span>
-    <span class="brand-badge">خرائط + صوت</span>
+    <span class="brand-badge">أبوكبير</span>
   </div>
   <div id="header-status" style="font-size:.78rem;color:#fde68a;">أبوكبير • الشرقية</div>
 </header>
@@ -156,18 +169,18 @@
           <div style="font-weight:800;font-size:.92rem;">🎒 توصيل الأولاد للدروس</div>
           <div style="font-size:.78rem;color:#0369a1;">يُظهر السائقين الحاصلين على شارة "أسطى معتمد" فقط</div>
         </div>
-        <input type="checkbox" id="lessons-only" style="width:22px;height:22px;margin:0;cursor:pointer;" onchange="renderDrivers(); updateRadarMarkers();" />
+        <input type="checkbox" id="lessons-only" style="width:22px;height:22px;margin:0;cursor:pointer;" onchange="renderDrivers(); renderRadarPins();" />
       </div>
 
       <div class="section-title">اختر وسيلة النقل</div>
       <div class="vehicles-grid" id="vehicles-grid">
-        <button type="button" class="v-btn active" data-v="توكتوك" data-base="15" onclick="selectVehicle(this)">🛺 توكتوك <span style="display:block;font-size:.75rem;color:#64748b;">من 15 ج</span></button>
-        <button type="button" class="v-btn" data-v="تروسيكل" data-base="35" onclick="selectVehicle(this)">🛵 تروسيكل بضائع <span style="display:block;font-size:.75rem;color:#64748b;">من 35 ج</span></button>
-        <button type="button" class="v-btn" data-v="عربية نقل" data-base="120" onclick="selectVehicle(this)">🚚 نقل بضائع/أثاث <span style="display:block;font-size:.75rem;color:#64748b;">من 120 ج</span></button>
-        <button type="button" class="v-btn" data-v="ملاكي" data-base="40" onclick="selectVehicle(this)">🚗 ملاكي <span style="display:block;font-size:.75rem;color:#64748b;">من 40 ج</span></button>
+        <button type="button" id="vbtn-toktok" class="v-btn active" data-v="توكتوك" data-key="toktok" onclick="selectVehicle(this)">🛺 توكتوك <span id="vprice-toktok" style="display:block;font-size:.75rem;color:#64748b;">من 15 ج</span></button>
+        <button type="button" id="vbtn-tuktukCargo" class="v-btn" data-v="تروسيكل" data-key="tuktukCargo" onclick="selectVehicle(this)">🛵 تروسيكل بضائع <span id="vprice-tuktukCargo" style="display:block;font-size:.75rem;color:#64748b;">من 35 ج</span></button>
+        <button type="button" id="vbtn-van" class="v-btn" data-v="عربية نقل" data-key="van" onclick="selectVehicle(this)">🚚 نقل بضائع/أثاث <span id="vprice-van" style="display:block;font-size:.75rem;color:#64748b;">من 120 ج</span></button>
+        <button type="button" id="vbtn-car" class="v-btn" data-v="ملاكي" data-key="car" onclick="selectVehicle(this)">🚗 ملاكي <span id="vprice-car" style="display:block;font-size:.75rem;color:#64748b;">من 40 ج</span></button>
       </div>
 
-      <label>نقطة الانطلاق في أبوكبير (أو اضغط على الخريطة)</label>
+      <label>نقطة الانطلاق في أبوكبير</label>
       <input type="text" id="pickup-input" value="شارع المحطة - أبوكبير" oninput="updateEstimatedPrice()" />
 
       <label>الوجهة المطلوبة</label>
@@ -177,15 +190,25 @@
       <input type="tel" id="phone-input" placeholder="010xxxxxxxx" />
 
       <div class="section-title" style="margin-top:6px;">
-        <span>🗺️ خريطة أبوكبير التفاعلية (المركبات القريبة)</span>
-        <span style="font-size:.75rem;color:var(--muted);">انقر على الخريطة لتحديد الانطلاق</span>
+        <span>🗺️ رادار أبوكبير التفاعلي</span>
+        <span style="font-size:.75rem;color:var(--muted);">انقر لتحديد الانطلاق</span>
       </div>
-      <div id="radar-map"></div>
+      <div class="map-canvas" id="radar-canvas" onclick="pickRadarSpot(event)">
+        <div class="map-grid"></div>
+        <div class="road-h"></div>
+        <div class="road-v"></div>
+        <span class="road-label" style="top:8px;right:10px;">شارع المحطة</span>
+        <span class="road-label" style="top:8px;left:10px;">الطريق الدائري</span>
+        <span class="road-label" style="bottom:36px;right:10px;">موقف أبوكبير</span>
+        <div class="pin-spot pin-pickup" id="pickup-pin">📍 نقطة الانطلاق</div>
+        <div id="radar-pins-layer"></div>
+        <div class="map-hint" id="radar-info-text">أبوكبير • اضغط في أي مكان لتحديث نقطة الانطلاق</div>
+      </div>
     </div>
 
     <div class="card">
       <div class="section-title">
-        <span>السائقون الأقرب إليك</span>
+        <span>السائقون المتاحون الأقرب إليك</span>
         <span id="price-preview" style="color:var(--brand-dark);font-weight:800;">الأجرة التقديرية: 20 ج</span>
       </div>
       <div id="drivers-list"></div>
@@ -197,11 +220,19 @@
   <section id="tab-trip" class="tab-panel">
     <div class="card">
       <div class="section-title">
-        <span>متابعة الرحلة الحية على الخريطة</span>
+        <span>متابعة الرحلة الحية</span>
         <span id="trip-status-pill" class="pill pill-warn">لا توجد رحلة نشطة</span>
       </div>
 
-      <div id="trip-map"></div>
+      <div class="map-canvas" id="trip-canvas">
+        <div class="map-grid"></div>
+        <div class="road-h"></div>
+        <div class="road-v"></div>
+        <span class="road-label" style="top:8px;right:10px;">نقطة البداية</span>
+        <span class="road-label" style="top:8px;left:10px;">الوجهة المطلوبة</span>
+        <div class="pin-spot pin-driver" id="trip-vehicle-pin" style="top:52%;left:20%;">🛺 المركبة</div>
+        <div class="map-hint" id="trip-map-caption">بانتظار بدء الرحلة لتتبع حركة المركبة داخل أبوكبير</div>
+      </div>
 
       <div style="font-weight:800;font-size:.9rem;" id="trip-route-label">اختر سائقاً وأكد الحجز من تبويب "الطلب" لبدء التتبع</div>
       <div style="font-size:.8rem;color:#475569;margin-top:3px;" id="trip-driver-info">المسار: أبوكبير — الشرقية</div>
@@ -214,7 +245,7 @@
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;margin-bottom:12px;">
         <button type="button" class="btn-secondary" onclick="shareOnWhatsApp()">📲 بلّغ حد من أهلك (واتساب)</button>
-        <button type="button" class="btn-secondary" onclick="requestRouteChange()">🔀 تغيير خط السير (+10 ج)</button>
+        <button type="button" class="btn-secondary" id="route-change-btn" onclick="requestRouteChange()">🔀 تغيير خط السير (+10 ج)</button>
       </div>
 
       <div class="section-title">🎤 الشات والنوت فويس مع السائق</div>
@@ -253,10 +284,10 @@
       </div>
 
       <div class="section-title" style="margin-top:12px;">نظام السداد / الاشتراك</div>
-      <select id="billing-plan" onchange="updatePaymentSummary()">
+      <select id="billing-plan" onchange="updatePaymentSummary(); updateEstimatedPrice();">
         <option value="مشوار فردي">مشوار فردي (حسب الرحلة)</option>
-        <option value="اشتراك أسبوعي (خصم 10%)">اشتراك أسبوعي للدروس/المشاوير (خصم 10%)</option>
-        <option value="اشتراك شهري (خصم 20%)">اشتراك شهري ثابت (خصم 20%)</option>
+        <option id="opt-weekly" value="اشتراك أسبوعي">اشتراك أسبوعي للدروس/المشاوير (خصم 10%)</option>
+        <option id="opt-monthly" value="اشتراك شهري">اشتراك شهري ثابت (خصم 20%)</option>
       </select>
 
       <div id="payment-summary" style="background:#fffbeb;border:1px solid #fde68a;padding:12px;border-radius:12px;font-size:.88rem;font-weight:700;">
@@ -272,21 +303,9 @@
         لأن الإعلان بيظهر وسط أداة يومية بيفتحها أهل أبوكبير وقت الطلب، ومعاه زر <strong>"وصّلني للمكان"</strong> وزر <strong>"اتصال"</strong> يعني العميل يروح لمكانك أو يطلب منك في ثانية.
       </p>
       <div class="pkg-grid">
-        <div class="pkg-card">
-          <div style="font-weight:800;">🥉 باقة البداية</div>
-          <div>بانر دوار + ظهور في الدليل</div>
-          <div style="color:var(--brand-dark);font-weight:800;margin-top:4px;">عرض تجريبي لأول 10 محلات</div>
-        </div>
-        <div class="pkg-card">
-          <div style="font-weight:800;">🥈 باقة الانتشار</div>
-          <div>أولوية في القسم + زر "وصّلني"</div>
-          <div style="color:var(--brand-dark);font-weight:800;margin-top:4px;">إشعار عروض أسبوعي</div>
-        </div>
-        <div class="pkg-card">
-          <div style="font-weight:800;">🥇 راعي المدينة</div>
-          <div>تثبيت أعلى الشاشة + كوبون خصم</div>
-          <div style="color:var(--brand-dark);font-weight:800;margin-top:4px;">أعلى ظهور في أبوكبير</div>
-        </div>
+        <div class="pkg-card"><div style="font-weight:800;">🥉 باقة البداية</div><div>بانر دوار + ظهور في الدليل</div><div style="color:var(--brand-dark);font-weight:800;margin-top:4px;">عرض تجريبي لأول 10 محلات</div></div>
+        <div class="pkg-card"><div style="font-weight:800;">🥈 باقة الانتشار</div><div>أولوية في القسم + زر "وصّلني"</div><div style="color:var(--brand-dark);font-weight:800;margin-top:4px;">إشعار عروض أسبوعي</div></div>
+        <div class="pkg-card"><div style="font-weight:800;">🥇 راعي المدينة</div><div>تثبيت أعلى الشاشة + كوبون خصم</div><div style="color:var(--brand-dark);font-weight:800;margin-top:4px;">أعلى ظهور في أبوكبير</div></div>
       </div>
     </div>
 
@@ -330,20 +349,35 @@
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPjHpme6h3aVWMvI5K_5qWx7pKmSdJNGa1Y9U9J7buOHqbVSGZie5NoPxCl3pDCFZjZw/exec";
-const ABUKABIR_CENTER = [30.7235, 31.6635];
+const STORAGE_KEYS = {
+  drivers: "abukabir_drivers_v5",
+  pricing: "abukabir_pricing_v5",
+  ads: "abukabir_ads_v5"
+};
 
-const ADS = [
+const DEFAULT_DRIVERS = [
+  { name: "الأسطى أحمد منصور", user: "@tk_ahmed01", phone: "01011112221", vehicle: "توكتوك", plate: "ط س ب 102", status: "نشط", trusted: true, extra: 5, dist: "250 م", rating: "4.9", trips: 340, x: 26, y: 34, driverPhoto: "", vehiclePhoto: "" },
+  { name: "محمود السيد", user: "@tk_mahmoud04", phone: "01011112222", vehicle: "توكتوك", plate: "د ر ق 408", status: "نشط", trusted: false, extra: 0, dist: "450 م", rating: "4.7", trips: 185, x: 72, y: 68, driverPhoto: "", vehiclePhoto: "" },
+  { name: "طارق عبدالعزيز", user: "@tr_tarek02", phone: "01011112223", vehicle: "تروسيكل", plate: "كود 205", status: "نشط", trusted: true, extra: 10, dist: "600 م", rating: "4.8", trips: 210, x: 66, y: 28, driverPhoto: "", vehiclePhoto: "" },
+  { name: "سيد حسن", user: "@vn_sayed01", phone: "01011112224", vehicle: "عربية نقل", plate: "ن ق ل 881", status: "نشط", trusted: true, extra: 20, dist: "900 م", rating: "4.9", trips: 120, x: 22, y: 74, driverPhoto: "", vehiclePhoto: "" },
+  { name: "مصطفى إبراهيم", user: "@cr_mostafa03", phone: "01011112225", vehicle: "ملاكي", plate: "م ص ر 554", status: "نشط", trusted: true, extra: 10, dist: "500 م", rating: "4.8", trips: 160, x: 76, y: 46, driverPhoto: "", vehiclePhoto: "" }
+];
+
+const DEFAULT_PRICING = {
+  toktok: 15,
+  tuktukCargo: 35,
+  van: 120,
+  car: 40,
+  lessonsExtra: 5,
+  routeChange: 10,
+  weeklyDisc: 10,
+  monthlyDisc: 20
+};
+
+const DEFAULT_ADS = [
   { cat: "مطاعم ومشويات", proof: "🔥 عرض نشط • زر توصيل مباشر", title: "مطعم ومشويات السلطان — شارع المحطة", desc: "خصم 15% على وجبات العائلات + توصيل سريع لأي مكان في أبوكبير.", place: "مطعم السلطان - شارع المحطة" },
   { cat: "سناتر تعليمية", proof: "🎒 مناسب لأولياء الأمور", title: "سنتر الأوائل التعليمي — أبوكبير", desc: "حجز مجموعات المراحل الدراسية بأسعار مخفضة وتنسيق مواعيد الدروس.", place: "سنتر الأوائل - أبوكبير" },
   { cat: "صيدليات وخدمات", proof: "⚡ استجابة سريعة", title: "صيدليات الشفاء — خدمة 24 ساعة", desc: "توفير الأدوية والمستلزمات الطبية وتوصيلها لباب البيت داخل المدينة.", place: "صيدلية الشفاء - أبوكبير" }
-];
-
-const DRIVERS = [
-  { user: "@tk_ahmed01", name: "الأسطى أحمد منصور", vehicle: "توكتوك", dist: "250 م", rating: "4.9", trips: 340, trusted: true, extra: 5, coords: [30.7252, 31.6648] },
-  { user: "@tk_mahmoud04", name: "محمود السيد", vehicle: "توكتوك", dist: "450 م", rating: "4.7", trips: 185, trusted: false, extra: 0, coords: [30.7215, 31.6612] },
-  { user: "@tr_tarek02", name: "طارق عبدالعزيز", vehicle: "تروسيكل", dist: "600 م", rating: "4.8", trips: 210, trusted: true, extra: 10, coords: [30.7265, 31.6598] },
-  { user: "@vn_sayed01", name: "سيد حسن (نقل بضائع)", vehicle: "عربية نقل", dist: "900 م", rating: "4.9", trips: 120, trusted: true, extra: 20, coords: [30.7198, 31.6675] },
-  { user: "@cr_mostafa03", name: "مصطفى إبراهيم", vehicle: "ملاكي", dist: "500 م", rating: "4.8", trips: 160, trusted: true, extra: 10, coords: [30.7240, 31.6605] }
 ];
 
 const DIRECTORY = [
@@ -353,57 +387,80 @@ const DIRECTORY = [
   { name: "عيادة د. هاني للباطنة", cat: "عيادات", place: "الطريق الدائري - أبوكبير", phone: "01000000004", offer: "حجز مواعيد يومية" }
 ];
 
+function getPricing() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.pricing);
+    return raw ? { ...DEFAULT_PRICING, ...JSON.parse(raw) } : { ...DEFAULT_PRICING };
+  } catch (e) { return { ...DEFAULT_PRICING }; }
+}
+
+function getActiveDrivers() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.drivers);
+    const list = raw ? JSON.parse(raw) : DEFAULT_DRIVERS;
+    return list.filter(d => (d.status || "نشط") === "نشط").map((d, i) => ({
+      dist: d.dist || "350 م",
+      rating: d.rating || "4.8",
+      trips: d.trips || 140,
+      extra: typeof d.extra === "number" ? d.extra : 5,
+      x: d.x || (25 + ((i * 19) % 55)),
+      y: d.y || (25 + ((i * 23) % 50)),
+      ...d
+    }));
+  } catch (e) { return DEFAULT_DRIVERS.slice(); }
+}
+
+function getAds() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.ads);
+    const list = raw ? JSON.parse(raw) : DEFAULT_ADS;
+    return list.length ? list : DEFAULT_ADS;
+  } catch (e) { return DEFAULT_ADS; }
+}
+
+let pricing = getPricing();
 let selectedVehicle = "توكتوك";
-let basePrice = 15;
-let selectedDriver = DRIVERS[0];
+let selectedVehicleKey = "toktok";
+let selectedDriver = null;
 let adIndex = 0;
 let tripTimer = null;
 let tripProgress = 0;
 let currentOrderId = "";
-let radarMap = null, tripMap = null, pickupMarker = null, tripDriverMarker = null, tripLine = null;
-let radarMarkers = [];
 let mediaRecorder = null, audioChunks = [], isRecording = false;
 
-function initMaps() {
-  try {
-    if (!window.L) return;
-    if (!radarMap) {
-      radarMap = L.map("radar-map").setView(ABUKABIR_CENTER, 15);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "© OpenStreetMap"
-      }).addTo(radarMap);
-
-      pickupMarker = L.marker(ABUKABIR_CENTER).addTo(radarMap).bindPopup("نقطة الانطلاق في أبوكبير").openPopup();
-      radarMap.on("click", (e) => {
-        const { lat, lng } = e.latlng;
-        pickupMarker.setLatLng([lat, lng]).bindPopup(`موقع محدد (${lat.toFixed(4)}, ${lng.toFixed(4)})`).openPopup();
-        document.getElementById("pickup-input").value = `موقع على الخريطة (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-        updateEstimatedPrice();
-      });
-      updateRadarMarkers();
-    }
-
-    if (!tripMap) {
-      tripMap = L.map("trip-map").setView(ABUKABIR_CENTER, 15);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "© OpenStreetMap"
-      }).addTo(tripMap);
-    }
-  } catch (e) {}
+function applyPricingLabels() {
+  pricing = getPricing();
+  document.getElementById("vprice-toktok").textContent = `من ${pricing.toktok} ج`;
+  document.getElementById("vprice-tuktukCargo").textContent = `من ${pricing.tuktukCargo} ج`;
+  document.getElementById("vprice-van").textContent = `من ${pricing.van} ج`;
+  document.getElementById("vprice-car").textContent = `من ${pricing.car} ج`;
+  document.getElementById("route-change-btn").textContent = `🔀 تغيير خط السير (+${pricing.routeChange} ج)`;
+  document.getElementById("opt-weekly").textContent = `اشتراك أسبوعي للدروس/المشاوير (خصم ${pricing.weeklyDisc}%)`;
+  document.getElementById("opt-monthly").textContent = `اشتراك شهري ثابت (خصم ${pricing.monthlyDisc}%)`;
 }
 
-function updateRadarMarkers() {
-  if (!radarMap || !window.L) return;
-  radarMarkers.forEach(m => radarMap.removeLayer(m));
-  radarMarkers = [];
+function pickRadarSpot(ev) {
+  const rect = ev.currentTarget.getBoundingClientRect();
+  const px = Math.max(12, Math.min(88, ((ev.clientX - rect.left) / rect.width) * 100));
+  const py = Math.max(15, Math.min(78, ((ev.clientY - rect.top) / rect.height) * 100));
+  const pin = document.getElementById("pickup-pin");
+  pin.style.left = px + "%";
+  pin.style.top = py + "%";
+  const spotName = py < 40 ? "شارع المحطة - أبوكبير" : (px > 55 ? "الطريق الدائري - أبوكبير" : "وسط أبوكبير");
+  document.getElementById("pickup-input").value = spotName;
+  document.getElementById("radar-info-text").textContent = `تم تحديد الانطلاق (${spotName})`;
+  updateEstimatedPrice();
+}
+
+function renderRadarPins() {
+  const layer = document.getElementById("radar-pins-layer");
   const lessonsOnly = document.getElementById("lessons-only").checked;
-  DRIVERS.filter(d => d.vehicle === selectedVehicle && (!lessonsOnly || d.trusted)).forEach(d => {
-    const m = L.circleMarker(d.coords, { radius: 8, color: "#0f172a", fillColor: d.trusted ? "#10b981" : "#f59e0b", fillOpacity: 0.9 })
-      .addTo(radarMap)
-      .bindPopup(`<strong>${d.name}</strong><br>${d.vehicle} • ${d.dist}`)
-      .on("click", () => pickDriver(d.user));
-    radarMarkers.push(m);
-  });
+  const list = getActiveDrivers().filter(d => d.vehicle === selectedVehicle && (!lessonsOnly || d.trusted));
+  layer.innerHTML = list.map(d => `
+    <button type="button" class="pin-spot pin-driver" style="left:${d.x}%;top:${d.y}%;" onclick="event.stopPropagation(); pickDriver('${d.user}')">
+      🛺 ${d.dist}
+    </button>
+  `).join("");
 }
 
 function switchTab(tabId) {
@@ -412,30 +469,30 @@ function switchTab(tabId) {
   document.getElementById(tabId).classList.add("active");
   const navBtn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
   if (navBtn) navBtn.classList.add("active");
-  setTimeout(() => {
-    initMaps();
-    radarMap?.invalidateSize();
-    tripMap?.invalidateSize();
-  }, 150);
 }
 
 function initAds() {
+  const ads = getAds();
   const dotsWrap = document.getElementById("ad-dots");
-  dotsWrap.innerHTML = ADS.map((_, i) => `<button type="button" class="ad-dot ${i===0?'active':''}" onclick="setAd(${i})"></button>`).join("");
-  setInterval(() => setAd((adIndex + 1) % ADS.length), 5000);
+  dotsWrap.innerHTML = ads.map((_, i) => `<button type="button" class="ad-dot ${i===0?'active':''}" onclick="setAd(${i})"></button>`).join("");
+  setAd(0);
+  setInterval(() => setAd((adIndex + 1) % getAds().length), 5000);
 }
 
 function setAd(idx) {
-  adIndex = idx;
-  document.getElementById("ad-cat").textContent = "إعلان مميز • " + ADS[idx].cat;
-  document.getElementById("ad-proof").textContent = ADS[idx].proof;
-  document.getElementById("ad-title").textContent = ADS[idx].title;
-  document.getElementById("ad-desc").textContent = ADS[idx].desc;
-  document.querySelectorAll(".ad-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
+  const ads = getAds();
+  adIndex = idx % ads.length;
+  const ad = ads[adIndex];
+  document.getElementById("ad-cat").textContent = "إعلان مميز • " + ad.cat;
+  document.getElementById("ad-proof").textContent = ad.proof || "🔥 عرض نشط";
+  document.getElementById("ad-title").textContent = ad.title;
+  document.getElementById("ad-desc").textContent = ad.desc;
+  document.querySelectorAll(".ad-dot").forEach((d, i) => d.classList.toggle("active", i === adIndex));
 }
 
 function orderToAd() {
-  document.getElementById("dropoff-input").value = ADS[adIndex].place;
+  const ads = getAds();
+  document.getElementById("dropoff-input").value = ads[adIndex].place || ads[adIndex].title;
   updateEstimatedPrice();
 }
 
@@ -443,16 +500,27 @@ function selectVehicle(btn) {
   document.querySelectorAll(".v-btn").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   selectedVehicle = btn.dataset.v;
-  basePrice = Number(btn.dataset.base);
+  selectedVehicleKey = btn.dataset.key;
   renderDrivers();
-  updateRadarMarkers();
+  renderRadarPins();
   updateEstimatedPrice();
 }
 
+function getBaseForVehicle(key) {
+  pricing = getPricing();
+  return Number(pricing[key] || 15);
+}
+
 function getCalcPrice() {
+  pricing = getPricing();
+  const base = getBaseForVehicle(selectedVehicleKey);
   const lessons = document.getElementById("lessons-only").checked;
-  const extra = selectedDriver ? selectedDriver.extra : 0;
-  return basePrice + extra + (lessons ? 5 : 0);
+  const extra = selectedDriver ? Number(selectedDriver.extra || 0) : 0;
+  let total = base + extra + (lessons ? Number(pricing.lessonsExtra || 0) : 0);
+  const plan = document.getElementById("billing-plan").value;
+  if (plan.includes("أسبوعي")) total = Math.max(1, Math.round(total * (1 - (pricing.weeklyDisc || 0) / 100)));
+  if (plan.includes("شهري")) total = Math.max(1, Math.round(total * (1 - (pricing.monthlyDisc || 0) / 100)));
+  return total;
 }
 
 function updateEstimatedPrice() {
@@ -464,22 +532,36 @@ function updateEstimatedPrice() {
 
 function renderDrivers() {
   const lessonsOnly = document.getElementById("lessons-only").checked;
-  const filtered = DRIVERS.filter(d => d.vehicle === selectedVehicle && (!lessonsOnly || d.trusted));
-  const list = filtered.length ? filtered : DRIVERS.filter(d => !lessonsOnly || d.trusted).slice(0, 2);
-  if (!list.some(d => d.user === (selectedDriver && selectedDriver.user))) {
-    selectedDriver = list[0] || null;
+  const active = getActiveDrivers();
+  const filtered = active.filter(d => d.vehicle === selectedVehicle && (!lessonsOnly || d.trusted));
+  const list = filtered.length ? filtered : active.filter(d => !lessonsOnly || d.trusted);
+
+  if (!list.length) {
+    selectedDriver = null;
+    document.getElementById("drivers-list").innerHTML = `<div style="padding:12px;text-align:center;color:var(--muted);">لا يوجد سائقون نشطون مطابقون حالياً.</div>`;
+    updateEstimatedPrice();
+    return;
   }
 
+  if (!selectedDriver || !list.some(d => d.user === selectedDriver.user)) {
+    selectedDriver = list[0];
+  }
+
+  const base = getBaseForVehicle(selectedVehicleKey);
   document.getElementById("drivers-list").innerHTML = list.map(d => {
     const isSel = selectedDriver && selectedDriver.user === d.user;
     return `
       <div class="driver-card ${isSel ? 'selected' : ''}" onclick="pickDriver('${d.user}')">
-        <div>
-          <div style="font-weight:800;font-size:.92rem;">${d.name} <span style="font-size:.76rem;color:#64748b;">(${d.user})</span></div>
-          <div style="font-size:.78rem;color:#475569;margin-top:2px;">${d.vehicle} • يبعد ${d.dist} • ⭐ ${d.rating} (${d.trips} رحلة)</div>
-          <div style="margin-top:4px;">${d.trusted ? '<span class="pill pill-ok">✔ أسطى معتمد</span>' : '<span class="pill pill-warn">سائق مسجل</span>'}</div>
+        <div class="drv-avatars">
+          <img class="drv-avatar" src="${d.driverPhoto || ''}" alt="سائق" onerror="this.style.display='none'" />
+          <img class="drv-avatar" src="${d.vehiclePhoto || ''}" alt="مركبة" onerror="this.style.display='none'" />
         </div>
-        <div style="font-weight:800;color:var(--brand-dark);font-size:.95rem;">${basePrice + d.extra} ج</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:.92rem;">${d.name} <span style="font-size:.76rem;color:#64748b;">(${d.user})</span></div>
+          <div style="font-size:.78rem;color:#475569;margin-top:2px;">${d.vehicle} • لوحة: ${d.plate || "—"} • يبعد ${d.dist}</div>
+          <div style="margin-top:4px;">${d.trusted ? '<span class="pill pill-ok">✔ أسطى معتمد</span>' : '<span class="pill pill-warn">سائق نشط</span>'}</div>
+        </div>
+        <div style="font-weight:800;color:var(--brand-dark);font-size:.95rem;">${base + Number(d.extra || 0)} ج</div>
       </div>
     `;
   }).join("");
@@ -487,7 +569,7 @@ function renderDrivers() {
 }
 
 function pickDriver(user) {
-  selectedDriver = DRIVERS.find(d => d.user === user) || selectedDriver;
+  selectedDriver = getActiveDrivers().find(d => d.user === user) || selectedDriver;
   renderDrivers();
 }
 
@@ -566,27 +648,10 @@ function startLiveTrip(pickup, dropoff, price) {
   document.getElementById("trip-driver-info").textContent =
     `السائق: ${selectedDriver ? selectedDriver.name + " (" + selectedDriver.user + ")" : "جاري التعيين"} • رقم الطلب: ${currentOrderId}`;
 
-  initMaps();
-  if (tripMap && window.L) {
-    const startPt = ABUKABIR_CENTER;
-    const endPt = [30.7285, 31.6685];
-    if (tripDriverMarker) tripMap.removeLayer(tripDriverMarker);
-    if (tripLine) tripMap.removeLayer(tripLine);
-    tripLine = L.polyline([startPt, endPt], { color: "#0ea5e9", weight: 4 }).addTo(tripMap);
-    tripDriverMarker = L.marker(startPt).addTo(tripMap).bindPopup("المركبة في الطريق").openPopup();
-    tripMap.fitBounds([startPt, endPt], { padding: [25, 25] });
-  }
-
   updateTripUI();
   tripTimer = setInterval(() => {
     if (tripProgress < 100) {
       tripProgress = Math.min(100, tripProgress + 17);
-      if (tripDriverMarker) {
-        const ratio = tripProgress / 100;
-        const lat = 30.7235 + (30.7285 - 30.7235) * ratio;
-        const lng = 31.6635 + (31.6685 - 31.6635) * ratio;
-        tripDriverMarker.setLatLng([lat, lng]);
-      }
       updateTripUI();
     } else {
       clearInterval(tripTimer);
@@ -598,6 +663,13 @@ function startLiveTrip(pickup, dropoff, price) {
 function updateTripUI() {
   document.getElementById("route-fill").style.width = tripProgress + "%";
   document.getElementById("trip-progress-text").textContent = tripProgress + "%";
+  const vPin = document.getElementById("trip-vehicle-pin");
+  if (vPin) {
+    const leftPct = Math.min(82, Math.max(18, 18 + (tripProgress * 0.64)));
+    vPin.style.left = leftPct + "%";
+  }
+  document.getElementById("trip-map-caption").textContent =
+    `المركبة تتحرك نحو الوجهة في أبوكبير • نسبة الإنجاز: ${tripProgress}%`;
 }
 
 function shareOnWhatsApp() {
@@ -606,8 +678,9 @@ function shareOnWhatsApp() {
 }
 
 function requestRouteChange() {
+  pricing = getPricing();
   const box = document.getElementById("chat-box");
-  box.innerHTML += `<div class="msg msg-me">طلب تغيير خط السير (+10 ج إضافية على الأجرة).</div>`;
+  box.innerHTML += `<div class="msg msg-me">طلب تغيير خط السير (+${pricing.routeChange} ج إضافية على الأجرة).</div>`;
   box.innerHTML += `<div class="msg msg-other">تم استلام تعديل خط السير، مكمل مع حضرتك.</div>`;
   box.scrollTop = box.scrollHeight;
 }
@@ -695,19 +768,11 @@ function submitAdRequest() {
   document.getElementById("ad-biz-offer").value = "";
 }
 
-function bootCustomerApp() {
-  try { initAds(); } catch (e) {}
-  try { renderDrivers(); } catch (e) {}
-  try { renderDirectory(); } catch (e) {}
-  try { initMaps(); } catch (e) {}
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", bootCustomerApp);
-} else {
-  bootCustomerApp();
-}
-window.addEventListener("load", initMaps);
+applyPricingLabels();
+initAds();
+renderDrivers();
+renderRadarPins();
+renderDirectory();
 </script>
 </body>
 </html>
