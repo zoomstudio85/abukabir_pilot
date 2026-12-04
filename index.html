@@ -102,7 +102,7 @@
   .msg-me { background: #fef3c7; margin-right: auto; }
   .msg-other { background: #e2e8f0; margin-left: auto; }
 
-  .tab-panel { display: none; };
+  .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
   .bottom-nav {
@@ -365,25 +365,31 @@ let radarMarkers = [];
 let mediaRecorder = null, audioChunks = [], isRecording = false;
 
 function initMaps() {
-  if (!window.L) return;
-  radarMap = L.map("radar-map").setView(ABUKABIR_CENTER, 15);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "© OpenStreetMap"
-  }).addTo(radarMap);
+  try {
+    if (!window.L) return;
+    if (!radarMap) {
+      radarMap = L.map("radar-map").setView(ABUKABIR_CENTER, 15);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap"
+      }).addTo(radarMap);
 
-  pickupMarker = L.marker(ABUKABIR_CENTER).addTo(radarMap).bindPopup("نقطة الانطلاق في أبوكبير").openPopup();
-  radarMap.on("click", (e) => {
-    const { lat, lng } = e.latlng;
-    pickupMarker.setLatLng([lat, lng]).bindPopup(`موقع محدد (${lat.toFixed(4)}, ${lng.toFixed(4)})`).openPopup();
-    document.getElementById("pickup-input").value = `موقع على الخريطة (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-    updateEstimatedPrice();
-  });
-  updateRadarMarkers();
+      pickupMarker = L.marker(ABUKABIR_CENTER).addTo(radarMap).bindPopup("نقطة الانطلاق في أبوكبير").openPopup();
+      radarMap.on("click", (e) => {
+        const { lat, lng } = e.latlng;
+        pickupMarker.setLatLng([lat, lng]).bindPopup(`موقع محدد (${lat.toFixed(4)}, ${lng.toFixed(4)})`).openPopup();
+        document.getElementById("pickup-input").value = `موقع على الخريطة (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+        updateEstimatedPrice();
+      });
+      updateRadarMarkers();
+    }
 
-  tripMap = L.map("trip-map").setView(ABUKABIR_CENTER, 15);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "© OpenStreetMap"
-  }).addTo(tripMap);
+    if (!tripMap) {
+      tripMap = L.map("trip-map").setView(ABUKABIR_CENTER, 15);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap"
+      }).addTo(tripMap);
+    }
+  } catch (e) {}
 }
 
 function updateRadarMarkers() {
@@ -407,6 +413,7 @@ function switchTab(tabId) {
   const navBtn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
   if (navBtn) navBtn.classList.add("active");
   setTimeout(() => {
+    initMaps();
     radarMap?.invalidateSize();
     tripMap?.invalidateSize();
   }, 150);
@@ -559,6 +566,7 @@ function startLiveTrip(pickup, dropoff, price) {
   document.getElementById("trip-driver-info").textContent =
     `السائق: ${selectedDriver ? selectedDriver.name + " (" + selectedDriver.user + ")" : "جاري التعيين"} • رقم الطلب: ${currentOrderId}`;
 
+  initMaps();
   if (tripMap && window.L) {
     const startPt = ABUKABIR_CENTER;
     const endPt = [30.7285, 31.6685];
@@ -687,9 +695,18 @@ function submitAdRequest() {
   document.getElementById("ad-biz-offer").value = "";
 }
 
-initAds();
-renderDrivers();
-renderDirectory();
+function bootCustomerApp() {
+  try { initAds(); } catch (e) {}
+  try { renderDrivers(); } catch (e) {}
+  try { renderDirectory(); } catch (e) {}
+  try { initMaps(); } catch (e) {}
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootCustomerApp);
+} else {
+  bootCustomerApp();
+}
 window.addEventListener("load", initMaps);
 </script>
 </body>
