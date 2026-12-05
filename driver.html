@@ -14,7 +14,6 @@
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 110px; }
 
-  /* شريط الأخبار والإعلانات للسائق */
   .news-ticker-bar {
     background: #090d16; color: #fff; border-bottom: 1px solid var(--border);
     display: flex; align-items: center; gap: 8px; padding: 6px 12px; overflow: hidden;
@@ -68,10 +67,11 @@
   }
 
   .bid-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  .bid-row input { margin: 0; flex: 1; min-width: 110px; padding: 10px; font-size: 1rem; text-align: center; }
-  .bid-row button { width: auto; padding: 10px 16px; }
+  .bid-row input[type="number"] { margin: 0; width: 115px; padding: 10px; font-size: 1rem; text-align: center; font-weight: 900; }
+  .bid-row input[type="text"] { margin: 0; flex: 1; min-width: 140px; padding: 10px; font-size: .88rem; }
+  .bid-row button { width: 100%; padding: 11px 16px; }
 
-  /* رادار مراحل الرحلة بالأيقونات المميزة */
+  /* رادار مراحل الرحلة بالأيقونات المميزة في وضع التركيز */
   .radar-icons-grid {
     display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;
   }
@@ -84,18 +84,18 @@
   .stage-ico-btn.green { border-color: #10b981; background: rgba(16,185,129,.14); color: #a7f3d0; }
   .stage-ico-btn.blue { border-color: #38bdf8; background: rgba(56,189,248,.14); color: #bae6fd; }
   .stage-ico-btn.amber { border-color: #f59e0b; background: rgba(245,158,11,.14); color: #fde68a; }
-  .stage-ico-btn.red { border-color: #ef4444; background: rgba(239,68,68,.14); color: #fecaca; }
+  .stage-ico-btn.red { border-color: #ef4444; background: rgba(239,68,68,.22); color: #fecaca; }
   .stage-ico-btn.active-stage { transform: scale(1.02); box-shadow: 0 0 0 3px #fff; }
 
-  #driver-map { height: 210px; width: 100%; border-radius: 14px; border: 1px solid var(--border); margin-top: 10px; }
+  #driver-map { height: 210px; width: 100%; border-radius: 14px; border: 1px solid var(--border); margin-top: 12px; }
 
   /* شات السائق المباشر (نص + فويس نوت) في وضع التركيز */
   .chat-box {
-    max-height: 230px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border);
+    max-height: 250px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border);
     border-radius: 12px; padding: 10px; margin: 12px 0 8px;
   }
-  .msg { padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; font-size: .85rem; max-width: 88%; }
-  .msg-drv { background: #065f46; color: #ecfdf5; margin-right: auto; }
+  .msg { padding: 8px 11px; border-radius: 12px; margin-bottom: 6px; font-size: .86rem; max-width: 88%; }
+  .msg-drv { background: #065f46; color: #ecfdf5; margin-right: auto; border: 1px solid #10b981; }
   .msg-cli { background: #334155; color: #f8fafc; margin-left: auto; }
 
   .fab-mic {
@@ -142,7 +142,6 @@
 
 <div class="container">
 
-  <!-- شاشة الدخول باليوزر فقط -->
   <div class="card" id="login-card">
     <h2 style="margin:0 0 8px;text-align:center;">👋 أهلاً يا أسطى</h2>
     <p style="color:var(--muted);font-size:.86rem;text-align:center;margin:0 0 14px;">اكتب اليوزر الخاص بك للدخول واستقبال طلبات مركبتك فقط</p>
@@ -151,10 +150,8 @@
     <div id="login-err" style="color:#fca5a5;font-size:.84rem;text-align:center;margin-top:8px;"></div>
   </div>
 
-  <!-- لوحة عمل السائق -->
   <div id="work-area" style="display:none;">
 
-    <!-- توجيهات الإدارة الصوتية المباشرة -->
     <div id="admin-dispatch-box" class="dispatch-alert" style="display:none;">
       <div style="font-weight:900;color:#fde68a;margin-bottom:6px;">📢 توجيه مباشر من الإدارة ليك:</div>
       <div id="admin-dispatch-text" style="font-size:.9rem;margin-bottom:8px;"></div>
@@ -172,39 +169,45 @@
       </div>
     </div>
 
-    <!-- 2. وضع الرحلة النشطة (وضع التركيز): بمجرد قبول العميل لعرضه تختفي كل الطلبات التانية تماماً -->
-    <div class="card" id="active-trip-card" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <span style="font-weight:900;color:var(--ok);">🟢 وضع التركيز — رحلتك الجارية الآن</span>
+    <!-- 2. وضع الرحلة النشطة (وضع التركيز): بمجرد قبول العميل لعرضه تختفي كل الطلبات التانية تماماً وتظهر شاشة الرحلة الحالية فقط -->
+    <div class="card" id="active-trip-card" style="display:none;border:2px solid #10b981;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <span style="font-weight:900;color:var(--ok);font-size:1.04rem;">🎯 وضع التركيز — رحلتك النشطة الآن</span>
         <span id="cur-order-id" style="font-size:.82rem;color:#fde68a;font-weight:800;"></span>
       </div>
-      <div id="cur-order-details" style="font-size:.92rem;margin:8px 0;line-height:1.6;background:#0f172a;padding:12px;border-radius:12px;border:1px solid var(--border);"></div>
-      <button type="button" class="speak-btn" onclick="speakCurrentOrder()">🔊 اسمع تفاصيل الرحلة</button>
+      <div style="font-size:.76rem;color:#94a3b8;margin-bottom:8px;">تم إخفاء باقي الطلبات تلقائياً للتركيز على رحلتك الحالية مع العميل.</div>
+
+      <div id="cur-order-details" style="font-size:.93rem;margin:8px 0;line-height:1.65;background:#0f172a;padding:13px;border-radius:14px;border:1px solid var(--border);"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <button type="button" class="speak-btn" onclick="speakCurrentOrder()">🔊 اسمع تفاصيل الرحلة</button>
+        <a id="call-client-btn" class="speak-btn" style="text-decoration:none;border-color:#10b981;color:#6ee7b7;" href="tel:">📞 اتصال بالعميل</a>
+      </div>
 
       <!-- الشات المباشر نص/فويس مع العميل -->
+      <div style="font-weight:900;color:#38bdf8;font-size:.9rem;margin-top:10px;">💬 الشات المباشر مع العميل (كتابة + فويس نوت)</div>
       <div class="chat-box" id="driver-chat-box">
-        <div class="msg msg-cli">أهلاً يا أسطى، يمكنك إرسال رسالة نصية أو فويس نوت للعميل هنا.</div>
+        <div class="msg msg-cli">أهلاً يا أسطى، يمكنك إرسال رسالة نصية أو الضغط على زر المايك لإرسال فويس نوت للعميل.</div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;">
-        <input type="text" id="drv-chat-input" placeholder="اكتب رسالة للعميل..." style="margin:0;flex:1;padding:10px;" onkeydown="if(event.key==='Enter')sendDriverTextChat()" />
-        <button type="button" class="btn btn-info" style="width:auto;padding:10px 14px;font-size:.86rem;" onclick="sendDriverTextChat()">إرسال</button>
+        <input type="text" id="drv-chat-input" placeholder="اكتب رسالة للعميل..." style="margin:0;flex:1;padding:11px;" onkeydown="if(event.key==='Enter')sendDriverTextChat()" />
+        <button type="button" class="btn btn-info" style="width:auto;padding:11px 15px;font-size:.88rem;" onclick="sendDriverTextChat()">إرسال</button>
       </div>
 
-      <!-- مراحل الرحلة + زر إنهاء الرحلة -->
+      <!-- أزرار مراحل الرحلة + إنهاء الرحلة الفوري -->
       <div class="radar-icons-grid">
-        <button type="button" id="ico-accept" class="stage-ico-btn green" onclick="updateTripStage('تم قبول الطلب')">
+        <button type="button" id="ico-accept" class="stage-ico-btn green" onclick="updateTripStage('assigned')">
           <span class="big-ico">🟢</span>
-          <span class="lbl">قبول الطلب</span>
+          <span class="lbl">تم قبول الرحلة</span>
         </button>
-        <button type="button" id="ico-arrived" class="stage-ico-btn blue" onclick="updateTripStage('وصلت للعميل')">
+        <button type="button" id="ico-arrived" class="stage-ico-btn blue" onclick="updateTripStage('arrived')">
           <span class="big-ico">📍</span>
           <span class="lbl">وصلت للعميل</span>
         </button>
-        <button type="button" id="ico-moving" class="stage-ico-btn amber" onclick="updateTripStage('في الطريق للوجهة')">
+        <button type="button" id="ico-moving" class="stage-ico-btn amber" onclick="updateTripStage('in_progress')">
           <span class="big-ico">🚀</span>
-          <span class="lbl">التحرك للوجهة</span>
+          <span class="lbl">في الطريق للوجهة</span>
         </button>
-        <button type="button" id="ico-finish" class="stage-ico-btn red" onclick="updateTripStage('تم إنهاء الرحلة')">
+        <button type="button" id="ico-finish" class="stage-ico-btn red" onclick="updateTripStage('completed')">
           <span class="big-ico">🏁</span>
           <span class="lbl">إنهاء الرحلة</span>
         </button>
@@ -217,7 +220,6 @@
   </div>
 </div>
 
-<!-- أيقونة المايك العائمة النابضة للرد الفوري بفويس نوت -->
 <button type="button" id="fab-mic-btn" class="fab-mic" style="display:none;" title="اضغط للتحدث وإرسال فويس نوت" onclick="toggleDriverFabMic()">
   🎤
 </button>
@@ -288,9 +290,9 @@ async function loadDriverNewsTicker() {
     const remote = await res.json();
     if (Array.isArray(remote) && remote.length) {
       items = remote.map(r => ({
-        type: String(r.Type || r.type || "news").toLowerCase(),
-        text: r.Text || r.text || "",
-        active: String(r.Active ?? r.is_active ?? "TRUE").toUpperCase() === "TRUE" || r.Active === true
+        type: String(r.Type || "news").toLowerCase(),
+        text: r.Text || "",
+        active: String(r.Active ?? "TRUE").toUpperCase() === "TRUE" || r.Active === true
       }));
     }
   } catch (e) {}
@@ -329,7 +331,7 @@ function loginDriver() {
   setOnlineState(true);
   initMap();
   fetchOrders(true);
-  pollTimer = setInterval(() => fetchOrders(false), 4000);
+  pollTimer = setInterval(() => fetchOrders(false), 3500);
 }
 
 function toggleOnline() {
@@ -380,6 +382,15 @@ function speakCurrentOrder() {
   if (activeOrder) speakOrderObj(activeOrder);
 }
 
+function translateStatusAr(st) {
+  const s = String(st || "");
+  if (s === "assigned" || s.includes("قبول")) return "تم قبول الطلب — توجه للعميل";
+  if (s === "arrived" || s.includes("وصل")) return "وصلت لمكان العميل";
+  if (s === "in_progress" || s.includes("الطريق")) return "في الطريق للوجهة";
+  if (s === "completed" || s.includes("إنهاء")) return "تم إنهاء الرحلة";
+  return s;
+}
+
 async function fetchOrders(manual) {
   if (!currentDriver) return;
 
@@ -409,37 +420,46 @@ async function fetchOrders(manual) {
   localOrders.forEach(lo => {
     const match = orders.find(ro => String(ro.ID) === String(lo.ID));
     if (match) {
-      match.Status = lo.Status || match.Status;
-      match.DriverUser = lo.DriverUser || match.DriverUser;
-      match.Price = lo.Price || match.Price;
-      match.Bids = lo.Bids || [];
-      match.Chat = lo.Chat || [];
+      if (lo.Status && lo.Status !== "pending_offers" && match.Status === "pending_offers") {
+        match.Status = lo.Status;
+        match.DriverUser = lo.DriverUser;
+        match.Price = lo.Price;
+      }
+      const remoteBids = Array.isArray(match.Bids) ? match.Bids : [];
+      const localBids = Array.isArray(lo.Bids) ? lo.Bids : [];
+      match.Bids = remoteBids.length >= localBids.length ? remoteBids : localBids;
+
+      const remoteChat = Array.isArray(match.Chat) ? match.Chat : [];
+      const localChat = Array.isArray(lo.Chat) ? lo.Chat : [];
+      match.Chat = remoteChat.length >= localChat.length ? remoteChat : localChat;
+
       match.ClientName = lo.ClientName || match.ClientName;
+      match.PickupVoiceAudio = lo.PickupVoiceAudio || "";
+      match.DropoffVoiceAudio = lo.DropoffVoiceAudio || "";
     } else {
       orders.push(lo);
     }
   });
 
-  // عزل تام للمركبات: السائق يرى طلبات نوع مركبته فقط
   const myVehicleOrders = orders.filter(o => {
     const v = String(o.Vehicle || o.Vehicl || "");
     return v.includes(currentDriver.vehicle);
   });
 
-  // هل لدى السائق رحلة نشطة قبلها العميل الآن؟
-  const ongoing = myVehicleOrders.slice().reverse().find(o =>
-    String(o.DriverUser) === currentDriver.user &&
-    !String(o.Status || "").includes("إنهاء")
-  );
+  /* وضع الرحلة النشطة (وضع التركيز): بمجرد قبول العميل لعرضه تختفي كل الطلبات التانية تماماً */
+  const ongoing = myVehicleOrders.slice().reverse().find(o => {
+    const st = String(o.Status || "");
+    const isCompleted = st === "completed" || st.includes("إنهاء");
+    return String(o.DriverUser).toLowerCase() === currentDriver.user.toLowerCase() && !isCompleted;
+  });
 
   if (ongoing) {
-    // وضع الرحلة النشطة (وضع التركيز): تختفي كل الطلبات التانية تماماً وتظهر شاشة الرحلة الحالية فقط
     activeOrder = ongoing;
     document.getElementById("incoming-card").style.display = "none";
     renderActiveTrip(ongoing);
     return;
   } else {
-    // وضع الانتظار: يعرض الطلبات المفتوحة فقط لتقديم سعر عليها
+    /* وضع الانتظار: يعرض الطلبات المفتوحة فقط لتقديم سعر عليها */
     activeOrder = null;
     document.getElementById("active-trip-card").style.display = "none";
     document.getElementById("incoming-card").style.display = "block";
@@ -447,7 +467,9 @@ async function fetchOrders(manual) {
 
   const openOrders = myVehicleOrders.filter(o => {
     const st = String(o.Status || "");
-    return !st.includes("إنهاء") && (!o.DriverUser || o.DriverUser === "مفتوح للعروض");
+    const isCompleted = st === "completed" || st.includes("إنهاء");
+    const isTaken = st === "assigned" || st === "arrived" || st === "in_progress" || st.includes("قبول");
+    return !isCompleted && !isTaken && (!o.DriverUser || o.DriverUser === "مفتوح للعروض");
   }).slice().reverse();
 
   const listEl = document.getElementById("incoming-orders-list");
@@ -464,11 +486,11 @@ async function fetchOrders(manual) {
 
   listEl.innerHTML = openOrders.map(o => {
     const baseNum = parseInt(String(o.Price || "20").replace(/[^0-9]/g, ""), 10) || 20;
-    const myBid = Array.isArray(o.Bids) ? o.Bids.find(b => b.driverUser === currentDriver.user) : null;
+    const myBid = Array.isArray(o.Bids) ? o.Bids.find(b => String(b.driverUser).toLowerCase() === currentDriver.user.toLowerCase()) : null;
     return `
       <div class="order-rect">
         <div class="order-rect-head">
-          <span style="font-weight:900;color:var(--brand);">#${o.ID} • ${o.Vehicle}</span>
+          <span style="font-weight:900;color:var(--brand);">#${o.ID} • ${o.Vehicle} ${o.Lessons === 'نعم' ? '• 🎒 دروس' : ''}</span>
           <button type="button" class="speak-btn" onclick='speakOrderObj(${JSON.stringify(o)})'>🔊 اسمع الطلب</button>
         </div>
         <div class="order-route">
@@ -476,15 +498,16 @@ async function fetchOrders(manual) {
           🏁 إلى: ${o.Dropoff}
         </div>
         <div style="font-size:.82rem;color:#cbd5e1;">
-          👤 العميل: ${o.ClientName || "عميل"} • 📞 ${o.CustomerPhone || "—"} • السعر المقترح: <strong style="color:#6ee7b7;">${o.Price}</strong>
+          👤 العميل: ${o.ClientName || "عميل"} • 📞 ${o.CustomerPhone || "—"} • الاسترشادي: <strong style="color:#6ee7b7;">${o.Price}</strong>
         </div>
-        ${myBid ? `<div style="margin-top:6px;color:#38bdf8;font-size:.82rem;font-weight:800;">✔ عرضك المرسل للعميل: ${myBid.offerPrice} ج (بانتظار اختيار العميل)</div>` : ''}
+        ${myBid ? `<div style="margin-top:6px;color:#38bdf8;font-size:.83rem;font-weight:800;">✔ عرضك المرسل: ${myBid.offerPrice} ج (${myBid.note || ''}) — بانتظار قرار العميل</div>` : ''}
         ${o.PickupVoiceAudio ? `<div style="margin-top:6px;"><span style="font-size:.75rem;color:#fde68a;">🎤 صوت الانطلاق:</span><audio controls src="${o.PickupVoiceAudio}" style="width:100%;height:30px;"></audio></div>` : ''}
         ${o.DropoffVoiceAudio ? `<div style="margin-top:6px;"><span style="font-size:.75rem;color:#fde68a;">🎤 صوت الوجهة:</span><audio controls src="${o.DropoffVoiceAudio}" style="width:100%;height:30px;"></audio></div>` : ''}
 
         <div class="bid-row">
-          <input type="number" id="bid-price-${o.ID}" value="${myBid ? myBid.offerPrice : baseNum}" min="5" placeholder="سعرك بالجنيه" />
-          <button type="button" class="btn btn-brand" onclick="submitDriverBid('${o.ID}')">💰 ${myBid ? 'تعديل السعر' : 'قدّم سعرك'}</button>
+          <input type="number" id="bid-price-${o.ID}" value="${myBid ? myBid.offerPrice : baseNum}" min="5" placeholder="السعر (ج)" />
+          <input type="text" id="bid-note-${o.ID}" value="${myBid ? (myBid.note || '') : ''}" placeholder="ملاحظة قصيرة (مثال: 3 دقائق وأكون عندك)" />
+          <button type="button" class="btn btn-brand" onclick="submitDriverBid('${o.ID}')">💰 ${myBid ? 'تحديث السعر والملاحظة' : 'تقديم عرض السعر'}</button>
         </div>
       </div>
     `;
@@ -493,7 +516,10 @@ async function fetchOrders(manual) {
 
 async function submitDriverBid(orderId) {
   const inp = document.getElementById("bid-price-" + orderId);
+  const noteInp = document.getElementById("bid-note-" + orderId);
   const offerPrice = Number(inp ? inp.value : 0);
+  const customNote = (noteInp ? noteInp.value.trim() : "") || `${currentDriver.vehicle} • لوحة ${currentDriver.plate} • ⭐ ${currentDriver.rating || '4.9'}`;
+
   if (!offerPrice || offerPrice < 1) {
     alert("اكتب السعر المناسب بالأرقام.");
     return;
@@ -503,15 +529,20 @@ async function submitDriverBid(orderId) {
   const ord = localOrders.find(o => String(o.ID) === String(orderId));
   if (ord) {
     ord.Bids = ord.Bids || [];
-    const existing = ord.Bids.find(b => b.driverUser === currentDriver.user);
+    const existing = ord.Bids.find(b => String(b.driverUser).toLowerCase() === currentDriver.user.toLowerCase());
     if (existing) {
       existing.offerPrice = offerPrice;
+      existing.note = customNote;
     } else {
       ord.Bids.push({
         driverName: currentDriver.name,
         driverUser: currentDriver.user,
         offerPrice,
-        note: `${currentDriver.vehicle} • لوحة ${currentDriver.plate} • ⭐ ${currentDriver.rating || '4.9'}`
+        note: customNote,
+        rating: currentDriver.rating || "4.9",
+        trips: currentDriver.trips || 150,
+        vehicle: currentDriver.vehicle,
+        plate: currentDriver.plate
       });
     }
     saveStore(STORAGE_KEYS.orders, localOrders);
@@ -525,7 +556,12 @@ async function submitDriverBid(orderId) {
         orderId,
         driverName: currentDriver.name,
         driverUser: currentDriver.user,
-        offerPrice
+        offerPrice,
+        note: customNote,
+        rating: currentDriver.rating || "4.9",
+        trips: currentDriver.trips || 150,
+        vehicle: currentDriver.vehicle,
+        plate: currentDriver.plate
       })
     });
   } catch (e) {}
@@ -538,19 +574,20 @@ function renderActiveTrip(o) {
   const card = document.getElementById("active-trip-card");
   card.style.display = "block";
   document.getElementById("cur-order-id").textContent = `#${o.ID}`;
+  document.getElementById("call-client-btn").href = "tel:" + (o.CustomerPhone || "");
   document.getElementById("cur-order-details").innerHTML = `
     <div><strong>👤 العميل:</strong> ${o.ClientName || "عميل"} • <strong>📞 الهاتف:</strong> <a href="tel:${o.CustomerPhone || ''}" style="color:#38bdf8;">${o.CustomerPhone || "—"}</a></div>
-    <div><strong>🟢 من:</strong> ${o.Pickup}</div>
-    <div><strong>🏁 إلى:</strong> ${o.Dropoff}</div>
-    <div><strong>💰 الأجرة المتفق عليها:</strong> <span style="color:#6ee7b7;font-weight:900;">${o.Price}</span></div>
-    <div style="color:#fde68a;margin-top:4px;"><strong>المرحلة الحالية:</strong> ${o.Status}</div>
+    <div><strong>🟢 الانطلاق:</strong> ${o.Pickup}</div>
+    <div><strong>🏁 الوجهة:</strong> ${o.Dropoff}</div>
+    <div><strong>💰 الأجرة المتفق عليها:</strong> <span style="color:#6ee7b7;font-weight:900;">${o.Price}</span> (${o.Payment || 'نقدي'})</div>
+    <div style="color:#fde68a;margin-top:4px;"><strong>المرحلة الحالية:</strong> ${translateStatusAr(o.Status)}</div>
   `;
 
   const st = String(o.Status || "");
-  document.getElementById("ico-accept").classList.toggle("active-stage", st.includes("قبول"));
-  document.getElementById("ico-arrived").classList.toggle("active-stage", st.includes("وصلت"));
-  document.getElementById("ico-moving").classList.toggle("active-stage", st.includes("الطريق"));
-  document.getElementById("ico-finish").classList.toggle("active-stage", st.includes("إنهاء"));
+  document.getElementById("ico-accept").classList.toggle("active-stage", st === "assigned" || st.includes("قبول"));
+  document.getElementById("ico-arrived").classList.toggle("active-stage", st === "arrived" || st.includes("وصل"));
+  document.getElementById("ico-moving").classList.toggle("active-stage", st === "in_progress" || st.includes("الطريق"));
+  document.getElementById("ico-finish").classList.toggle("active-stage", st === "completed" || st.includes("إنهاء"));
 
   if (Array.isArray(o.Chat) && o.Chat.length) {
     const box = document.getElementById("driver-chat-box");
@@ -558,6 +595,7 @@ function renderActiveTrip(o) {
       <div class="msg ${m.from === 'driver' ? 'msg-drv' : 'msg-cli'}">
         ${m.text ? `<div>${m.text}</div>` : ''}
         ${m.audio ? `<audio controls src="${m.audio}" style="max-width:210px;height:32px;margin-top:4px;"></audio>` : ''}
+        <div style="font-size:.66rem;opacity:.75;margin-top:2px;">${m.time || ''}</div>
       </div>
     `).join("");
     box.scrollTop = box.scrollHeight;
@@ -566,31 +604,45 @@ function renderActiveTrip(o) {
   setTimeout(() => map?.invalidateSize(), 200);
 }
 
-function sendDriverTextChat() {
+async function sendDriverTextChat() {
   if (!activeOrder) return;
   const inp = document.getElementById("drv-chat-input");
   const txt = inp.value.trim();
   if (!txt) return;
   inp.value = "";
+  const timeStr = new Date().toLocaleTimeString("ar-EG");
 
   const localOrders = loadStore(STORAGE_KEYS.orders, []);
   const ord = localOrders.find(o => String(o.ID) === String(activeOrder.ID));
   if (ord) {
     ord.Chat = ord.Chat || [];
-    ord.Chat.push({ from: "driver", text: txt, audio: "", time: new Date().toLocaleTimeString("ar-EG") });
+    ord.Chat.push({ from: "driver", text: txt, audio: "", time: timeStr });
     saveStore(STORAGE_KEYS.orders, localOrders);
     fetchOrders(false);
   }
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "send_chat",
+        orderId: activeOrder.ID,
+        from: "driver",
+        text: txt,
+        audio: ""
+      })
+    });
+  } catch (e) {}
 }
 
-async function updateTripStage(stageName) {
+async function updateTripStage(stageCode) {
   if (!activeOrder) return;
   const orderId = activeOrder.ID;
 
   const localOrders = loadStore(STORAGE_KEYS.orders, []);
   const ord = localOrders.find(o => String(o.ID) === String(orderId));
   if (ord) {
-    ord.Status = stageName;
+    ord.Status = stageCode;
     ord.DriverUser = currentDriver.user;
     saveStore(STORAGE_KEYS.orders, localOrders);
   }
@@ -601,7 +653,7 @@ async function updateTripStage(stageName) {
       body: JSON.stringify({
         action: "update_status",
         orderId,
-        status: stageName,
+        status: stageCode,
         driverUser: currentDriver.user
       })
     });
@@ -610,11 +662,11 @@ async function updateTripStage(stageName) {
   if (marker && map) {
     const jitterLat = 30.7258 + (Math.random() - 0.5) * 0.004;
     const jitterLng = 31.6660 + (Math.random() - 0.5) * 0.004;
-    marker.setLatLng([jitterLat, jitterLng]).setPopupContent(stageName).openPopup();
+    marker.setLatLng([jitterLat, jitterLng]).setPopupContent(translateStatusAr(stageCode)).openPopup();
     map.setView([jitterLat, jitterLng], 15);
   }
 
-  speakArabic(stageName);
+  speakArabic(translateStatusAr(stageCode));
   fetchOrders(false);
 }
 
@@ -631,17 +683,31 @@ async function toggleDriverFabMic() {
       fabRecorder.onstop = async () => {
         const blob = new Blob(fabChunks, { type: "audio/webm" });
         const b64 = await blobToBase64(blob);
+        const timeStr = new Date().toLocaleTimeString("ar-EG");
         if (activeOrder) {
+          const textMsg = `🎤 رسالة صوتية من السائق (${currentDriver.name}):`;
           const localOrders = loadStore(STORAGE_KEYS.orders, []);
           const ord = localOrders.find(o => String(o.ID) === String(activeOrder.ID));
           if (ord) {
             ord.Chat = ord.Chat || [];
-            ord.Chat.push({ from: "driver", text: `🎤 رسالة صوتية من السائق (${currentDriver.name}):`, audio: b64, time: new Date().toLocaleTimeString("ar-EG") });
+            ord.Chat.push({ from: "driver", text: textMsg, audio: b64, time: timeStr });
             saveStore(STORAGE_KEYS.orders, localOrders);
             fetchOrders(false);
           }
+          try {
+            await fetch(SCRIPT_URL, {
+              method: "POST",
+              body: JSON.stringify({
+                action: "send_chat",
+                orderId: activeOrder.ID,
+                from: "driver",
+                text: textMsg,
+                audio: b64.length < 35000 ? b64 : ""
+              })
+            });
+          } catch (e) {}
         }
-        if (fb) fb.textContent = "✅ تم إرسال الفويس نوت للعميل والإدارة فوراً!";
+        if (fb) fb.textContent = "✅ تم إرسال الفويس نوت للعميل فوراً!";
         speakArabic("تم إرسال رسالتك الصوتية");
         stream.getTracks().forEach(t => t.stop());
       };

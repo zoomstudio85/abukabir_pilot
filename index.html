@@ -12,7 +12,7 @@
     --info: #0284c7; --border: #e2e8f0; --radius: 16px;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 92px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 94px; }
 
   .news-ticker-bar {
     background: #0b1120; color: #fff; border-bottom: 1px solid rgba(255,255,255,.12);
@@ -93,11 +93,11 @@
     background: linear-gradient(125deg, #fffbeb 0%, #fef3c7 60%, #fde68a 100%);
     border: 2px solid #f59e0b; border-radius: 16px; padding: 14px; margin-bottom: 14px;
   }
-  .sponsor-kicker { font-size: .74rem; font-weight: 900; color: #92400e; text-transform: uppercase; letter-spacing: .3px; }
+  .sponsor-kicker { font-size: .74rem; font-weight: 900; color: #92400e; letter-spacing: .3px; }
   .sponsor-title { font-size: 1rem; font-weight: 900; color: #0f172a; margin: 4px 0; }
   .sponsor-desc { font-size: .83rem; color: #334155; margin: 0 0 10px; }
 
-  .section-title { font-size: .95rem; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .section-title { font-size: .95rem; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
   .lessons-box {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     background: #f0f9ff; border: 1px solid #bae6fd; padding: 12px; border-radius: 14px; margin-bottom: 12px;
@@ -131,15 +131,28 @@
   .driver-card.selected { border-color: var(--ok); background: #ecfdf5; }
   .drv-avatars { display: flex; gap: 6px; align-items: center; }
   .drv-avatar { width: 44px; height: 44px; border-radius: 11px; object-fit: cover; border: 1px solid var(--border); background: #f1f5f9; }
-  .pill { font-size: .72rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
+  .pill { font-size: .72rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
   .pill-ok { background: #d1fae5; color: #065f46; }
   .pill-warn { background: #fef3c7; color: #92400e; }
   .pill-info { background: #e0f2fe; color: #0369a1; }
 
+  /* بطاقة عرض السعر في شاشة انتظار العروض */
   .bid-card {
-    border: 2px solid #f59e0b; background: #fffbeb; border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    border: 2px solid #f59e0b; background: #fffbeb; border-radius: 16px; padding: 13px; margin-bottom: 11px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    box-shadow: 0 4px 12px rgba(245,158,11,.12);
   }
+  .bid-driver-head { display: flex; align-items: center; gap: 10px; }
+  .bid-mini-avatar {
+    width: 50px; height: 50px; border-radius: 13px; object-fit: cover;
+    border: 2px solid #f59e0b; background: #e2e8f0; flex-shrink: 0;
+  }
+  .sort-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .sort-pill {
+    border: 1px solid var(--border); background: #f8fafc; color: #334155;
+    border-radius: 999px; padding: 4px 10px; font-size: .75rem; font-weight: 800; cursor: pointer;
+  }
+  .sort-pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
 
   .btn-primary {
     width: 100%; background: var(--brand); color: #0f172a; border: none; border-radius: 14px;
@@ -151,8 +164,8 @@
     padding: 8px 12px; font-size: .82rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
   }
   .btn-cv {
-    background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 10px;
-    padding: 6px 10px; font-size: .78rem; font-weight: 800; cursor: pointer;
+    background: #0284c7; color: #fff; border: none; border-radius: 10px;
+    padding: 7px 11px; font-size: .78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
   }
   .btn-voice {
     background: #fef2f2; color: #b91c1c; border: 1.5px solid #fca5a5; border-radius: 10px;
@@ -161,7 +174,7 @@
   .btn-voice.recording { background: #dc2626; color: #fff; border-color: #dc2626; }
 
   .map-canvas {
-    height: 210px; width: 100%; border-radius: 14px; border: 1.5px solid #cbd5e1;
+    height: 205px; width: 100%; border-radius: 14px; border: 1.5px solid #cbd5e1;
     margin-bottom: 10px; position: relative; overflow: hidden;
     background: linear-gradient(135deg, #ecfeff 0%, #f1f5f9 55%, #fef9c3 100%);
   }
@@ -190,9 +203,9 @@
   .st-step { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 7px 4px; text-align: center; font-size: .72rem; font-weight: 800; color: #64748b; }
   .st-step.done { background: #d1fae5; border-color: #10b981; color: #065f46; }
 
-  .chat-box { max-height: 220px; overflow-y: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
-  .msg { padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; font-size: .84rem; max-width: 88%; }
-  .msg-me { background: #fef3c7; margin-right: auto; }
+  .chat-box { max-height: 240px; overflow-y: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+  .msg { padding: 8px 11px; border-radius: 12px; margin-bottom: 6px; font-size: .84rem; max-width: 88%; }
+  .msg-me { background: #fef3c7; margin-right: auto; border: 1px solid #fde68a; }
   .msg-other { background: #e2e8f0; margin-left: auto; }
 
   .tab-panel { display: none; }
@@ -215,23 +228,36 @@
   .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
   .pkg-card { border: 1px solid #fde68a; background: #fffbeb; border-radius: 12px; padding: 10px; font-size: .8rem; }
 
+  /* نوافذ Modal الكبيرة (CV السائق + رحلاتي السابقة + التقييم الفوري) */
   .modal-overlay {
-    position: fixed; inset: 0; background: rgba(15,23,42,.75); z-index: 950;
+    position: fixed; inset: 0; background: rgba(15,23,42,.82); z-index: 950;
     display: none; align-items: center; justify-content: center; padding: 14px;
+    backdrop-filter: blur(3px);
   }
   .modal-overlay.open { display: flex; }
   .modal-box {
-    background: #fff; color: var(--ink); border-radius: 20px; max-width: 480px; width: 100%;
-    max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 20px 45px rgba(0,0,0,.35);
+    background: #fff; color: var(--ink); border-radius: 22px; max-width: 540px; width: 100%;
+    max-height: 92vh; overflow-y: auto; padding: 20px; box-shadow: 0 24px 55px rgba(0,0,0,.45);
   }
-  .cv-hero { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .cv-modal-large { max-width: 580px; border: 2px solid #f59e0b; }
+  .cv-hero { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
   .cv-big-img {
-    width: 96px; height: 96px; border-radius: 16px; object-fit: cover;
-    border: 2px solid #f59e0b; background: #f1f5f9;
+    width: 124px; height: 124px; border-radius: 20px; object-fit: cover;
+    border: 3px solid #f59e0b; background: #f1f5f9; flex-shrink: 0;
   }
-  .stars-row { display: flex; justify-content: center; gap: 8px; font-size: 2rem; margin: 10px 0; cursor: pointer; }
+  .cv-veh-img {
+    width: 96px; height: 96px; border-radius: 16px; object-fit: cover;
+    border: 2px solid #cbd5e1; background: #f8fafc; flex-shrink: 0;
+  }
+  .cv-stats-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .cv-stat-pill {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 9px; text-align: center;
+  }
+  .stars-row { display: flex; justify-content: center; gap: 10px; font-size: 2.3rem; margin: 10px 0; cursor: pointer; }
   .star-btn { color: #cbd5e1; transition: .15s; }
-  .star-btn.on { color: #f59e0b; transform: scale(1.1); }
+  .star-btn.on { color: #f59e0b; transform: scale(1.12); }
 </style>
 </head>
 <body>
@@ -240,7 +266,7 @@
   <span class="ticker-label">📰 أخبار أبوكبير</span>
   <div class="ticker-marquee-wrap">
     <div class="ticker-marquee" id="client-news-ticker">
-      <span class="t-chip news">أهلاً بك في أبوكبير أسهل بكتير — اختر وسيلتك وقارن العروض بسهولة</span>
+      <span class="t-chip news">أهلاً بك في أبوكبير أسهل بكتير — اختر وسيلتك وقارن عروض السائقين بسهولة</span>
     </div>
   </div>
 </div>
@@ -345,10 +371,10 @@
     <div class="card">
       <div class="section-title">
         <span>السائقون المتاحون لـ (<span id="selected-v-label">توكتوك</span>)</span>
-        <span id="price-preview" style="color:var(--brand-dark);font-weight:800;">الأجرة التقديرية: 20 ج</span>
+        <span id="price-preview" style="color:var(--brand-dark);font-weight:800;">الأجرة الاسترشادية: 20 ج</span>
       </div>
       <div id="drivers-list"></div>
-      <button type="button" class="btn-primary" id="confirm-btn" onclick="submitOrder()">تأكيد الحجز وإرسال الطلب (واستقبال عروض الأسعار)</button>
+      <button type="button" class="btn-primary" id="confirm-btn" onclick="submitOrder()">🚀 إرسال الطلب واستقبال عروض السائقين</button>
       <div id="order-feedback" style="margin-top:10px;font-size:.86rem;font-weight:700;text-align:center;"></div>
     </div>
   </section>
@@ -364,12 +390,19 @@
       </div>
     </div>
 
+    <!-- شاشة انتظار العروض المفتوحة: عداد السائقين + فرز + كروت العروض + زر عرض CV السائق -->
     <div class="card" id="bids-card" style="display:none;">
       <div class="section-title">
-        <span>💰 عروض الأسعار من السائقين</span>
-        <span class="pill pill-warn" id="bids-count">0 سائقين قدموا عروضهم</span>
+        <span>💰 شاشة انتظار العروض المفتوحة</span>
+        <span class="pill pill-warn" id="bids-count">0 سائقين قدموا أسعارهم</span>
       </div>
-      <div style="font-size:.8rem;color:#475569;margin-bottom:8px;">اضغط "عرض CV السائق" لمراجعة صورته وتقييمه، ثم اختر العرض الأنسب لبدء الرحلة:</div>
+      <div style="font-size:.81rem;color:#475569;margin-bottom:8px;">
+        قارن الأسعار واضغط <strong>"🪪 عرض CV السائق"</strong> لمراجعة صورته وخبرته وتقييمه قبل الاختيار:
+      </div>
+      <div class="sort-bar">
+        <button type="button" class="sort-pill active" id="sort-price-btn" onclick="setBidsSort('price')">💵 الأقل سعراً</button>
+        <button type="button" class="sort-pill" id="sort-rating-btn" onclick="setBidsSort('rating')">⭐ الأعلى تقييماً</button>
+      </div>
       <div id="bids-list"></div>
     </div>
 
@@ -396,7 +429,7 @@
         <div class="map-hint" id="trip-map-caption">بانتظار بدء الرحلة لتتبع حركة المركبة داخل أبوكبير</div>
       </div>
 
-      <div style="font-weight:800;font-size:.9rem;" id="trip-route-label">اختر سائقاً وأكد الحجز من تبويب "الطلب" لبدء التتبع</div>
+      <div style="font-weight:800;font-size:.9rem;" id="trip-route-label">أرسل طلبك من تبويب "الطلب" لاستقبال عروض الأسعار</div>
       <div style="font-size:.8rem;color:#475569;margin-top:3px;" id="trip-driver-info">المسار: أبوكبير — الشرقية</div>
       <div class="route-bar"><div class="route-fill" id="route-fill"></div></div>
       <div style="display:flex;justify-content:space-between;font-size:.76rem;font-weight:700;">
@@ -408,18 +441,22 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;margin-bottom:12px;">
         <button type="button" class="btn-secondary" onclick="shareOnWhatsApp()">📲 بلّغ حد من أهلك (واتساب)</button>
         <button type="button" class="btn-secondary" id="route-change-btn" onclick="requestRouteChange()">🔀 تغيير خط السير (+10 ج)</button>
+        <button type="button" class="btn-secondary" id="manual-rate-btn" style="display:none;background:#fef3c7;border-color:#f59e0b;" onclick="openRatingModalManual()">⭐ تقييم الرحلة الآن</button>
       </div>
 
-      <div class="section-title">🎤 الشات والنوت فويس مع السائق</div>
-      <div class="chat-box" id="chat-box">
-        <div class="msg msg-other">أهلاً بحضرتك، بمجرد اختيار السائق تقدر تبعت رسالة نصية أو تسجل فويس نوت مباشرة.</div>
+      <!-- الشات المباشر (كتابة + فويس نوت) يفتح بمجرد اختيار سائق -->
+      <div id="trip-chat-wrapper">
+        <div class="section-title">💬 الشات المباشر مع السائق (كتابة + فويس نوت)</div>
+        <div class="chat-box" id="chat-box">
+          <div class="msg msg-other">بمجرد اختيارك لأحد عروض السائقين، يفتح الشات المباشر (كتابة + تسجيل صوتي) للتواصل الفوري.</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="text" id="chat-input" placeholder="اكتب رسالتك للسائق..." style="margin:0;flex:1;" onkeydown="if(event.key==='Enter')sendChatMessage()" />
+          <button type="button" class="btn-voice" id="voice-btn" onclick="toggleVoiceNote()">🎤 فويس نوت</button>
+          <button type="button" class="btn-secondary" onclick="sendChatMessage()">إرسال</button>
+        </div>
+        <div id="voice-status" style="font-size:.78rem;color:#b91c1c;font-weight:700;margin-top:6px;"></div>
       </div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <input type="text" id="chat-input" placeholder="اكتب رسالتك للسائق..." style="margin:0;flex:1;" onkeydown="if(event.key==='Enter')sendChatMessage()" />
-        <button type="button" class="btn-voice" id="voice-btn" onclick="toggleVoiceNote()">🎤 فويس نوت</button>
-        <button type="button" class="btn-secondary" onclick="sendChatMessage()">إرسال</button>
-      </div>
-      <div id="voice-status" style="font-size:.78rem;color:#b91c1c;font-weight:700;margin-top:6px;"></div>
     </div>
   </section>
 
@@ -484,35 +521,59 @@
 
 </div>
 
+<!-- نافذة منبثقة كبيرة (Large Modal) لـ CV وصورة السائق والمركبة قبل الاختيار -->
 <div class="modal-overlay" id="cv-modal" onclick="if(event.target===this)closeModal('cv-modal')">
-  <div class="modal-box">
+  <div class="modal-box cv-modal-large">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span class="pill pill-info" style="font-size:.8rem;">🪪 الملف الشخصي والـ CV للسائق</span>
+      <button type="button" class="btn-secondary" style="padding:5px 10px;" onclick="closeModal('cv-modal')">✕ إغلاق</button>
+    </div>
+
     <div class="cv-hero">
-      <img id="cv-img" class="cv-big-img" src="" alt="صورة السائق" onerror="this.src='https://via.placeholder.com/100?text=Driver'" />
-      <div>
-        <h3 id="cv-name" style="margin:0 0 4px;">اسم السائق</h3>
-        <div id="cv-rating-badge" class="pill pill-ok">⭐ 4.9 (200 رحلة)</div>
-        <div id="cv-vehicle-info" style="font-size:.82rem;color:#475569;margin-top:6px;"></div>
+      <img id="cv-img" class="cv-big-img" src="" alt="صورة السائق" />
+      <img id="cv-veh-img" class="cv-veh-img" src="" alt="صورة المركبة" />
+      <div style="flex:1;min-width:170px;">
+        <h2 id="cv-name" style="margin:0 0 6px;font-size:1.25rem;">اسم السائق</h2>
+        <div id="cv-trust-badge" class="pill pill-ok">✔ أسطى معتمد</div>
+        <div id="cv-vehicle-info" style="font-size:.86rem;color:#334155;margin-top:8px;font-weight:700;"></div>
       </div>
     </div>
-    <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:.86rem;line-height:1.6;">
-      <div><strong>سنوات الخبرة:</strong> <span id="cv-exp"></span></div>
-      <div><strong>الحالة والاعتماد:</strong> <span id="cv-trust"></span></div>
-      <div style="margin-top:6px;"><strong>نبذة السائق (CV):</strong></div>
-      <div id="cv-bio" style="color:#334155;"></div>
+
+    <div class="cv-stats-grid">
+      <div class="cv-stat-pill">
+        <div style="font-size:.74rem;color:var(--muted);">التقييم العام</div>
+        <div id="cv-rating-val" style="font-size:1.1rem;font-weight:900;color:#d97706;">⭐ 4.9</div>
+      </div>
+      <div class="cv-stat-pill">
+        <div style="font-size:.74rem;color:var(--muted);">الرحلات المكتملة</div>
+        <div id="cv-trips-val" style="font-size:1.1rem;font-weight:900;color:#0f172a;">340 رحلة</div>
+      </div>
+      <div class="cv-stat-pill">
+        <div style="font-size:.74rem;color:var(--muted);">سنوات الخبرة</div>
+        <div id="cv-exp-val" style="font-size:1.1rem;font-weight:900;color:#0284c7;">7 سنوات</div>
+      </div>
     </div>
-    <div style="display:flex;gap:8px;margin-top:14px;">
-      <button type="button" id="cv-choose-btn" class="btn-primary" style="flex:1;">✅ اختيار هذا السائق وقبول عرضه</button>
-      <button type="button" class="btn-secondary" onclick="closeModal('cv-modal')">إغلاق</button>
+
+    <div style="background:#f8fafc;border:1.5px solid var(--border);border-radius:14px;padding:14px;font-size:.88rem;line-height:1.65;">
+      <div style="font-weight:900;color:#0f172a;margin-bottom:4px;">📋 نبذة السائق وملاءمته للعائلات والطلاب:</div>
+      <div id="cv-bio" style="color:#334155;"></div>
+      <div id="cv-offer-note" style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;color:#065f46;font-weight:800;"></div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+      <button type="button" id="cv-choose-btn" class="btn-primary" style="flex:1;font-size:1rem;">✅ اختيار هذا السائق وقبول عرضه</button>
+      <button type="button" class="btn-secondary" onclick="closeModal('cv-modal')">رجوع للعروض</button>
     </div>
   </div>
 </div>
 
+<!-- Modal: ملف العميل الاختياري -->
 <div class="modal-overlay" id="profile-modal" onclick="if(event.target===this)closeModal('profile-modal')">
   <div class="modal-box">
     <h3 style="margin:0 0 6px;">👤 ملف العميل (اختياري)</h3>
-    <p style="font-size:.82rem;color:var(--muted);margin:0 0 12px;">احفظ اسمك ورقم موبايلك في المتصفح لملء البيانات تلقائياً وعرض سجل رحلاتك السابقة.</p>
-    <label>الاسم</label>
-    <input type="text" id="prof-name-inp" placeholder="مثال: أحمد محمود" />
+    <p style="font-size:.82rem;color:var(--muted);margin:0 0 12px;">احفظ اسمك ورقم موبايلك اختيارياً لملء البيانات تلقائياً واسترجاع سجل رحلاتك السابقة في أي وقت.</p>
+    <label>الاسم أو اللقب</label>
+    <input type="text" id="prof-name-inp" placeholder="مثال: أحمد محمود / ولي أمر" />
     <label>رقم الموبايل</label>
     <input type="tel" id="prof-phone-inp" placeholder="010xxxxxxxx" />
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -523,20 +584,27 @@
   </div>
 </div>
 
+<!-- Modal: سجل رحلاتي السابقة -->
 <div class="modal-overlay" id="history-modal" onclick="if(event.target===this)closeModal('history-modal')">
   <div class="modal-box">
     <div class="section-title">
       <span>📜 سجل رحلاتي السابقة</span>
       <button type="button" class="btn-secondary" onclick="closeModal('history-modal')">إغلاق</button>
     </div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <input type="tel" id="history-search-phone" placeholder="ابحث برقم موبايلك لاسترجاع رحلاتك..." style="margin:0;flex:1;" />
+      <button type="button" class="btn-secondary" onclick="openHistoryModal()">بحث</button>
+    </div>
     <div id="history-list-box" style="font-size:.85rem;">جاري التحميل...</div>
   </div>
 </div>
 
+<!-- نافذة نهاية الرحلة الفورية التلقائية عند العميل مع تقييم وملاحظة -->
 <div class="modal-overlay" id="rating-modal">
-  <div class="modal-box">
-    <h3 style="margin:0 0 6px;text-align:center;">🎉 الحمد لله على السلامة — تم إنهاء الرحلة!</h3>
-    <p style="font-size:.84rem;color:var(--muted);text-align:center;margin:0 0 10px;">تقييمك وملاحظتك يساعدان في الحفاظ على جودة الخدمة في أبوكبير.</p>
+  <div class="modal-box" style="border:2px solid #10b981;">
+    <h3 style="margin:0 0 6px;text-align:center;color:#065f46;">🎉 الحمد لله على السلامة — انتهت رحلتك!</h3>
+    <div id="rating-trip-summary" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px;font-size:.82rem;text-align:center;margin-bottom:10px;"></div>
+    <p style="font-size:.84rem;color:var(--muted);text-align:center;margin:0 0 6px;">قيّم السائق وأضف ملاحظتك (تساعد الأهالي في اختيار الأفضل):</p>
     <div class="stars-row" id="modal-stars">
       <span class="star-btn on" data-s="1" onclick="pickModalStar(1)">★</span>
       <span class="star-btn on" data-s="2" onclick="pickModalStar(2)">★</span>
@@ -545,8 +613,11 @@
       <span class="star-btn on" data-s="5" onclick="pickModalStar(5)">★</span>
     </div>
     <label>ملاحظة أو تعليق على السائق والرحلة (اختياري)</label>
-    <textarea id="modal-review-note" rows="3" placeholder="اكتب رأيك بكل صراحة..."></textarea>
-    <button type="button" class="btn-primary" onclick="submitTripRatingModal()">✅ إرسال التقييم والملاحظة</button>
+    <textarea id="modal-review-note" rows="3" placeholder="مثال: سائق محترم ومواعيده دقيقة ومناسب لتوصيل الأولاد..."></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn-primary" style="flex:1;" onclick="submitTripRatingModal()">✅ إرسال التقييم والملاحظة</button>
+      <button type="button" class="btn-secondary" onclick="closeModal('rating-modal')">لاحقاً</button>
+    </div>
   </div>
 </div>
 
@@ -578,6 +649,9 @@ const STORAGE_KEYS = {
   clientProfile: "abukabir_client_profile_v6"
 };
 
+const DRIVER_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140"><rect width="140" height="140" rx="20" fill="#1e293b"/><circle cx="70" cy="52" r="24" fill="#f59e0b"/><path d="M28 122c6-24 24-36 42-36s36 12 42 36" fill="#f59e0b"/></svg>');
+const VEHICLE_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140"><rect width="140" height="140" rx="20" fill="#0f172a"/><text x="70" y="84" font-size="56" text-anchor="middle">🛺</text></svg>');
+
 const DEFAULT_NEWS = [
   { id: "NW-1", type: "traffic", text: "🚦 حالة الطرق: سيولة مرورية في شارع المحطة والطريق الدائري الآن", active: true },
   { id: "NW-2", type: "news", text: "📰 أخبار أبوكبير: خدمة التوصيل الفوري متاحة طوال اليوم لجميع الأحياء والقرى", active: true },
@@ -585,7 +659,7 @@ const DEFAULT_NEWS = [
 ];
 
 const DEFAULT_DRIVERS = [
-  { name: "الأسطى أحمد منصور", user: "@tk_ahmed01", phone: "01011112221", vehicle: "توكتوك", plate: "ط س ب 102", status: "نشط", trusted: true, extra: 5, dist: "250 م", rating: "4.9", trips: 340, exp: "7 سنوات", bio: "خبرة في شوارع أبوكبير وتوصيل طلاب المدارس والدروس بمواعيد دقيقة.", x: 26, y: 34, driverPhoto: "", vehiclePhoto: "" },
+  { name: "الأسطى أحمد منصور", user: "@tk_ahmed01", phone: "01011112221", vehicle: "توكتوك", plate: "ط س ب 102", status: "نشط", trusted: true, extra: 5, dist: "250 م", rating: "4.9", trips: 340, exp: "7 سنوات", bio: "خبرة في شوارع أبوكبير وتوصيل طلاب المدارس والدروس بمواعيد دقيقة، ومناسب للعائلات.", x: 26, y: 34, driverPhoto: "", vehiclePhoto: "" },
   { name: "محمود السيد", user: "@tk_mahmoud04", phone: "01011112222", vehicle: "توكتوك", plate: "د ر ق 408", status: "نشط", trusted: false, extra: 0, dist: "450 م", rating: "4.7", trips: 185, exp: "4 سنوات", bio: "توصيل سريع داخل المدينة والمواقف بأسعار مناسبة.", x: 72, y: 68, driverPhoto: "", vehiclePhoto: "" },
   { name: "كريم أشرف", user: "@mt_kareem05", phone: "01011112226", vehicle: "موتوسيكل", plate: "م ت س 319", status: "نشط", trusted: true, extra: 0, dist: "200 م", rating: "4.9", trips: 290, exp: "5 سنوات", bio: "توصيل أفراد وطلبات مستعجلة في أسرع وقت.", x: 48, y: 24, driverPhoto: "", vehiclePhoto: "" },
   { name: "طارق عبدالعزيز", user: "@tr_tarek02", phone: "01011112223", vehicle: "تروسيكل", plate: "كود 205", status: "نشط", trusted: true, extra: 10, dist: "600 م", rating: "4.8", trips: 210, exp: "6 سنوات", bio: "نقل بضائع وأجهزة منزلية ومشتريات بعناية تامة.", x: 66, y: 28, driverPhoto: "", vehiclePhoto: "" },
@@ -656,7 +730,45 @@ let mediaRecorder = null, audioChunks = [], isRecording = false;
 let fieldRecorder = null, fieldChunks = [], recordingField = "";
 let selectedModalStars = 5;
 let ratingPromptedForOrder = "";
+let bidsSortBy = "price";
 
+/* مزامنة قائمة السائقين من الشيت إذا وجدت */
+async function syncDriversFromRemote() {
+  try {
+    const res = await fetch(`${SCRIPT_URL}?sheet=Drivers`);
+    const remote = await res.json();
+    if (Array.isArray(remote) && remote.length) {
+      const local = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
+      remote.forEach(rd => {
+        const user = String(rd.DriverUser || "").trim();
+        if (!user) return;
+        const mapped = {
+          name: rd.Name || user,
+          user: user,
+          phone: String(rd.Phone || ""),
+          vehicle: rd.VehicleType || "توكتوك",
+          plate: String(rd.PlateNumber || ""),
+          status: rd.Status || "نشط",
+          trusted: String(rd.Trusted || "TRUE").toUpperCase() === "TRUE",
+          exp: rd.Exp || "5 سنوات",
+          rating: String(rd.Rating || "4.9"),
+          trips: Number(rd.Trips || 150),
+          bio: rd.Bio || "سائق ملتزم ومعتمد داخل أبوكبير.",
+          driverPhoto: rd.DriverPhoto || "",
+          vehiclePhoto: rd.VehiclePhoto || ""
+        };
+        const idx = local.findIndex(ld => ld.user.toLowerCase() === user.toLowerCase());
+        if (idx >= 0) local[idx] = { ...local[idx], ...mapped };
+        else local.push(mapped);
+      });
+      saveStore(STORAGE_KEYS.drivers, local);
+      renderDrivers();
+      renderRadarPins();
+    }
+  } catch (e) {}
+}
+
+/* شريط الأخبار المتحرك */
 async function loadNewsTicker() {
   let items = loadStore(STORAGE_KEYS.newsTicker, DEFAULT_NEWS);
   try {
@@ -664,10 +776,10 @@ async function loadNewsTicker() {
     const remote = await res.json();
     if (Array.isArray(remote) && remote.length) {
       items = remote.map(r => ({
-        id: r.ID || r.news_id || "",
-        type: String(r.Type || r.type || "news").toLowerCase(),
-        text: r.Text || r.text || "",
-        active: String(r.Active ?? r.is_active ?? "TRUE").toUpperCase() === "TRUE" || r.Active === true
+        id: r.ID || "",
+        type: String(r.Type || "news").toLowerCase(),
+        text: r.Text || "",
+        active: String(r.Active ?? "TRUE").toUpperCase() === "TRUE" || r.Active === true
       }));
     }
   } catch (e) {}
@@ -684,6 +796,7 @@ async function loadNewsTicker() {
   }).join("");
 }
 
+/* ملف العميل الاختياري + رحلاتي السابقة */
 function initClientProfile() {
   const prof = loadStore(STORAGE_KEYS.clientProfile, { name: "", phone: "" });
   if (prof.name) {
@@ -693,6 +806,7 @@ function initClientProfile() {
   if (prof.phone) {
     document.getElementById("phone-input").value = prof.phone;
     document.getElementById("prof-phone-inp").value = prof.phone;
+    document.getElementById("history-search-phone").value = prof.phone;
   }
   if (prof.name || prof.phone) {
     document.getElementById("client-greeting").textContent = `👋 أهلاً ${prof.name || prof.phone}`;
@@ -728,7 +842,8 @@ async function openHistoryModal() {
   document.getElementById("history-modal").classList.add("open");
   const box = document.getElementById("history-list-box");
   const prof = loadStore(STORAGE_KEYS.clientProfile, { name: "", phone: "" });
-  const phoneFilter = (document.getElementById("phone-input").value.trim() || prof.phone || "").trim();
+  const searchInp = document.getElementById("history-search-phone").value.trim();
+  const phoneFilter = (searchInp || document.getElementById("phone-input").value.trim() || prof.phone || "").trim();
 
   let orders = loadStore(STORAGE_KEYS.orders, []);
   try {
@@ -754,7 +869,7 @@ async function openHistoryModal() {
     <div class="dir-item">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong>#${o.ID} • ${o.Vehicle || ''}</strong>
-        <span class="pill pill-info">${o.Status || 'جديد'}</span>
+        <span class="pill pill-info">${translateStatusLabel(o.Status)}</span>
       </div>
       <div style="margin-top:4px;">🟢 من: ${o.Pickup} ⬅️ 🏁 إلى: ${o.Dropoff}</div>
       <div style="font-size:.78rem;color:var(--muted);margin-top:4px;">
@@ -908,7 +1023,7 @@ function renderRadarPins() {
   const lessonsOnly = document.getElementById("lessons-only").checked;
   const list = getActiveDrivers().filter(d => d.vehicle === selectedVehicle && (!lessonsOnly || d.trusted));
   layer.innerHTML = list.map(d => `
-    <button type="button" class="pin-spot pin-driver" style="left:${d.x}%;top:${d.y}%;" onclick="event.stopPropagation(); pickDriver('${d.user}')">
+    <button type="button" class="pin-spot pin-driver" style="left:${d.x}%;top:${d.y}%;" onclick="event.stopPropagation(); openDriverPreviewByUser('${d.user}')">
       🛺 ${d.dist}
     </button>
   `).join("");
@@ -979,7 +1094,7 @@ function getCalcPrice() {
 
 function updateEstimatedPrice() {
   const price = getCalcPrice();
-  document.getElementById("price-preview").textContent = `الأجرة التقديرية: ${price} ج`;
+  document.getElementById("price-preview").textContent = `الأجرة الاسترشادية: ${price} ج`;
   document.getElementById("trip-route-label").textContent =
     `${document.getElementById("pickup-input").value || "البداية"} ← ${document.getElementById("dropoff-input").value || "الوجهة"}`;
 }
@@ -1006,19 +1121,29 @@ function renderDrivers() {
     return `
       <div class="driver-card ${isSel ? 'selected' : ''}" onclick="pickDriver('${d.user}')">
         <div class="drv-avatars">
-          <img class="drv-avatar" src="${d.driverPhoto || ''}" alt="سائق" onerror="this.style.display='none'" />
-          <img class="drv-avatar" src="${d.vehiclePhoto || ''}" alt="مركبة" onerror="this.style.display='none'" />
+          <img class="drv-avatar" src="${d.driverPhoto || DRIVER_PLACEHOLDER}" alt="سائق" />
+          <img class="drv-avatar" src="${d.vehiclePhoto || VEHICLE_PLACEHOLDER}" alt="مركبة" />
         </div>
         <div style="flex:1;">
           <div style="font-weight:800;font-size:.92rem;">${d.name} <span style="font-size:.76rem;color:#64748b;">(${d.user})</span></div>
-          <div style="font-size:.78rem;color:#475569;margin-top:2px;">${d.vehicle} • لوحة: ${d.plate || "—"} • يبعد ${d.dist}</div>
-          <div style="margin-top:4px;">${d.trusted ? '<span class="pill pill-ok">✔ أسطى معتمد</span>' : '<span class="pill pill-warn">سائق نشط</span>'}</div>
+          <div style="font-size:.78rem;color:#475569;margin-top:2px;">⭐ ${d.rating} (${d.trips} رحلة) • لوحة: ${d.plate || "—"}</div>
+          <div style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            ${d.trusted ? '<span class="pill pill-ok">✔ أسطى معتمد</span>' : '<span class="pill pill-warn">سائق نشط</span>'}
+            <button type="button" class="btn-cv" style="padding:3px 8px;font-size:.72rem;" onclick="event.stopPropagation(); openDriverPreviewByUser('${d.user}')">🪪 عرض CV</button>
+          </div>
         </div>
-        <div style="font-weight:800;color:var(--brand-dark);font-size:.95rem;">${base + Number(d.extra || 0)} ج</div>
+        <div style="font-weight:800;color:var(--brand-dark);font-size:.95rem;">~${base + Number(d.extra || 0)} ج</div>
       </div>
     `;
   }).join("");
   updateEstimatedPrice();
+}
+
+function openDriverPreviewByUser(user) {
+  const allDrvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
+  const drv = allDrvs.find(d => d.user === user);
+  if (!drv) return;
+  fillAndShowCVModal(drv, null, null);
 }
 
 function pickDriver(user) {
@@ -1045,6 +1170,7 @@ function copyWallet() {
   alert("تم نسخ الرقم: " + num);
 }
 
+/* 1. نظام العروض المفتوحة: إرسال الطلب بحالة pending_offers */
 async function submitOrder() {
   const cName = document.getElementById("name-input").value.trim();
   const phone = document.getElementById("phone-input").value.trim();
@@ -1067,7 +1193,7 @@ async function submitOrder() {
   const fb = document.getElementById("order-feedback");
   btn.disabled = true;
   fb.style.color = "#0369a1";
-  fb.textContent = "جاري تسجيل الطلب وإرساله لسائقي " + selectedVehicle + "...";
+  fb.textContent = "جاري فتح الطلب واستقبال عروض الأسعار من سائقي " + selectedVehicle + "...";
 
   const generatedId = "ORD-" + Math.floor(1000 + Math.random()*9000);
   const payload = {
@@ -1085,7 +1211,8 @@ async function submitOrder() {
     dropoffVoice: dropoffVoiceData ? "مرفق صوت" : "",
     payment,
     price: price + " ج",
-    driverUser: "مفتوح للعروض"
+    driverUser: "مفتوح للعروض",
+    status: "pending_offers"
   };
 
   const localOrders = loadStore(STORAGE_KEYS.orders, []);
@@ -1095,6 +1222,7 @@ async function submitOrder() {
     ClientName: cName,
     CustomerPhone: phone,
     Vehicle: selectedVehicle,
+    Lessons: payload.lessons,
     Pickup: payload.pickup,
     Dropoff: payload.dropoff,
     PickupVoiceAudio: pickupVoiceData,
@@ -1102,7 +1230,7 @@ async function submitOrder() {
     Payment: payment,
     Price: price + " ج",
     DriverUser: "مفتوح للعروض",
-    Status: "جديد - بانتظار السائقين",
+    Status: "pending_offers",
     Bids: [],
     Chat: []
   });
@@ -1113,7 +1241,7 @@ async function submitOrder() {
     const data = await res.json();
     currentOrderId = data.orderId || generatedId;
     fb.style.color = "#065f46";
-    fb.textContent = `تم إرسال الطلب بنجاح! رقم الطلب: ${currentOrderId}`;
+    fb.textContent = `تم فتح الطلب بنجاح! رقم الطلب: ${currentOrderId}`;
   } catch (e) {
     currentOrderId = generatedId;
     fb.style.color = "#92400e";
@@ -1123,7 +1251,14 @@ async function submitOrder() {
   }
 
   startTripMonitor(payload.pickup, payload.dropoff, price);
-  setTimeout(() => switchTab("tab-trip"), 500);
+  setTimeout(() => switchTab("tab-trip"), 450);
+}
+
+function setBidsSort(mode) {
+  bidsSortBy = mode;
+  document.getElementById("sort-price-btn").classList.toggle("active", mode === "price");
+  document.getElementById("sort-rating-btn").classList.toggle("active", mode === "rating");
+  pollOrderState();
 }
 
 function startTripMonitor(pickup, dropoff, price) {
@@ -1131,12 +1266,22 @@ function startTripMonitor(pickup, dropoff, price) {
   document.getElementById("trip-status-pill").className = "pill pill-warn";
   document.getElementById("trip-status-pill").textContent = "بانتظار عروض السائقين";
   if (price) {
-    document.getElementById("trip-route-label").textContent = `${pickup} ← ${dropoff} (المقترح: ${price} ج)`;
+    document.getElementById("trip-route-label").textContent = `${pickup} ← ${dropoff} (الاسترشادي: ${price} ج)`;
   }
   document.getElementById("trip-driver-info").textContent = `رقم الطلب: ${currentOrderId} • المركبة: ${selectedVehicle}`;
 
   pollOrderState();
-  tripPollTimer = setInterval(pollOrderState, 3500);
+  tripPollTimer = setInterval(pollOrderState, 3000);
+}
+
+function translateStatusLabel(st) {
+  const s = String(st || "");
+  if (s === "pending_offers" || s.includes("بانتظار")) return "مفتوح للعروض";
+  if (s === "assigned" || s.includes("قبول")) return "تم اختيار السائق";
+  if (s === "arrived" || s.includes("وصل")) return "السائق وصل لمكانك";
+  if (s === "in_progress" || s.includes("الطريق")) return "جارية الآن في الطريق";
+  if (s === "completed" || s.includes("إنهاء")) return "مكتملة";
+  return s || "جديد";
 }
 
 async function pollOrderState() {
@@ -1155,37 +1300,78 @@ async function pollOrderState() {
   const localOrd = localOrders.find(o => String(o.ID) === String(currentOrderId));
   if (!order && localOrd) order = localOrd;
   if (order && localOrd) {
-    order.Bids = (localOrd.Bids && localOrd.Bids.length) ? localOrd.Bids : (order.Bids || []);
-    order.Chat = localOrd.Chat || [];
+    const remoteBids = Array.isArray(order.Bids) ? order.Bids : [];
+    const localBids = Array.isArray(localOrd.Bids) ? localOrd.Bids : [];
+    order.Bids = remoteBids.length >= localBids.length ? remoteBids : localBids;
+
+    const remoteChat = Array.isArray(order.Chat) ? order.Chat : [];
+    const localChat = Array.isArray(localOrd.Chat) ? localOrd.Chat : [];
+    order.Chat = remoteChat.length >= localChat.length ? remoteChat : localChat;
+
     order.AcceptedBid = localOrd.AcceptedBid || order.AcceptedBid;
     order.Rating = localOrd.Rating || order.Rating;
+    if (localOrd.Status && localOrd.Status !== "pending_offers" && order.Status === "pending_offers") {
+      order.Status = localOrd.Status;
+      order.DriverUser = localOrd.DriverUser;
+      order.Price = localOrd.Price;
+    }
   }
 
   if (!order) return;
 
-  const bids = Array.isArray(order.Bids) ? order.Bids : [];
+  /* شاشة انتظار العروض: عداد السائقين + السعر + زر عرض CV السائق */
+  const rawBids = Array.isArray(order.Bids) ? [...order.Bids] : [];
+  const allDrvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
+
+  const enrichedBids = rawBids.map(b => {
+    const drv = allDrvs.find(d => d.user.toLowerCase() === String(b.driverUser || "").toLowerCase()) || {};
+    return {
+      ...b,
+      driverName: drv.name || b.driverName || b.driverUser,
+      rating: Number(drv.rating || b.rating || 4.8),
+      trips: Number(drv.trips || b.trips || 120),
+      driverPhoto: drv.driverPhoto || DRIVER_PLACEHOLDER,
+      vehiclePhoto: drv.vehiclePhoto || VEHICLE_PLACEHOLDER,
+      trusted: Boolean(drv.trusted),
+      plate: drv.plate || b.plate || "—",
+      exp: drv.exp || "5 سنوات",
+      bio: drv.bio || "سائق ملتزم ومعتمد داخل أبوكبير."
+    };
+  });
+
+  if (bidsSortBy === "price") {
+    enrichedBids.sort((a, b) => Number(a.offerPrice) - Number(b.offerPrice));
+  } else {
+    enrichedBids.sort((a, b) => Number(b.rating) - Number(a.rating));
+  }
+
   const bidsCard = document.getElementById("bids-card");
-  const isWaitingForChoice = !order.AcceptedBid && (!order.DriverUser || order.DriverUser === "مفتوح للعروض");
+  const st = String(order.Status || "");
+  const isWaitingForChoice = (st === "pending_offers" || !order.DriverUser || order.DriverUser === "مفتوح للعروض") && !st.includes("قبول") && st !== "assigned" && st !== "in_progress" && st !== "completed";
 
   if (isWaitingForChoice) {
     bidsCard.style.display = "block";
-    document.getElementById("bids-count").textContent = `${bids.length} سائقين قدموا عروضهم`;
-    if (!bids.length) {
-      document.getElementById("bids-list").innerHTML = `<div style="padding:10px;text-align:center;color:var(--muted);font-size:.84rem;">جاري إرسال طلبك للسائقين المتاحين... ستظهر أسعارهم وعروضهم هنا فوراً.</div>`;
+    document.getElementById("bids-count").textContent = `${enrichedBids.length} سائقين قدموا أسعارهم`;
+    if (!enrichedBids.length) {
+      document.getElementById("bids-list").innerHTML = `<div style="padding:12px;text-align:center;color:var(--muted);font-size:.85rem;">⏳ بانتظار عروض السائقين المتاحين... ستظهر أسعارهم وصورهم هنا لحظة بلحظة.</div>`;
     } else {
-      window.__currentOrderBids = bids;
-      document.getElementById("bids-list").innerHTML = bids.map((b, idx) => `
+      window.__currentOrderBids = enrichedBids;
+      document.getElementById("bids-list").innerHTML = enrichedBids.map((b, idx) => `
         <div class="bid-card">
-          <div style="flex:1;min-width:170px;">
-            <div style="font-weight:900;font-size:.95rem;">${b.driverName || b.driverUser}</div>
-            <div style="font-size:.78rem;color:#475569;margin-top:2px;">${b.note || 'جاهز للتحرك فوراً'}</div>
-            <div style="margin-top:6px;">
-              <button type="button" class="btn-cv" onclick="openDriverCVModal(${idx})">🪪 عرض CV السائق</button>
+          <div class="bid-driver-head" style="flex:1;min-width:190px;">
+            <img class="bid-mini-avatar" src="${b.driverPhoto}" alt="صورة السائق" onclick="openDriverCVModal(${idx})" />
+            <div>
+              <div style="font-weight:900;font-size:.96rem;">${b.driverName}</div>
+              <div style="font-size:.76rem;color:#475569;margin-top:2px;">⭐ ${b.rating} (${b.trips} رحلة) ${b.trusted ? '• ✔ معتمد' : ''}</div>
+              <div style="font-size:.77rem;color:#0f172a;margin-top:2px;">${b.note || 'جاهز للتحرك فوراً'}</div>
+              <div style="margin-top:6px;">
+                <button type="button" class="btn-cv" onclick="openDriverCVModal(${idx})">🪪 عرض CV السائق</button>
+              </div>
             </div>
           </div>
           <div style="text-align:left;">
-            <div style="font-weight:900;color:#065f46;font-size:1.2rem;">${b.offerPrice} ج</div>
-            <button type="button" class="btn-ad-cta" style="padding:7px 13px;font-size:.8rem;margin-top:6px;" onclick="acceptDriverBid(${idx})">✅ قبول العرض</button>
+            <div style="font-weight:900;color:#065f46;font-size:1.3rem;">${b.offerPrice} ج</div>
+            <button type="button" class="btn-ad-cta" style="padding:8px 14px;font-size:.82rem;margin-top:6px;" onclick="acceptDriverBid(${idx})">✅ اختيار السائق</button>
           </div>
         </div>
       `).join("");
@@ -1194,21 +1380,25 @@ async function pollOrderState() {
     bidsCard.style.display = "none";
   }
 
-  const st = String(order.Status || "");
   updateStageVisuals(st, order);
 
-  if (st.includes("إنهاء") && !order.Rating && ratingPromptedForOrder !== String(order.ID)) {
+  const isCompleted = st === "completed" || st.includes("إنهاء");
+  document.getElementById("manual-rate-btn").style.display = (isCompleted && !order.Rating) ? "inline-flex" : "none";
+
+  /* نافذة نهاية الرحلة الفورية التلقائية عند العميل مع تقييم وملاحظة */
+  if (isCompleted && !order.Rating && ratingPromptedForOrder !== String(order.ID)) {
     ratingPromptedForOrder = String(order.ID);
-    pickModalStar(5);
-    document.getElementById("rating-modal").classList.add("open");
+    openRatingModalAutomatic(order);
   }
 
+  /* تحديث الشات المباشر (كتابة + فويس نوت) */
   if (Array.isArray(order.Chat) && order.Chat.length) {
     const box = document.getElementById("chat-box");
     box.innerHTML = order.Chat.map(m => `
       <div class="msg ${m.from === 'customer' ? 'msg-me' : 'msg-other'}">
         ${m.text ? `<div>${m.text}</div>` : ''}
         ${m.audio ? `<audio controls src="${m.audio}" style="max-width:210px;height:32px;margin-top:4px;"></audio>` : ''}
+        <div style="font-size:.66rem;color:#64748b;margin-top:2px;">${m.time || ''}</div>
       </div>
     `).join("");
     box.scrollTop = box.scrollHeight;
@@ -1219,41 +1409,67 @@ function openDriverCVModal(bidIdx) {
   const b = (window.__currentOrderBids || [])[bidIdx];
   if (!b) return;
   const allDrvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
-  const drv = allDrvs.find(d => d.user === b.driverUser) || {};
+  const drv = allDrvs.find(d => d.user.toLowerCase() === String(b.driverUser || "").toLowerCase()) || b;
+  fillAndShowCVModal(drv, b, bidIdx);
+}
 
-  document.getElementById("cv-img").src = drv.driverPhoto || "https://via.placeholder.com/100?text=Driver";
-  document.getElementById("cv-name").textContent = drv.name || b.driverName || b.driverUser;
-  document.getElementById("cv-rating-badge").textContent = `⭐ ${drv.rating || "4.9"} (${drv.trips || 150} رحلة مكتملة)`;
-  document.getElementById("cv-vehicle-info").textContent = `${drv.vehicle || selectedVehicle} • لوحة: ${drv.plate || "—"} • السعر المعروض: ${b.offerPrice} ج`;
-  document.getElementById("cv-exp").textContent = drv.exp || "5 سنوات";
-  document.getElementById("cv-trust").textContent = drv.trusted ? "✔ أسطى معتمد (مناسب لتوصيل الطلاب والعائلات)" : "سائق مسجل ومفعل";
+function fillAndShowCVModal(drv, bidObj, bidIdx) {
+  document.getElementById("cv-img").src = drv.driverPhoto || DRIVER_PLACEHOLDER;
+  document.getElementById("cv-veh-img").src = drv.vehiclePhoto || VEHICLE_PLACEHOLDER;
+  document.getElementById("cv-name").textContent = drv.name || drv.driverName || drv.user;
+  document.getElementById("cv-trust-badge").className = drv.trusted ? "pill pill-ok" : "pill pill-info";
+  document.getElementById("cv-trust-badge").textContent = drv.trusted ? "✔ أسطى معتمد (مناسب لتوصيل الطلاب والعائلات)" : "سائق مسجل ومفعل";
+  document.getElementById("cv-vehicle-info").textContent = `${drv.vehicle || selectedVehicle} • لوحة: ${drv.plate || "—"}`;
+  document.getElementById("cv-rating-val").textContent = `⭐ ${drv.rating || "4.9"}`;
+  document.getElementById("cv-trips-val").textContent = `${drv.trips || 150} رحلة`;
+  document.getElementById("cv-exp-val").textContent = drv.exp || "5 سنوات";
   document.getElementById("cv-bio").textContent = drv.bio || "سائق ملتزم بالمواعيد والأمان داخل مدينة أبوكبير.";
 
-  document.getElementById("cv-choose-btn").onclick = () => {
-    closeModal("cv-modal");
-    acceptDriverBid(bidIdx);
-  };
+  const noteEl = document.getElementById("cv-offer-note");
+  const chooseBtn = document.getElementById("cv-choose-btn");
+  if (bidObj && bidIdx !== null) {
+    noteEl.style.display = "block";
+    noteEl.textContent = `💰 العرض المقدم لهذه الرحلة: ${bidObj.offerPrice} ج (${bidObj.note || 'جاهز للتحرك فوراً'})`;
+    chooseBtn.style.display = "block";
+    chooseBtn.onclick = () => {
+      closeModal("cv-modal");
+      acceptDriverBid(bidIdx);
+    };
+  } else {
+    noteEl.style.display = "none";
+    chooseBtn.style.display = "none";
+  }
+
   document.getElementById("cv-modal").classList.add("open");
 }
 
 async function acceptDriverBid(idx) {
+  const chosen = (window.__currentOrderBids || [])[idx];
+  if (!chosen) return;
+
   const localOrders = loadStore(STORAGE_KEYS.orders, []);
   const ord = localOrders.find(o => String(o.ID) === String(currentOrderId));
-  if (!ord || !ord.Bids || !ord.Bids[idx]) return;
-  const chosen = ord.Bids[idx];
-  ord.AcceptedBid = chosen;
-  ord.DriverUser = chosen.driverUser;
-  ord.Price = chosen.offerPrice + " ج";
-  ord.Status = "تم قبول الطلب";
-  saveStore(STORAGE_KEYS.orders, localOrders);
+  if (ord) {
+    ord.AcceptedBid = chosen;
+    ord.DriverUser = chosen.driverUser;
+    ord.Price = chosen.offerPrice + " ج";
+    ord.Status = "assigned";
+    ord.Chat = ord.Chat || [];
+    ord.Chat.push({
+      from: "customer",
+      text: `✅ تم اختيار عرضك (${chosen.offerPrice} ج) — تقدر تتواصل مع العميل الآن نصياً أو بفويس نوت.`,
+      audio: "",
+      time: new Date().toLocaleTimeString("ar-EG")
+    });
+    saveStore(STORAGE_KEYS.orders, localOrders);
+  }
 
   try {
     await fetch(SCRIPT_URL, {
       method: "POST",
       body: JSON.stringify({
-        action: "update_status",
+        action: "accept_bid",
         orderId: currentOrderId,
-        status: "تم قبول الطلب",
         driverUser: chosen.driverUser,
         price: chosen.offerPrice + " ج"
       })
@@ -1266,25 +1482,45 @@ async function acceptDriverBid(idx) {
 function updateStageVisuals(st, order) {
   let pct = 10;
   let pinLeft = 20;
-  document.getElementById("stg-1").classList.toggle("done", st.includes("قبول") || st.includes("وصل") || st.includes("الطريق") || st.includes("إنهاء") || st.includes("تم"));
-  document.getElementById("stg-2").classList.toggle("done", st.includes("وصل") || st.includes("الطريق") || st.includes("إنهاء"));
-  document.getElementById("stg-3").classList.toggle("done", st.includes("الطريق") || st.includes("إنهاء"));
-  document.getElementById("stg-4").classList.toggle("done", st.includes("إنهاء"));
+  const s = String(st || "");
+  const isAssigned = s === "assigned" || s.includes("قبول");
+  const isArrived = s === "arrived" || s.includes("وصل");
+  const isMoving = s === "in_progress" || s.includes("الطريق");
+  const isDone = s === "completed" || s.includes("إنهاء");
 
-  if (st.includes("قبول")) { pct = 30; pinLeft = 34; }
-  if (st.includes("وصل")) { pct = 55; pinLeft = 50; }
-  if (st.includes("الطريق")) { pct = 80; pinLeft = 68; }
-  if (st.includes("إنهاء")) { pct = 100; pinLeft = 82; }
+  document.getElementById("stg-1").classList.toggle("done", isAssigned || isArrived || isMoving || isDone);
+  document.getElementById("stg-2").classList.toggle("done", isArrived || isMoving || isDone);
+  document.getElementById("stg-3").classList.toggle("done", isMoving || isDone);
+  document.getElementById("stg-4").classList.toggle("done", isDone);
 
-  document.getElementById("trip-status-pill").className = "pill pill-ok";
-  document.getElementById("trip-status-pill").textContent = st || "بانتظار السائق";
+  if (isAssigned) { pct = 30; pinLeft = 34; }
+  if (isArrived) { pct = 55; pinLeft = 50; }
+  if (isMoving) { pct = 80; pinLeft = 68; }
+  if (isDone) { pct = 100; pinLeft = 82; }
+
+  const label = translateStatusLabel(s);
+  document.getElementById("trip-status-pill").className = isDone ? "pill pill-ok" : "pill pill-info";
+  document.getElementById("trip-status-pill").textContent = label;
   if (order.DriverUser && order.DriverUser !== "مفتوح للعروض") {
     document.getElementById("trip-driver-info").textContent = `السائق: ${order.DriverUser} • الأجرة المتفق عليها: ${order.Price} • الطلب: ${order.ID}`;
   }
   document.getElementById("route-fill").style.width = pct + "%";
   document.getElementById("trip-progress-text").textContent = pct + "%";
   document.getElementById("trip-vehicle-pin").style.left = pinLeft + "%";
-  document.getElementById("trip-map-caption").textContent = `حالة الرحلة الآن: ${st} (${pct}%)`;
+  document.getElementById("trip-map-caption").textContent = `حالة الرحلة الآن: ${label} (${pct}%)`;
+}
+
+function openRatingModalAutomatic(order) {
+  pickModalStar(5);
+  document.getElementById("rating-trip-summary").innerHTML =
+    `<strong>الرحلة #${order.ID}</strong> • السائق: ${order.DriverUser || '—'} • الأجرة: ${order.Price || '—'}`;
+  document.getElementById("rating-modal").classList.add("open");
+}
+
+function openRatingModalManual() {
+  const localOrders = loadStore(STORAGE_KEYS.orders, []);
+  const ord = localOrders.find(o => String(o.ID) === String(currentOrderId)) || { ID: currentOrderId };
+  openRatingModalAutomatic(ord);
 }
 
 function pickModalStar(val) {
@@ -1302,6 +1538,19 @@ async function submitTripRatingModal() {
     ord.Rating = selectedModalStars;
     ord.ReviewNote = note;
     saveStore(STORAGE_KEYS.orders, localOrders);
+
+    // تحديث متوسط تقييم السائق محلياً فوراً
+    if (ord.DriverUser) {
+      const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
+      const d = drvs.find(x => x.user.toLowerCase() === String(ord.DriverUser).toLowerCase());
+      if (d) {
+        const oldT = Number(d.trips || 100);
+        const oldR = Number(d.rating || 4.9);
+        d.trips = oldT + 1;
+        d.rating = (((oldR * oldT) + selectedModalStars) / d.trips).toFixed(1);
+        saveStore(STORAGE_KEYS.drivers, drvs);
+      }
+    }
   }
   try {
     await fetch(SCRIPT_URL, {
@@ -1316,7 +1565,8 @@ async function submitTripRatingModal() {
   } catch (e) {}
 
   closeModal("rating-modal");
-  alert("شكراً لتقييمك! تم حفظ تقييمك وملاحظتك بنجاح.");
+  document.getElementById("manual-rate-btn").style.display = "none";
+  alert("شكراً لتقييمك! تم حفظ تقييمك وملاحظتك في ملف السائق بنجاح.");
 }
 
 function shareOnWhatsApp() {
@@ -1337,18 +1587,34 @@ function sendChatMessage() {
   pushChatMsg("customer", txt, "");
 }
 
-function pushChatMsg(from, text, audio) {
+async function pushChatMsg(from, text, audio) {
+  const timeStr = new Date().toLocaleTimeString("ar-EG");
   const localOrders = loadStore(STORAGE_KEYS.orders, []);
   const ord = localOrders.find(o => String(o.ID) === String(currentOrderId));
   if (ord) {
     ord.Chat = ord.Chat || [];
-    ord.Chat.push({ from, text, audio, time: new Date().toLocaleTimeString("ar-EG") });
+    ord.Chat.push({ from, text, audio, time: timeStr });
     saveStore(STORAGE_KEYS.orders, localOrders);
     pollOrderState();
   } else {
     const box = document.getElementById("chat-box");
     box.innerHTML += `<div class="msg msg-me">${text}${audio ? `<audio controls src="${audio}" style="max-width:210px;height:32px;margin-top:4px;"></audio>` : ''}</div>`;
     box.scrollTop = box.scrollHeight;
+  }
+
+  if (currentOrderId) {
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "send_chat",
+          orderId: currentOrderId,
+          from,
+          text,
+          audio: audio && audio.length < 35000 ? audio : ""
+        })
+      });
+    } catch (e) {}
   }
 }
 
@@ -1420,6 +1686,7 @@ function submitAdRequest() {
 }
 
 loadNewsTicker();
+syncDriversFromRemote();
 setInterval(loadNewsTicker, 12000);
 initClientProfile();
 applyPricingLabels();

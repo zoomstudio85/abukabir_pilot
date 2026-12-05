@@ -36,16 +36,16 @@
     background: #111827; border-bottom: 1px solid var(--border); padding: 14px 20px;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 16px; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 16px; }
 
   /* لوحة الإحصائيات الحية أعلى الرادار بفلترة سريعة */
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .stat-card {
     background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 13px;
-    cursor: pointer; transition: .15s; text-align: right;
+    cursor: pointer; transition: .15s; text-align: right; color: var(--ink);
   }
   .stat-card:hover, .stat-card.active-filter { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(245,158,11,.25); }
-  .stat-val { font-size: 1.5rem; font-weight: 900; margin-top: 4px; }
+  .stat-val { font-size: 1.65rem; font-weight: 900; margin-top: 4px; }
   .stat-sub { font-size: .72rem; color: var(--muted); margin-top: 3px; }
 
   .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -108,7 +108,7 @@
     background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 14px;
   }
   .log-box {
-    max-height: 150px; overflow-y: auto; background: #09101f; border: 1px solid #26354d;
+    max-height: 165px; overflow-y: auto; background: #09101f; border: 1px solid #26354d;
     border-radius: 10px; padding: 10px; font-size: .8rem; margin-top: 10px;
   }
 </style>
@@ -118,7 +118,7 @@
 <div id="lock-screen">
   <div class="lock-box">
     <h2 style="margin:0 0 8px;">🔐 لوحة التحكم الكاملة — أبوكبير أسهل بكتير</h2>
-    <p style="color:var(--muted);font-size:.85rem;margin:0 0 14px;">رادار مراحل الرحلة + توجيه مباشر بفويس نوت + إدارة الأخبار والإعلانات</p>
+    <p style="color:var(--muted);font-size:.85rem;margin:0 0 14px;">عدادات حية + رادار الرحلات + أخبار أبوكبير + إدارة السائقين والـ CV</p>
     <input type="password" id="pin-input" placeholder="أدخل الرقم السري (الافتراضي: 2026)" onkeydown="if(event.key==='Enter')unlock()" />
     <button class="btn" style="width:100%;justify-content:center;" onclick="unlock()">دخول للوحة التحكم</button>
     <div id="lock-err" style="color:#f87171;font-size:.82rem;margin-top:8px;"></div>
@@ -136,7 +136,7 @@
 </header>
 
 <div class="wrap">
-  <!-- لوحة إحصائيات حية أعلى الرادار بفلترة سريعة -->
+  <!-- 1. لوحة إحصائيات حية أعلى الرادار: عدادات لحظية + فلترة سريعة -->
   <div class="stats">
     <button type="button" class="stat-card" id="kpi-card-pending" onclick="quickFilterOrders('pending')">
       <div style="color:var(--muted);font-size:.8rem;">⏳ قيد الانتظار (عروض)</div>
@@ -165,7 +165,7 @@
     <button class="tab-btn" onclick="openPanel('p-news', this)">📰 شريط أخبار وإعلانات أبوكبير</button>
     <button class="tab-btn" onclick="openPanel('p-drivers', this)">🛺 إدارة السائقين والـ CV</button>
     <button class="tab-btn" onclick="openPanel('p-pricing', this)">💰 التحكم في التسعيرة</button>
-    <button class="tab-btn" onclick="openPanel('p-orders', this)">📋 الطلبات الواردة</button>
+    <button class="tab-btn" onclick="openPanel('p-orders', this)">📋 الطلبات الواردة والعروض</button>
     <button class="tab-btn" onclick="openPanel('p-ads', this)">📢 البانر الإعلاني والراعي</button>
   </div>
 
@@ -179,7 +179,7 @@
         </div>
 
         <div class="radar-map">
-          <span class="radar-node" style="right:10%;">🟢 1. قبول الطلب</span>
+          <span class="radar-node" style="right:10%;">🟢 1. قبول العرض</span>
           <span class="radar-node" style="right:36%;">📍 2. الوصول للعميل</span>
           <span class="radar-node" style="right:63%;">🚀 3. التحرك للوجهة</span>
           <span class="radar-node" style="right:88%;">🏁 4. إنهاء الرحلة</span>
@@ -187,18 +187,18 @@
           <div class="radar-line-done" id="admin-radar-line"></div>
           <div class="radar-mover" id="admin-radar-mover">🛺 بانتظار رحلة</div>
           <div id="admin-radar-caption" style="position:absolute;bottom:10px;right:12px;left:12px;font-size:.8rem;color:#cbd5e1;background:rgba(15,23,42,.85);padding:6px 10px;border-radius:10px;">
-            اختر رحلة لمتابعة تحركات السائق أو تحديث مرحلتها يدوياً
+            اختر رحلة لمتابعة تحركات السائق والعروض أو تحديث مرحلتها يدوياً
           </div>
         </div>
 
         <div class="stage-btn-grid">
-          <button type="button" class="stage-btn" id="adm-st-1" onclick="adminSetOrderStage('تم قبول الطلب')">🟢 بدء السائق قبل الأوردر</button>
-          <button type="button" class="stage-btn" id="adm-st-2" onclick="adminSetOrderStage('وصلت للعميل')">📍 الوصول للعميل</button>
-          <button type="button" class="stage-btn" id="adm-st-3" onclick="adminSetOrderStage('في الطريق للوجهة')">🚀 التحرك نحو الوجهة</button>
-          <button type="button" class="stage-btn" id="adm-st-4" onclick="adminSetOrderStage('تم إنهاء الرحلة')">🏁 إنهاء الرحلة</button>
+          <button type="button" class="stage-btn" id="adm-st-1" onclick="adminSetOrderStage('assigned')">🟢 تم قبول الطلب</button>
+          <button type="button" class="stage-btn" id="adm-st-2" onclick="adminSetOrderStage('arrived')">📍 الوصول للعميل</button>
+          <button type="button" class="stage-btn" id="adm-st-3" onclick="adminSetOrderStage('in_progress')">🚀 في الطريق للوجهة</button>
+          <button type="button" class="stage-btn" id="adm-st-4" onclick="adminSetOrderStage('completed')">🏁 إنهاء الرحلة</button>
         </div>
 
-        <div class="log-box" id="radar-timeline-log">سجل مراحل الرحلة سيظهر هنا...</div>
+        <div class="log-box" id="radar-timeline-log">سجل مراحل الرحلة والعروض سيظهر هنا...</div>
       </div>
 
       <!-- توجيه أوردر مباشر لسائق محدد بفويس نوت -->
@@ -253,6 +253,7 @@
     </div>
   </div>
 
+  <!-- إدارة السائقين والـ CV -->
   <div id="p-drivers" class="panel">
     <div class="grid-2">
       <div>
@@ -280,8 +281,18 @@
         <label>رقم اللوحة / كود المركبة</label>
         <input type="text" id="drv-plate" placeholder="مثال: ر ق أ 4321 أو كود 1115" />
 
-        <label>سنوات الخبرة ونبذة CV السائق (تظهر للعميل قبل الاختيار)</label>
-        <input type="text" id="drv-exp" placeholder="مثال: 6 سنوات" />
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label>سنوات الخبرة</label>
+            <input type="text" id="drv-exp" placeholder="مثال: 6 سنوات" />
+          </div>
+          <div>
+            <label>عدد الرحلات المبدئي</label>
+            <input type="number" id="drv-trips" value="120" min="0" />
+          </div>
+        </div>
+
+        <label>نبذة CV السائق (تظهر للعميل في نافذة التفاصيل قبل الاختيار)</label>
         <textarea id="drv-bio" rows="2" placeholder="مثال: خبرة في شوارع أبوكبير وتوصيل الطلاب والعائلات بأمان..."></textarea>
 
         <label>حالة السائق</label>
@@ -293,7 +304,7 @@
 
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:6px 0 12px;">
           <input type="checkbox" id="drv-trusted" style="width:18px;height:18px;margin:0;" checked />
-          <span>أسطى معتمد (مناسب لتوصيل طلاب الدروس)</span>
+          <span>أسطى معتمد (مناسب لتوصيل طلاب الدروس والعائلات)</span>
         </label>
 
         <div class="grid-2" style="gap:10px;">
@@ -317,7 +328,7 @@
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" style="flex:1;justify-content:center;" onclick="saveDriver()">💾 حفظ بيانات السائق</button>
+          <button class="btn" style="flex:1;justify-content:center;" onclick="saveDriver()">💾 حفظ بيانات السائق والـ CV</button>
           <button class="btn btn-ghost" onclick="resetDriverForm()">تفريغ الحقول</button>
         </div>
         <div id="drv-msg" style="margin-top:8px;font-size:.84rem;color:var(--ok);font-weight:700;"></div>
@@ -329,7 +340,7 @@
           <table>
             <thead>
               <tr>
-                <th>السائق</th><th>المركبة</th><th>اليوزر</th><th>الموبايل</th><th>اللوحة</th><th>الحالة</th><th>إجراءات</th>
+                <th>السائق</th><th>المركبة</th><th>اليوزر</th><th>التقييم</th><th>اللوحة</th><th>الحالة</th><th>إجراءات</th>
               </tr>
             </thead>
             <tbody id="drivers-tbody"></tbody>
@@ -339,6 +350,7 @@
     </div>
   </div>
 
+  <!-- التحكم في التسعيرة -->
   <div id="p-pricing" class="panel">
     <h3 style="margin-top:0;color:var(--brand);">💰 التحكم الكامل في تسعيرة المشاوير داخل أبوكبير</h3>
     <div class="grid-2">
@@ -383,6 +395,7 @@
     <div id="pricing-msg" style="margin-top:10px;font-size:.86rem;font-weight:700;color:var(--ok);"></div>
   </div>
 
+  <!-- جدول الطلبات الواردة والعروض والتقييمات -->
   <div id="p-orders" class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
       <h3 style="margin:0;">جدول طلبات العملاء (<span id="orders-filter-label">الكل</span>)</h3>
@@ -397,17 +410,18 @@
       <table>
         <thead>
           <tr>
-            <th>رقم الطلب</th><th>التاريخ</th><th>موبايل العميل</th><th>المركبة</th>
-            <th>من</th><th>إلى</th><th>الدفع</th><th>الأجرة</th><th>يوزر السائق</th><th>الحالة</th>
+            <th>رقم الطلب</th><th>التاريخ</th><th>العميل</th><th>المركبة</th>
+            <th>من</th><th>إلى</th><th>العروض</th><th>الأجرة</th><th>السائق</th><th>الحالة</th><th>التقييم</th>
           </tr>
         </thead>
         <tbody id="orders-tbody">
-          <tr><td colspan="10">جاري تحميل البيانات...</td></tr>
+          <tr><td colspan="11">جاري تحميل البيانات...</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
+  <!-- إدارة البانر الإعلاني والراعي -->
   <div id="p-ads" class="panel">
     <div class="grid-2">
       <div>
@@ -465,7 +479,7 @@ const DEFAULT_NEWS = [
 ];
 
 const DEFAULT_DRIVERS = [
-  { name: "الأسطى أحمد منصور", user: "@tk_ahmed01", phone: "01011112221", vehicle: "توكتوك", plate: "ط س ب 102", status: "نشط", trusted: true, extra: 5, dist: "250 م", rating: "4.9", trips: 340, exp: "7 سنوات", bio: "خبرة في شوارع أبوكبير وتوصيل طلاب المدارس والدروس.", x: 26, y: 34, driverPhoto: "", vehiclePhoto: "" },
+  { name: "الأسطى أحمد منصور", user: "@tk_ahmed01", phone: "01011112221", vehicle: "توكتوك", plate: "ط س ب 102", status: "نشط", trusted: true, extra: 5, dist: "250 م", rating: "4.9", trips: 340, exp: "7 سنوات", bio: "خبرة في شوارع أبوكبير وتوصيل طلاب المدارس والدروس بمواعيد دقيقة.", x: 26, y: 34, driverPhoto: "", vehiclePhoto: "" },
   { name: "محمود السيد", user: "@tk_mahmoud04", phone: "01011112222", vehicle: "توكتوك", plate: "د ر ق 408", status: "نشط", trusted: false, extra: 0, dist: "450 م", rating: "4.7", trips: 185, exp: "4 سنوات", bio: "توصيل سريع داخل المدينة والمواقف.", x: 72, y: 68, driverPhoto: "", vehiclePhoto: "" },
   { name: "كريم أشرف", user: "@mt_kareem05", phone: "01011112226", vehicle: "موتوسيكل", plate: "م ت س 319", status: "نشط", trusted: true, extra: 0, dist: "200 م", rating: "4.9", trips: 290, exp: "5 سنوات", bio: "توصيل أفراد وطلبات مستعجلة.", x: 48, y: 24, driverPhoto: "", vehiclePhoto: "" },
   { name: "طارق عبدالعزيز", user: "@tr_tarek02", phone: "01011112223", vehicle: "تروسيكل", plate: "كود 205", status: "نشط", trusted: true, extra: 10, dist: "600 م", rating: "4.8", trips: 210, exp: "6 سنوات", bio: "نقل بضائع وأجهزة منزلية ومشتريات.", x: 66, y: 28, driverPhoto: "", vehiclePhoto: "" },
@@ -534,7 +548,7 @@ function unlock() {
     renderTickerAdmin();
     updateStats();
     refreshAll();
-    setInterval(refreshAll, 6000);
+    setInterval(refreshAll, 5000);
   } else {
     document.getElementById("lock-err").textContent = "الرقم السري غير صحيح.";
   }
@@ -549,12 +563,30 @@ function openPanel(id, btn) {
 
 function quickFilterOrders(mode) {
   orderFilterMode = mode;
-  const labels = { all: "الكل", pending: "قيد الانتظار", active: "جارية الآن", done: "مكتملة" };
+  document.querySelectorAll(".stat-card").forEach(c => c.classList.remove("active-filter"));
+  const cardEl = document.getElementById("kpi-card-" + mode);
+  if (cardEl) cardEl.classList.add("active-filter");
+
+  const labels = { all: "الكل", pending: "قيد الانتظار (عروض)", active: "جارية الآن", done: "مكتملة اليوم" };
   document.getElementById("orders-filter-label").textContent = labels[mode] || "الكل";
   renderOrders(allOrdersCache);
-  // الانتقال لتبويب الطلبات عند الضغط على أي عداد
   const ordersTabBtn = document.querySelectorAll(".tab-btn")[4];
   openPanel("p-orders", ordersTabBtn);
+}
+
+function isOrderPending(o) {
+  const st = String(o.Status || "");
+  return st === "pending_offers" || (!st.includes("قبول") && st !== "assigned" && !st.includes("وصل") && st !== "arrived" && !st.includes("الطريق") && st !== "in_progress" && !st.includes("إنهاء") && st !== "completed");
+}
+
+function isOrderActive(o) {
+  const st = String(o.Status || "");
+  return st === "assigned" || st.includes("قبول") || st === "arrived" || st.includes("وصل") || st === "in_progress" || st.includes("الطريق");
+}
+
+function isOrderDone(o) {
+  const st = String(o.Status || "");
+  return st === "completed" || st.includes("إنهاء");
 }
 
 function updateStats() {
@@ -563,15 +595,24 @@ function updateStats() {
 
   let pending = 0, active = 0, done = 0;
   allOrdersCache.forEach(o => {
-    const st = String(o.Status || "");
-    if (st.includes("إنهاء")) done++;
-    else if (st.includes("قبول") || st.includes("وصل") || st.includes("الطريق")) active++;
+    if (isOrderDone(o)) done++;
+    else if (isOrderActive(o)) active++;
     else pending++;
   });
   document.getElementById("st-pending").textContent = pending;
   document.getElementById("st-active").textContent = active;
   document.getElementById("st-done").textContent = done;
   document.getElementById("st-orders").textContent = allOrdersCache.length;
+}
+
+function translateStatusAr(st) {
+  const s = String(st || "");
+  if (s === "pending_offers" || s.includes("بانتظار")) return "⏳ قيد الانتظار (عروض)";
+  if (s === "assigned" || s.includes("قبول")) return "🟢 تم قبول العرض";
+  if (s === "arrived" || s.includes("وصل")) return "📍 وصل للعميل";
+  if (s === "in_progress" || s.includes("الطريق")) return "🚀 في الطريق للوجهة";
+  if (s === "completed" || s.includes("إنهاء")) return "🏁 مكتملة";
+  return s || "جديد";
 }
 
 /* إدارة شريط أخبار أبوكبير (News_Ticker) */
@@ -619,11 +660,17 @@ async function toggleTickerItem(idx) {
   } catch (e) {}
 }
 
-function deleteTickerItem(idx) {
+async function deleteTickerItem(idx) {
   const items = loadStore(STORAGE_KEYS.newsTicker, DEFAULT_NEWS);
+  const removed = items[idx];
   items.splice(idx, 1);
   saveStore(STORAGE_KEYS.newsTicker, items);
   renderTickerAdmin();
+  if (removed && removed.id) {
+    try {
+      await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "delete_news", id: removed.id }) });
+    } catch (e) {}
+  }
 }
 
 function populateDispatchDrivers() {
@@ -685,13 +732,13 @@ async function sendDirectDispatch() {
     const ord = localOrders.find(o => String(o.ID) === String(orderId));
     if (ord) {
       ord.DriverUser = driverUser;
-      ord.Status = "تم قبول الطلب";
+      ord.Status = "assigned";
       saveStore(STORAGE_KEYS.orders, localOrders);
     }
     try {
       await fetch(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "update_status", orderId, status: "تم قبول الطلب", driverUser })
+        body: JSON.stringify({ action: "update_status", orderId, status: "assigned", driverUser })
       });
     } catch (e) {}
   }
@@ -740,6 +787,7 @@ function resetDriverForm() {
   document.getElementById("drv-phone").value = "";
   document.getElementById("drv-plate").value = "";
   document.getElementById("drv-exp").value = "";
+  document.getElementById("drv-trips").value = "120";
   document.getElementById("drv-bio").value = "";
   document.getElementById("drv-status").value = "نشط";
   document.getElementById("drv-trusted").checked = true;
@@ -756,13 +804,14 @@ function editDriver(idx) {
   const d = drvs[idx];
   if (!d) return;
   document.getElementById("drv-edit-index").value = String(idx);
-  document.getElementById("drv-form-title").textContent = "✏️ تعديل بيانات السائق: " + d.name;
+  document.getElementById("drv-form-title").textContent = "✏️ تعديل بيانات السائق والـ CV: " + d.name;
   document.getElementById("drv-name").value = d.name || "";
   document.getElementById("drv-user").value = d.user || "";
   document.getElementById("drv-phone").value = d.phone || "";
   document.getElementById("drv-type").value = d.vehicle || "توكتوك";
   document.getElementById("drv-plate").value = d.plate || "";
   document.getElementById("drv-exp").value = d.exp || "";
+  document.getElementById("drv-trips").value = d.trips || 120;
   document.getElementById("drv-bio").value = d.bio || "";
   document.getElementById("drv-status").value = d.status || "نشط";
   document.getElementById("drv-trusted").checked = Boolean(d.trusted);
@@ -781,6 +830,7 @@ async function saveDriver() {
   const vehicle = document.getElementById("drv-type").value;
   const plate = document.getElementById("drv-plate").value.trim();
   const exp = document.getElementById("drv-exp").value.trim() || "5 سنوات";
+  const trips = Number(document.getElementById("drv-trips").value) || 120;
   const bio = document.getElementById("drv-bio").value.trim() || "سائق ملتزم ومعتمد داخل أبوكبير.";
   const status = document.getElementById("drv-status").value;
   const trusted = document.getElementById("drv-trusted").checked;
@@ -794,8 +844,9 @@ async function saveDriver() {
   else if (!user.startsWith("@")) user = "@" + user;
 
   const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
+  const existingRating = (editIdx >= 0 && drvs[editIdx]) ? (drvs[editIdx].rating || "4.9") : "4.9";
   const record = {
-    name, user, phone, vehicle, plate, exp, bio, status, trusted,
+    name, user, phone, vehicle, plate, exp, trips, rating: existingRating, bio, status, trusted,
     extra: status === "نشط" ? 5 : 0,
     driverPhoto: tempDrvPhoto,
     vehiclePhoto: tempVehPhoto
@@ -816,7 +867,10 @@ async function saveDriver() {
       method: "POST",
       body: JSON.stringify({
         action: "register_driver",
-        name, phone, vehicleType: vehicle, plateNumber: plate, driverUser: user, status, exp, bio
+        name, phone, vehicleType: vehicle, plateNumber: plate, driverUser: user,
+        status, trusted, exp, trips, rating: existingRating, bio,
+        driverPhoto: tempDrvPhoto.length < 35000 ? tempDrvPhoto : "",
+        vehiclePhoto: tempVehPhoto.length < 35000 ? tempVehPhoto : ""
       })
     });
   } catch (e) {}
@@ -852,7 +906,7 @@ function renderDriversTable() {
         <td>
           <div style="display:flex;align-items:center;gap:6px;">
             <img class="thumb" src="${d.driverPhoto || ''}" onerror="this.style.display='none'" />
-            <div><strong>${d.name}</strong><div style="font-size:.72rem;color:var(--muted);">${d.trusted ? 'أسطى معتمد' : 'عادي'}</div></div>
+            <div><strong>${d.name}</strong><div style="font-size:.72rem;color:var(--muted);">${d.trusted ? '✔ أسطى معتمد' : 'عادي'} • ${d.exp || '5 سنوات'}</div></div>
           </div>
         </td>
         <td>
@@ -862,7 +916,7 @@ function renderDriversTable() {
           </div>
         </td>
         <td style="color:var(--info);font-weight:700;">${d.user}</td>
-        <td>${d.phone}</td>
+        <td>⭐ ${d.rating || '4.9'} (${d.trips || 120})</td>
         <td>${d.plate}</td>
         <td><span class="badge ${badgeClass}">${d.status}</span></td>
         <td>
@@ -988,9 +1042,16 @@ async function refreshAll() {
   localOrders.forEach(lo => {
     const match = orders.find(ro => String(ro.ID) === String(lo.ID));
     if (match) {
-      match.Status = lo.Status || match.Status;
-      match.DriverUser = lo.DriverUser || match.DriverUser;
-      match.Price = lo.Price || match.Price;
+      if (lo.Status && lo.Status !== "pending_offers" && match.Status === "pending_offers") {
+        match.Status = lo.Status;
+        match.DriverUser = lo.DriverUser;
+        match.Price = lo.Price;
+      }
+      const remoteBids = Array.isArray(match.Bids) ? match.Bids : [];
+      const localBids = Array.isArray(lo.Bids) ? lo.Bids : [];
+      match.Bids = remoteBids.length >= localBids.length ? remoteBids : localBids;
+      match.Rating = lo.Rating || match.Rating;
+      match.ReviewNote = lo.ReviewNote || match.ReviewNote;
     } else {
       orders.push(lo);
     }
@@ -1010,7 +1071,7 @@ function populateRadarSelectors(orders) {
   const rev = orders.slice().reverse();
 
   rSel.innerHTML = rev.length
-    ? rev.map(o => `<option value="${o.ID}">#${o.ID} • ${o.Vehicle || ''} (${o.DriverUser || 'بانتظار سائق'})</option>`).join("")
+    ? rev.map(o => `<option value="${o.ID}">#${o.ID} • ${o.Vehicle || ''} (${o.DriverUser || 'بانتظار عروض'})</option>`).join("")
     : `<option value="">لا توجد طلبات حالياً</option>`;
 
   if (curVal && rev.some(o => String(o.ID) === String(curVal))) rSel.value = curVal;
@@ -1027,44 +1088,50 @@ function selectRadarOrder() {
   const st = String(ord.Status || "");
   let rightPct = "10%";
   let lineW = "0%";
-  if (st.includes("قبول")) { rightPct = "12%"; lineW = "5%"; }
-  if (st.includes("وصل")) { rightPct = "38%"; lineW = "30%"; }
-  if (st.includes("الطريق")) { rightPct = "65%"; lineW = "58%"; }
-  if (st.includes("إنهاء")) { rightPct = "88%"; lineW = "80%"; }
+  if (st === "assigned" || st.includes("قبول")) { rightPct = "12%"; lineW = "5%"; }
+  if (st === "arrived" || st.includes("وصل")) { rightPct = "38%"; lineW = "30%"; }
+  if (st === "in_progress" || st.includes("الطريق")) { rightPct = "65%"; lineW = "58%"; }
+  if (st === "completed" || st.includes("إنهاء")) { rightPct = "88%"; lineW = "80%"; }
 
   document.getElementById("admin-radar-mover").style.right = rightPct;
-  document.getElementById("admin-radar-mover").textContent = `🛺 ${ord.DriverUser || 'سائق'}`;
+  document.getElementById("admin-radar-mover").textContent = `🛺 ${ord.DriverUser || 'بانتظار سائق'}`;
   document.getElementById("admin-radar-line").style.width = lineW;
   document.getElementById("admin-radar-caption").textContent =
-    `الرحلة #${ord.ID} (${ord.Vehicle || ''}): ${ord.Pickup} ← ${ord.Dropoff} | السائق: ${ord.DriverUser || 'غير معين'} | الحالة: ${st}`;
+    `الرحلة #${ord.ID} (${ord.Vehicle || ''}): ${ord.Pickup} ← ${ord.Dropoff} | السائق: ${ord.DriverUser || 'مفتوح للعروض'} | الحالة: ${translateStatusAr(st)}`;
 
-  document.getElementById("adm-st-1").classList.toggle("active", st.includes("قبول"));
-  document.getElementById("adm-st-2").classList.toggle("active", st.includes("وصل"));
-  document.getElementById("adm-st-3").classList.toggle("active", st.includes("الطريق"));
-  document.getElementById("adm-st-4").classList.toggle("active", st.includes("إنهاء"));
+  document.getElementById("adm-st-1").classList.toggle("active", st === "assigned" || st.includes("قبول"));
+  document.getElementById("adm-st-2").classList.toggle("active", st === "arrived" || st.includes("وصل"));
+  document.getElementById("adm-st-3").classList.toggle("active", st === "in_progress" || st.includes("الطريق"));
+  document.getElementById("adm-st-4").classList.toggle("active", st === "completed" || st.includes("إنهاء"));
+
+  const bids = Array.isArray(ord.Bids) ? ord.Bids : [];
+  const bidsSummary = bids.length
+    ? bids.map(b => `${b.driverName || b.driverUser} (${b.offerPrice} ج)`).join(" | ")
+    : "لا توجد عروض أسعار مقدمة حتى الآن";
 
   document.getElementById("radar-timeline-log").innerHTML = `
-    <div>• <strong>الطلب #${ord.ID}</strong> — العميل: ${ord.CustomerPhone || '—'}</div>
+    <div>• <strong>الطلب #${ord.ID}</strong> — العميل: ${ord.ClientName || ''} (${ord.CustomerPhone || '—'})</div>
     <div>• <strong>المسار:</strong> من ${ord.Pickup} إلى ${ord.Dropoff} (${ord.Price || ''})</div>
-    <div>• <strong>السائق المكلف:</strong> ${ord.DriverUser || 'بانتظار سائق'} — <strong>الحالة الحالية:</strong> ${st}</div>
+    <div>• <strong>العروض المقدمة (${bids.length}):</strong> ${bidsSummary}</div>
+    <div>• <strong>السائق المكلف:</strong> ${ord.DriverUser || 'مفتوح للعروض'} — <strong>الحالة الحالية:</strong> ${translateStatusAr(st)}</div>
   `;
 }
 
-async function adminSetOrderStage(stageName) {
+async function adminSetOrderStage(stageCode) {
   const id = document.getElementById("radar-order-select").value;
   if (!id) return;
 
   const localOrders = loadStore(STORAGE_KEYS.orders, []);
   const ord = localOrders.find(o => String(o.ID) === String(id));
   if (ord) {
-    ord.Status = stageName;
+    ord.Status = stageCode;
     saveStore(STORAGE_KEYS.orders, localOrders);
   }
 
   try {
     await fetch(SCRIPT_URL, {
       method: "POST",
-      body: JSON.stringify({ action: "update_status", orderId: id, status: stageName })
+      body: JSON.stringify({ action: "update_status", orderId: id, status: stageCode })
     });
   } catch (e) {}
 
@@ -1074,31 +1141,34 @@ async function adminSetOrderStage(stageName) {
 function renderOrders(orders) {
   const tbody = document.getElementById("orders-tbody");
   const filtered = orders.filter(o => {
-    const st = String(o.Status || "");
-    if (orderFilterMode === "pending") return !st.includes("قبول") && !st.includes("وصل") && !st.includes("الطريق") && !st.includes("إنهاء");
-    if (orderFilterMode === "active") return st.includes("قبول") || st.includes("وصل") || st.includes("الطريق");
-    if (orderFilterMode === "done") return st.includes("إنهاء");
+    if (orderFilterMode === "pending") return isOrderPending(o);
+    if (orderFilterMode === "active") return isOrderActive(o);
+    if (orderFilterMode === "done") return isOrderDone(o);
     return true;
   });
 
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="10">لا توجد طلبات مطابقة للفلتر الحالي.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11">لا توجد طلبات مطابقة للفلتر الحالي.</td></tr>`;
     return;
   }
-  tbody.innerHTML = filtered.slice().reverse().map(o => `
-    <tr>
-      <td><strong>${o.ID || ""}</strong></td>
-      <td>${o.Date || ""}</td>
-      <td>${o.CustomerPhone || ""}</td>
-      <td>${o.Vehicle || o.Vehicl || ""}</td>
-      <td>${o.Pickup || ""}</td>
-      <td>${o.Dropoff || ""}</td>
-      <td>${o.Payment || ""}</td>
-      <td>${o.Price || ""}</td>
-      <td>${o.DriverUser || ""}</td>
-      <td>${o.Status || ""}</td>
-    </tr>
-  `).join("");
+  tbody.innerHTML = filtered.slice().reverse().map(o => {
+    const bidsCount = Array.isArray(o.Bids) ? o.Bids.length : 0;
+    return `
+      <tr>
+        <td><strong>${o.ID || ""}</strong></td>
+        <td>${o.Date || ""}</td>
+        <td>${o.ClientName || ""} (${o.CustomerPhone || ""})</td>
+        <td>${o.Vehicle || o.Vehicl || ""}</td>
+        <td>${o.Pickup || ""}</td>
+        <td>${o.Dropoff || ""}</td>
+        <td><span class="badge b-review">${bidsCount} عروض</span></td>
+        <td>${o.Price || ""}</td>
+        <td>${o.DriverUser || ""}</td>
+        <td>${translateStatusAr(o.Status)}</td>
+        <td>${o.Rating ? '⭐ ' + o.Rating : '—'}</td>
+      </tr>
+    `;
+  }).join("");
 }
 </script>
 </body>
