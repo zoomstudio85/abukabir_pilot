@@ -9,25 +9,62 @@
   :root {
     --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
     --brand: #f59e0b; --brand-dark: #d97706; --ok: #10b981; --warn: #ef4444;
-    --border: #e2e8f0; --radius: 16px;
+    --info: #0284c7; --border: #e2e8f0; --radius: 16px;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 92px; }
+
+  .news-ticker-bar {
+    background: #0b1120; color: #fff; border-bottom: 1px solid rgba(255,255,255,.12);
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px; overflow: hidden;
+  }
+  .ticker-label {
+    background: #f59e0b; color: #0f172a; font-weight: 900; font-size: .74rem;
+    padding: 3px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  }
+  .ticker-marquee-wrap { overflow: hidden; flex: 1; white-space: nowrap; position: relative; }
+  .ticker-marquee {
+    display: inline-flex; gap: 14px; align-items: center;
+    animation: tickerSlide 28s linear infinite;
+  }
+  .ticker-marquee:hover { animation-play-state: paused; }
+  @keyframes tickerSlide {
+    0% { transform: translateX(-10%); }
+    100% { transform: translateX(65%); }
+  }
+  .t-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px;
+    border-radius: 999px; font-size: .78rem; font-weight: 800; white-space: nowrap;
+  }
+  .t-chip.alert, .t-chip.traffic { background: rgba(239,68,68,.22); border: 1px solid #ef4444; color: #fecaca; }
+  .t-chip.news { background: rgba(56,189,248,.22); border: 1px solid #38bdf8; color: #bae6fd; }
+  .t-chip.ad { background: rgba(245,158,11,.26); border: 1px solid #f59e0b; color: #fde68a; }
+
   header {
     background: linear-gradient(135deg, #0f172a, #1e293b);
-    color: #fff; padding: 13px 16px; position: sticky; top: 0; z-index: 500;
-    display: flex; align-items: center; justify-content: space-between;
+    color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
     box-shadow: 0 4px 14px rgba(15,23,42,.15);
   }
   .brand-title { font-weight: 800; font-size: 1.02rem; display: flex; align-items: center; gap: 8px; }
   .brand-badge { background: var(--brand); color: #0f172a; font-size: .7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+  .header-btns { display: flex; align-items: center; gap: 6px; }
+  .btn-hdr {
+    background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.22);
+    border-radius: 10px; padding: 6px 10px; font-size: .76rem; font-weight: 800; cursor: pointer;
+  }
+
   .container { max-width: 580px; margin: 0 auto; padding: 14px; }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15,23,42,.04);
   }
 
-  /* بانر إعلاني قوي في شاشة الطلب */
+  .profile-bar {
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 10px 12px;
+    margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+
   .ad-banner {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #78350f 100%);
     color: #fff; border: 2px solid #f59e0b; border-radius: 18px; padding: 16px; margin-bottom: 14px;
@@ -52,7 +89,6 @@
   .ad-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.35); border: none; padding: 0; cursor: pointer; }
   .ad-dot.active { background: #f59e0b; width: 24px; border-radius: 999px; }
 
-  /* مساحة الرعاية داخل شاشة الرحلة */
   .sponsor-card {
     background: linear-gradient(125deg, #fffbeb 0%, #fef3c7 60%, #fde68a 100%);
     border: 2px solid #f59e0b; border-radius: 16px; padding: 14px; margin-bottom: 14px;
@@ -61,7 +97,7 @@
   .sponsor-title { font-size: 1rem; font-weight: 900; color: #0f172a; margin: 4px 0; }
   .sponsor-desc { font-size: .83rem; color: #334155; margin: 0 0 10px; }
 
-  .section-title { font-size: .95rem; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; }
+  .section-title { font-size: .95rem; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .lessons-box {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     background: #f0f9ff; border: 1px solid #bae6fd; padding: 12px; border-radius: 14px; margin-bottom: 12px;
@@ -98,10 +134,11 @@
   .pill { font-size: .72rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
   .pill-ok { background: #d1fae5; color: #065f46; }
   .pill-warn { background: #fef3c7; color: #92400e; }
+  .pill-info { background: #e0f2fe; color: #0369a1; }
 
   .bid-card {
     border: 2px solid #f59e0b; background: #fffbeb; border-radius: 14px; padding: 12px; margin-bottom: 10px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   }
 
   .btn-primary {
@@ -112,6 +149,10 @@
   .btn-secondary {
     background: #f1f5f9; color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
     padding: 8px 12px; font-size: .82rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn-cv {
+    background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 10px;
+    padding: 6px 10px; font-size: .78rem; font-weight: 800; cursor: pointer;
   }
   .btn-voice {
     background: #fef2f2; color: #b91c1c; border: 1.5px solid #fca5a5; border-radius: 10px;
@@ -173,21 +214,62 @@
   .dir-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
   .pkg-card { border: 1px solid #fde68a; background: #fffbeb; border-radius: 12px; padding: 10px; font-size: .8rem; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,.75); z-index: 950;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #fff; color: var(--ink); border-radius: 20px; max-width: 480px; width: 100%;
+    max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 20px 45px rgba(0,0,0,.35);
+  }
+  .cv-hero { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .cv-big-img {
+    width: 96px; height: 96px; border-radius: 16px; object-fit: cover;
+    border: 2px solid #f59e0b; background: #f1f5f9;
+  }
+  .stars-row { display: flex; justify-content: center; gap: 8px; font-size: 2rem; margin: 10px 0; cursor: pointer; }
+  .star-btn { color: #cbd5e1; transition: .15s; }
+  .star-btn.on { color: #f59e0b; transform: scale(1.1); }
 </style>
 </head>
 <body>
+
+<div class="news-ticker-bar">
+  <span class="ticker-label">📰 أخبار أبوكبير</span>
+  <div class="ticker-marquee-wrap">
+    <div class="ticker-marquee" id="client-news-ticker">
+      <span class="t-chip news">أهلاً بك في أبوكبير أسهل بكتير — اختر وسيلتك وقارن العروض بسهولة</span>
+    </div>
+  </div>
+</div>
 
 <header>
   <div class="brand-title">
     <span>🛺 أبوكبير أسهل بكتير</span>
     <span class="brand-badge">أبوكبير</span>
   </div>
-  <div id="header-status" style="font-size:.78rem;color:#fde68a;">أبوكبير • الشرقية</div>
+  <div class="header-btns">
+    <button type="button" class="btn-hdr" onclick="openHistoryModal()">📜 رحلاتي السابقة</button>
+    <button type="button" class="btn-hdr" onclick="openProfileModal()">👤 حسابي</button>
+  </div>
 </header>
 
 <div class="container">
 
   <section id="tab-order" class="tab-panel active">
+    <div class="profile-bar">
+      <div style="font-size:.82rem;">
+        <strong id="client-greeting">👋 أهلاً يا فندم</strong>
+        <span id="client-sub-info" style="color:#78350f;display:block;font-size:.75rem;">احفظ اسمك وموبايلك اختيارياً لمتابعة رحلاتك السابقة</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:.76rem;" onclick="openProfileModal()">✏️ بياناتي</button>
+        <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:.76rem;" onclick="openHistoryModal()">📜 رحلاتي السابقة</button>
+      </div>
+    </div>
+
     <div class="ad-banner">
       <div class="ad-top">
         <span class="ad-tag" id="ad-cat">⭐ إعلان مميز • مطاعم</span>
@@ -222,6 +304,9 @@
         <button type="button" id="vbtn-car" class="v-btn" data-v="ملاكي" data-key="car" onclick="selectVehicle(this)" style="grid-column:span 2;">🚗 ملاكي <span id="vprice-car" style="display:block;font-size:.75rem;color:#64748b;">من 40 ج</span></button>
       </div>
 
+      <label>اسم العميل (اختياري)</label>
+      <input type="text" id="name-input" placeholder="مثال: أحمد / ولي أمر" />
+
       <label>نقطة الانطلاق في أبوكبير (كتابة أو دبوس موقعك أو صوت)</label>
       <div class="loc-row">
         <input type="text" id="pickup-input" value="شارع المحطة - أبوكبير" oninput="updateEstimatedPrice()" />
@@ -237,7 +322,7 @@
       </div>
       <div id="dropoff-voice-preview" style="margin-bottom:8px;"></div>
 
-      <label>رقم موبايل العميل (للتأكيد والمتابعة)</label>
+      <label>رقم موبايل العميل (للتأكيد وحفظ سجل رحلاتك)</label>
       <input type="tel" id="phone-input" placeholder="010xxxxxxxx" />
 
       <div class="section-title" style="margin-top:6px;">
@@ -269,7 +354,6 @@
   </section>
 
   <section id="tab-trip" class="tab-panel">
-    <!-- مساحة إعلانية في شاشة الرحلة -->
     <div class="sponsor-card">
       <div class="sponsor-kicker">⭐ رعاية الرحلة</div>
       <div class="sponsor-title" id="trip-sponsor-title">رحلتك النهاردة برعاية: مطعم ومشويات السلطان — أبوكبير</div>
@@ -280,13 +364,12 @@
       </div>
     </div>
 
-    <!-- عروض أسعار السائقين -->
     <div class="card" id="bids-card" style="display:none;">
       <div class="section-title">
         <span>💰 عروض الأسعار من السائقين</span>
-        <span class="pill pill-warn" id="bids-count">0 عروض</span>
+        <span class="pill pill-warn" id="bids-count">0 سائقين قدموا عروضهم</span>
       </div>
-      <div style="font-size:.8rem;color:#475569;margin-bottom:8px;">اختر العرض والسائق الأنسب ليك لبدء التحرك فوراً:</div>
+      <div style="font-size:.8rem;color:#475569;margin-bottom:8px;">اضغط "عرض CV السائق" لمراجعة صورته وتقييمه، ثم اختر العرض الأنسب لبدء الرحلة:</div>
       <div id="bids-list"></div>
     </div>
 
@@ -329,24 +412,14 @@
 
       <div class="section-title">🎤 الشات والنوت فويس مع السائق</div>
       <div class="chat-box" id="chat-box">
-        <div class="msg msg-other">أهلاً بحضرتك، تقدر تبعت رسالة نصية أو تسجل فويس نوت للسائق مباشرة.</div>
+        <div class="msg msg-other">أهلاً بحضرتك، بمجرد اختيار السائق تقدر تبعت رسالة نصية أو تسجل فويس نوت مباشرة.</div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
-        <input type="text" id="chat-input" placeholder="اكتب رسالتك للسائق..." style="margin:0;flex:1;" />
+        <input type="text" id="chat-input" placeholder="اكتب رسالتك للسائق..." style="margin:0;flex:1;" onkeydown="if(event.key==='Enter')sendChatMessage()" />
         <button type="button" class="btn-voice" id="voice-btn" onclick="toggleVoiceNote()">🎤 فويس نوت</button>
         <button type="button" class="btn-secondary" onclick="sendChatMessage()">إرسال</button>
       </div>
       <div id="voice-status" style="font-size:.78rem;color:#b91c1c;font-weight:700;margin-top:6px;"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-title">تقييم الرحلة</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn-secondary" onclick="rateTrip(5)">⭐⭐⭐⭐⭐ ممتاز</button>
-        <button type="button" class="btn-secondary" onclick="rateTrip(4)">⭐⭐⭐⭐ جيد</button>
-        <button type="button" class="btn-secondary" onclick="rateTrip(2)">⭐⭐ ملاحظة</button>
-      </div>
-      <div id="rating-msg" style="margin-top:8px;font-size:.82rem;font-weight:700;color:var(--ok);"></div>
     </div>
   </section>
 
@@ -379,7 +452,7 @@
     <div class="card">
       <div class="section-title">💼 ليه الإعلان في "أبوكبير أسهل بكتير" بيجيب زباين بجد؟</div>
       <p style="font-size:.83rem;color:#475569;margin:0 0 10px;">
-        لأن الإعلان بيظهر في شاشة الطلب وشاشة الرحلة وسط أداة يومية بيفتحها أهل أبوكبير، ومعاه زر <strong>"وصّلني للمكان"</strong> وزر <strong>"اتصال"</strong>.
+        لأن الإعلان بيظهر في شريط الأخبار وشاشة الطلب وشاشة الرحلة وسط أداة يومية بيفتحها أهل أبوكبير، ومعاه زر <strong>"وصّلني للمكان"</strong> وزر <strong>"اتصال"</strong>.
       </p>
       <div class="pkg-grid">
         <div class="pkg-card"><div style="font-weight:800;">🥉 باقة البداية</div><div>بانر دوار + ظهور في الدليل</div><div style="color:var(--brand-dark);font-weight:800;margin-top:4px;">عرض تجريبي لأول 10 محلات</div></div>
@@ -411,6 +484,72 @@
 
 </div>
 
+<div class="modal-overlay" id="cv-modal" onclick="if(event.target===this)closeModal('cv-modal')">
+  <div class="modal-box">
+    <div class="cv-hero">
+      <img id="cv-img" class="cv-big-img" src="" alt="صورة السائق" onerror="this.src='https://via.placeholder.com/100?text=Driver'" />
+      <div>
+        <h3 id="cv-name" style="margin:0 0 4px;">اسم السائق</h3>
+        <div id="cv-rating-badge" class="pill pill-ok">⭐ 4.9 (200 رحلة)</div>
+        <div id="cv-vehicle-info" style="font-size:.82rem;color:#475569;margin-top:6px;"></div>
+      </div>
+    </div>
+    <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:.86rem;line-height:1.6;">
+      <div><strong>سنوات الخبرة:</strong> <span id="cv-exp"></span></div>
+      <div><strong>الحالة والاعتماد:</strong> <span id="cv-trust"></span></div>
+      <div style="margin-top:6px;"><strong>نبذة السائق (CV):</strong></div>
+      <div id="cv-bio" style="color:#334155;"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button type="button" id="cv-choose-btn" class="btn-primary" style="flex:1;">✅ اختيار هذا السائق وقبول عرضه</button>
+      <button type="button" class="btn-secondary" onclick="closeModal('cv-modal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="profile-modal" onclick="if(event.target===this)closeModal('profile-modal')">
+  <div class="modal-box">
+    <h3 style="margin:0 0 6px;">👤 ملف العميل (اختياري)</h3>
+    <p style="font-size:.82rem;color:var(--muted);margin:0 0 12px;">احفظ اسمك ورقم موبايلك في المتصفح لملء البيانات تلقائياً وعرض سجل رحلاتك السابقة.</p>
+    <label>الاسم</label>
+    <input type="text" id="prof-name-inp" placeholder="مثال: أحمد محمود" />
+    <label>رقم الموبايل</label>
+    <input type="tel" id="prof-phone-inp" placeholder="010xxxxxxxx" />
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn-primary" style="flex:1;" onclick="saveClientProfile()">💾 حفظ البيانات</button>
+      <button type="button" class="btn-secondary" onclick="clearClientProfile()">مسح المحفوظ</button>
+      <button type="button" class="btn-secondary" onclick="closeModal('profile-modal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="history-modal" onclick="if(event.target===this)closeModal('history-modal')">
+  <div class="modal-box">
+    <div class="section-title">
+      <span>📜 سجل رحلاتي السابقة</span>
+      <button type="button" class="btn-secondary" onclick="closeModal('history-modal')">إغلاق</button>
+    </div>
+    <div id="history-list-box" style="font-size:.85rem;">جاري التحميل...</div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="rating-modal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 6px;text-align:center;">🎉 الحمد لله على السلامة — تم إنهاء الرحلة!</h3>
+    <p style="font-size:.84rem;color:var(--muted);text-align:center;margin:0 0 10px;">تقييمك وملاحظتك يساعدان في الحفاظ على جودة الخدمة في أبوكبير.</p>
+    <div class="stars-row" id="modal-stars">
+      <span class="star-btn on" data-s="1" onclick="pickModalStar(1)">★</span>
+      <span class="star-btn on" data-s="2" onclick="pickModalStar(2)">★</span>
+      <span class="star-btn on" data-s="3" onclick="pickModalStar(3)">★</span>
+      <span class="star-btn on" data-s="4" onclick="pickModalStar(4)">★</span>
+      <span class="star-btn on" data-s="5" onclick="pickModalStar(5)">★</span>
+    </div>
+    <label>ملاحظة أو تعليق على السائق والرحلة (اختياري)</label>
+    <textarea id="modal-review-note" rows="3" placeholder="اكتب رأيك بكل صراحة..."></textarea>
+    <button type="button" class="btn-primary" onclick="submitTripRatingModal()">✅ إرسال التقييم والملاحظة</button>
+  </div>
+</div>
+
 <nav class="bottom-nav">
   <button type="button" class="nav-btn active" data-tab="tab-order" onclick="switchTab('tab-order')">
     <span class="nav-ico">🛺</span><span>الطلب</span>
@@ -427,36 +566,36 @@
 </nav>
 
 <script>
-
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPjHpme6h3aVWMvI5K_5qWx7pKmSdJNGa1Y9U9J7buOHqbVSGZie5NoPxCl3pDCFZjZw/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwoTV0Iz2sTDxidcSJRfZ14DQ1MCEVx1XQxi6zEoQoD1MdDa9V4TDo2TPvHFQIh6R0zPg/exec";
 const STORAGE_KEYS = {
   drivers: "abukabir_drivers_v6",
   pricing: "abukabir_pricing_v6",
   ads: "abukabir_ads_v6",
   sponsor: "abukabir_sponsor_v6",
   orders: "abukabir_local_orders_v6",
-  dispatches: "abukabir_dispatches_v6"
+  dispatches: "abukabir_dispatches_v6",
+  newsTicker: "abukabir_news_ticker_v6",
+  clientProfile: "abukabir_client_profile_v6"
 };
 
+const DEFAULT_NEWS = [
+  { id: "NW-1", type: "traffic", text: "🚦 حالة الطرق: سيولة مرورية في شارع المحطة والطريق الدائري الآن", active: true },
+  { id: "NW-2", type: "news", text: "📰 أخبار أبوكبير: خدمة التوصيل الفوري متاحة طوال اليوم لجميع الأحياء والقرى", active: true },
+  { id: "NW-3", type: "ad", text: "⭐ إعلان: خصم 15% في مطعم ومشويات السلطان بشارع المحطة لعملاء التطبيق", active: true }
+];
+
 const DEFAULT_DRIVERS = [
-  { name: "الأسطى أحمد منصور", user: "@tk_ahmed01", phone: "01011112221", vehicle: "توكتوك", plate: "ط س ب 102", status: "نشط", trusted: true, extra: 5, dist: "250 م", rating: "4.9", trips: 340, x: 26, y: 34, lat: 30.7258, lng: 31.6660, driverPhoto: "", vehiclePhoto: "" },
-  { name: "محمود السيد", user: "@tk_mahmoud04", phone: "01011112222", vehicle: "توكتوك", plate: "د ر ق 408", status: "نشط", trusted: false, extra: 0, dist: "450 م", rating: "4.7", trips: 185, x: 72, y: 68, lat: 30.7235, lng: 31.6695, driverPhoto: "", vehiclePhoto: "" },
-  { name: "كريم أشرف", user: "@mt_kareem05", phone: "01011112226", vehicle: "موتوسيكل", plate: "م ت س 319", status: "نشط", trusted: true, extra: 0, dist: "200 م", rating: "4.9", trips: 290, x: 48, y: 24, lat: 30.7270, lng: 31.6675, driverPhoto: "", vehiclePhoto: "" },
-  { name: "طارق عبدالعزيز", user: "@tr_tarek02", phone: "01011112223", vehicle: "تروسيكل", plate: "كود 205", status: "نشط", trusted: true, extra: 10, dist: "600 م", rating: "4.8", trips: 210, x: 66, y: 28, lat: 30.7280, lng: 31.6640, driverPhoto: "", vehiclePhoto: "" },
-  { name: "سيد حسن", user: "@vn_sayed01", phone: "01011112224", vehicle: "عربية نقل", plate: "ن ق ل 881", status: "نشط", trusted: true, extra: 20, dist: "900 م", rating: "4.9", trips: 120, x: 22, y: 74, lat: 30.7215, lng: 31.6630, driverPhoto: "", vehiclePhoto: "" },
-  { name: "مصطفى إبراهيم", user: "@cr_mostafa03", phone: "01011112225", vehicle: "ملاكي", plate: "م ص ر 554", status: "نشط", trusted: true, extra: 10, dist: "500 م", rating: "4.8", trips: 160, x: 76, y: 46, lat: 30.7245, lng: 31.6710, driverPhoto: "", vehiclePhoto: "" }
+  { name: "الأسطى أحمد منصور", user: "@tk_ahmed01", phone: "01011112221", vehicle: "توكتوك", plate: "ط س ب 102", status: "نشط", trusted: true, extra: 5, dist: "250 م", rating: "4.9", trips: 340, exp: "7 سنوات", bio: "خبرة في شوارع أبوكبير وتوصيل طلاب المدارس والدروس بمواعيد دقيقة.", x: 26, y: 34, driverPhoto: "", vehiclePhoto: "" },
+  { name: "محمود السيد", user: "@tk_mahmoud04", phone: "01011112222", vehicle: "توكتوك", plate: "د ر ق 408", status: "نشط", trusted: false, extra: 0, dist: "450 م", rating: "4.7", trips: 185, exp: "4 سنوات", bio: "توصيل سريع داخل المدينة والمواقف بأسعار مناسبة.", x: 72, y: 68, driverPhoto: "", vehiclePhoto: "" },
+  { name: "كريم أشرف", user: "@mt_kareem05", phone: "01011112226", vehicle: "موتوسيكل", plate: "م ت س 319", status: "نشط", trusted: true, extra: 0, dist: "200 م", rating: "4.9", trips: 290, exp: "5 سنوات", bio: "توصيل أفراد وطلبات مستعجلة في أسرع وقت.", x: 48, y: 24, driverPhoto: "", vehiclePhoto: "" },
+  { name: "طارق عبدالعزيز", user: "@tr_tarek02", phone: "01011112223", vehicle: "تروسيكل", plate: "كود 205", status: "نشط", trusted: true, extra: 10, dist: "600 م", rating: "4.8", trips: 210, exp: "6 سنوات", bio: "نقل بضائع وأجهزة منزلية ومشتريات بعناية تامة.", x: 66, y: 28, driverPhoto: "", vehiclePhoto: "" },
+  { name: "سيد حسن", user: "@vn_sayed01", phone: "01011112224", vehicle: "عربية نقل", plate: "ن ق ل 881", status: "نشط", trusted: true, extra: 20, dist: "900 م", rating: "4.9", trips: 120, exp: "9 سنوات", bio: "نقل عفش وبضائع داخل أبوكبير والمراكز المجاورة.", x: 22, y: 74, driverPhoto: "", vehiclePhoto: "" },
+  { name: "مصطفى إبراهيم", user: "@cr_mostafa03", phone: "01011112225", vehicle: "ملاكي", plate: "م ص ر 554", status: "نشط", trusted: true, extra: 10, dist: "500 م", rating: "4.8", trips: 160, exp: "8 سنوات", bio: "سيارة مكيفة للمشاوير الخاصة والعائلات والزقازيق.", x: 76, y: 46, driverPhoto: "", vehiclePhoto: "" }
 ];
 
 const DEFAULT_PRICING = {
-  toktok: 15,
-  motorcycle: 12,
-  tuktukCargo: 35,
-  van: 120,
-  car: 40,
-  lessonsExtra: 5,
-  routeChange: 10,
-  weeklyDisc: 10,
-  monthlyDisc: 20
+  toktok: 15, motorcycle: 12, tuktukCargo: 35, van: 120, car: 40,
+  lessonsExtra: 5, routeChange: 10, weeklyDisc: 10, monthlyDisc: 20
 };
 
 const DEFAULT_ADS = [
@@ -471,6 +610,13 @@ const DEFAULT_SPONSOR = {
   phone: "01000000001",
   place: "مطعم السلطان - شارع المحطة"
 };
+
+const DIRECTORY = [
+  { name: "مطعم ومشويات السلطان", cat: "مطاعم", place: "شارع المحطة - أبوكبير", phone: "01000000001", offer: "خصم 15% للعملاء" },
+  { name: "صيدلية النور", cat: "صيدليات", place: "شارع البحر - أبوكبير", phone: "01000000002", offer: "خدمة توصيل سريعة" },
+  { name: "سنتر الأوائل التعليمي", cat: "تعليم", place: "بجوار موقف الزقازيق", phone: "01000000003", offer: "توصيل طلاب الدروس" },
+  { name: "عيادة د. هاني للباطنة", cat: "عيادات", place: "الطريق الدائري - أبوكبير", phone: "01000000004", offer: "حجز مواعيد يومية" }
+];
 
 function loadStore(key, fallback) {
   try {
@@ -496,14 +642,6 @@ function blobToBase64(blob) {
   });
 }
 
-
-const DIRECTORY = [
-  { name: "مطعم ومشويات السلطان", cat: "مطاعم", place: "شارع المحطة - أبوكبير", phone: "01000000001", offer: "خصم 15% للعملاء" },
-  { name: "صيدلية النور", cat: "صيدليات", place: "شارع البحر - أبوكبير", phone: "01000000002", offer: "خدمة توصيل سريعة" },
-  { name: "سنتر الأوائل التعليمي", cat: "تعليم", place: "بجوار موقف الزقازيق", phone: "01000000003", offer: "توصيل طلاب الدروس" },
-  { name: "عيادة د. هاني للباطنة", cat: "عيادات", place: "الطريق الدائري - أبوكبير", phone: "01000000004", offer: "حجز مواعيد يومية" }
-];
-
 let pricing = loadStore(STORAGE_KEYS.pricing, DEFAULT_PRICING);
 let selectedVehicle = "توكتوك";
 let selectedVehicleKey = "toktok";
@@ -516,6 +654,129 @@ let pickupVoiceData = "";
 let dropoffVoiceData = "";
 let mediaRecorder = null, audioChunks = [], isRecording = false;
 let fieldRecorder = null, fieldChunks = [], recordingField = "";
+let selectedModalStars = 5;
+let ratingPromptedForOrder = "";
+
+async function loadNewsTicker() {
+  let items = loadStore(STORAGE_KEYS.newsTicker, DEFAULT_NEWS);
+  try {
+    const res = await fetch(`${SCRIPT_URL}?sheet=News_Ticker`);
+    const remote = await res.json();
+    if (Array.isArray(remote) && remote.length) {
+      items = remote.map(r => ({
+        id: r.ID || r.news_id || "",
+        type: String(r.Type || r.type || "news").toLowerCase(),
+        text: r.Text || r.text || "",
+        active: String(r.Active ?? r.is_active ?? "TRUE").toUpperCase() === "TRUE" || r.Active === true
+      }));
+    }
+  } catch (e) {}
+
+  const activeItems = items.filter(n => n.active && n.text);
+  const wrap = document.getElementById("client-news-ticker");
+  if (!activeItems.length) {
+    wrap.innerHTML = `<span class="t-chip news">أهلاً بك في أبوكبير أسهل بكتير — اطلب رحلتك الآن</span>`;
+    return;
+  }
+  wrap.innerHTML = activeItems.map(n => {
+    const cls = (n.type === "alert" || n.type === "traffic") ? "alert" : (n.type === "ad" ? "ad" : "news");
+    return `<span class="t-chip ${cls}">${n.text}</span>`;
+  }).join("");
+}
+
+function initClientProfile() {
+  const prof = loadStore(STORAGE_KEYS.clientProfile, { name: "", phone: "" });
+  if (prof.name) {
+    document.getElementById("name-input").value = prof.name;
+    document.getElementById("prof-name-inp").value = prof.name;
+  }
+  if (prof.phone) {
+    document.getElementById("phone-input").value = prof.phone;
+    document.getElementById("prof-phone-inp").value = prof.phone;
+  }
+  if (prof.name || prof.phone) {
+    document.getElementById("client-greeting").textContent = `👋 أهلاً ${prof.name || prof.phone}`;
+    document.getElementById("client-sub-info").textContent = `بياناتك محفوظة (${prof.phone || prof.name}) — اضغط "رحلاتي السابقة" لعرض سجلك`;
+  } else {
+    document.getElementById("client-greeting").textContent = "👋 أهلاً يا فندم";
+    document.getElementById("client-sub-info").textContent = "احفظ اسمك وموبايلك اختيارياً لمتابعة رحلاتك السابقة";
+  }
+}
+
+function openProfileModal() {
+  initClientProfile();
+  document.getElementById("profile-modal").classList.add("open");
+}
+
+function saveClientProfile() {
+  const name = document.getElementById("prof-name-inp").value.trim();
+  const phone = document.getElementById("prof-phone-inp").value.trim();
+  saveStore(STORAGE_KEYS.clientProfile, { name, phone });
+  initClientProfile();
+  closeModal("profile-modal");
+}
+
+function clearClientProfile() {
+  localStorage.removeItem(STORAGE_KEYS.clientProfile);
+  document.getElementById("prof-name-inp").value = "";
+  document.getElementById("prof-phone-inp").value = "";
+  initClientProfile();
+  closeModal("profile-modal");
+}
+
+async function openHistoryModal() {
+  document.getElementById("history-modal").classList.add("open");
+  const box = document.getElementById("history-list-box");
+  const prof = loadStore(STORAGE_KEYS.clientProfile, { name: "", phone: "" });
+  const phoneFilter = (document.getElementById("phone-input").value.trim() || prof.phone || "").trim();
+
+  let orders = loadStore(STORAGE_KEYS.orders, []);
+  try {
+    const res = await fetch(`${SCRIPT_URL}?sheet=Orders`);
+    const remote = await res.json();
+    if (Array.isArray(remote)) {
+      remote.forEach(ro => {
+        if (!orders.some(lo => String(lo.ID) === String(ro.ID))) orders.push(ro);
+      });
+    }
+  } catch (e) {}
+
+  const mine = phoneFilter
+    ? orders.filter(o => String(o.CustomerPhone || "").includes(phoneFilter))
+    : orders;
+
+  if (!mine.length) {
+    box.innerHTML = `<p style="color:var(--muted);text-align:center;">لا توجد رحلات مسجلة ${phoneFilter ? 'للرقم ' + phoneFilter : 'حالياً'}.</p>`;
+    return;
+  }
+
+  box.innerHTML = mine.slice().reverse().map(o => `
+    <div class="dir-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>#${o.ID} • ${o.Vehicle || ''}</strong>
+        <span class="pill pill-info">${o.Status || 'جديد'}</span>
+      </div>
+      <div style="margin-top:4px;">🟢 من: ${o.Pickup} ⬅️ 🏁 إلى: ${o.Dropoff}</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:4px;">
+        السائق: ${o.DriverUser || '—'} • الأجرة: ${o.Price || '—'} ${o.Rating ? '• تقييمك: ⭐ ' + o.Rating : ''}
+      </div>
+      <div style="margin-top:8px;">
+        <button type="button" class="btn-secondary" onclick="resumeOrderFromHistory('${o.ID}')">فتح متابعة الرحلة</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function resumeOrderFromHistory(orderId) {
+  currentOrderId = orderId;
+  closeModal("history-modal");
+  switchTab("tab-trip");
+  startTripMonitor("رحلة سابقة", orderId, "");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
 
 function getActiveDrivers() {
   const list = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
@@ -523,6 +784,8 @@ function getActiveDrivers() {
     dist: d.dist || "350 م",
     rating: d.rating || "4.8",
     trips: d.trips || 140,
+    exp: d.exp || "5 سنوات",
+    bio: d.bio || "سائق ملتزم ومعتمد داخل أبوكبير.",
     extra: typeof d.extra === "number" ? d.extra : 5,
     x: d.x || (25 + ((i * 19) % 55)),
     y: d.y || (25 + ((i * 23) % 50)),
@@ -724,7 +987,6 @@ function updateEstimatedPrice() {
 function renderDrivers() {
   const lessonsOnly = document.getElementById("lessons-only").checked;
   const active = getActiveDrivers();
-  // عزل تام للمركبات: يعرض فقط مركبات النوع المختار
   const list = active.filter(d => d.vehicle === selectedVehicle && (!lessonsOnly || d.trusted));
 
   if (!list.length) {
@@ -784,6 +1046,7 @@ function copyWallet() {
 }
 
 async function submitOrder() {
+  const cName = document.getElementById("name-input").value.trim();
   const phone = document.getElementById("phone-input").value.trim();
   const pickup = document.getElementById("pickup-input").value.trim();
   const dropoff = document.getElementById("dropoff-input").value.trim();
@@ -793,6 +1056,11 @@ async function submitOrder() {
   if (!phone || (!pickup && !pickupVoiceData) || (!dropoff && !dropoffVoiceData)) {
     alert("من فضلك اكتب رقم الموبايل وحدد نقطة الانطلاق والوجهة (كتابة أو صوت).");
     return;
+  }
+
+  if (cName || phone) {
+    saveStore(STORAGE_KEYS.clientProfile, { name: cName, phone });
+    initClientProfile();
   }
 
   const btn = document.getElementById("confirm-btn");
@@ -805,6 +1073,7 @@ async function submitOrder() {
   const payload = {
     action: "new_order",
     orderId: generatedId,
+    clientName: cName,
     phone,
     vehicle: selectedVehicle,
     lessons: document.getElementById("lessons-only").checked ? "نعم" : "لا",
@@ -816,14 +1085,14 @@ async function submitOrder() {
     dropoffVoice: dropoffVoiceData ? "مرفق صوت" : "",
     payment,
     price: price + " ج",
-    driverUser: selectedDriver ? selectedDriver.user : "مفتوح للعروض"
+    driverUser: "مفتوح للعروض"
   };
 
-  // حفظ محلي فوري للمزامنة السريعة على نفس الجهاز
   const localOrders = loadStore(STORAGE_KEYS.orders, []);
   localOrders.push({
     ID: generatedId,
     Date: new Date().toLocaleTimeString("ar-EG"),
+    ClientName: cName,
     CustomerPhone: phone,
     Vehicle: selectedVehicle,
     Pickup: payload.pickup,
@@ -832,7 +1101,7 @@ async function submitOrder() {
     DropoffVoiceAudio: dropoffVoiceData,
     Payment: payment,
     Price: price + " ج",
-    DriverUser: payload.driverUser,
+    DriverUser: "مفتوح للعروض",
     Status: "جديد - بانتظار السائقين",
     Bids: [],
     Chat: []
@@ -848,20 +1117,22 @@ async function submitOrder() {
   } catch (e) {
     currentOrderId = generatedId;
     fb.style.color = "#92400e";
-    fb.textContent = `تم إنشاء الطلب (${currentOrderId}) وإتاحته للسائقين.`;
+    fb.textContent = `تم إنشاء الطلب (${currentOrderId}) وإتاحته للسائقين لتقديم أسعارهم.`;
   } finally {
     btn.disabled = false;
   }
 
   startTripMonitor(payload.pickup, payload.dropoff, price);
-  setTimeout(() => switchTab("tab-trip"), 600);
+  setTimeout(() => switchTab("tab-trip"), 500);
 }
 
 function startTripMonitor(pickup, dropoff, price) {
   clearInterval(tripPollTimer);
   document.getElementById("trip-status-pill").className = "pill pill-warn";
   document.getElementById("trip-status-pill").textContent = "بانتظار عروض السائقين";
-  document.getElementById("trip-route-label").textContent = `${pickup} ← ${dropoff} (المقترح: ${price} ج)`;
+  if (price) {
+    document.getElementById("trip-route-label").textContent = `${pickup} ← ${dropoff} (المقترح: ${price} ج)`;
+  }
   document.getElementById("trip-driver-info").textContent = `رقم الطلب: ${currentOrderId} • المركبة: ${selectedVehicle}`;
 
   pollOrderState();
@@ -886,37 +1157,52 @@ async function pollOrderState() {
   if (order && localOrd) {
     order.Bids = (localOrd.Bids && localOrd.Bids.length) ? localOrd.Bids : (order.Bids || []);
     order.Chat = localOrd.Chat || [];
+    order.AcceptedBid = localOrd.AcceptedBid || order.AcceptedBid;
+    order.Rating = localOrd.Rating || order.Rating;
   }
 
   if (!order) return;
 
-  // عرض عروض الأسعار التنافسية من السائقين
   const bids = Array.isArray(order.Bids) ? order.Bids : [];
   const bidsCard = document.getElementById("bids-card");
-  if (bids.length > 0 && !order.AcceptedBid) {
+  const isWaitingForChoice = !order.AcceptedBid && (!order.DriverUser || order.DriverUser === "مفتوح للعروض");
+
+  if (isWaitingForChoice) {
     bidsCard.style.display = "block";
-    document.getElementById("bids-count").textContent = `${bids.length} عروض`;
-    document.getElementById("bids-list").innerHTML = bids.map((b, idx) => `
-      <div class="bid-card">
-        <div>
-          <div style="font-weight:900;font-size:.92rem;">${b.driverName || b.driverUser} <span style="font-size:.75rem;color:#64748b;">(${b.driverUser})</span></div>
-          <div style="font-size:.78rem;color:#475569;">${b.note || 'جاهز للتحرك فوراً'}</div>
+    document.getElementById("bids-count").textContent = `${bids.length} سائقين قدموا عروضهم`;
+    if (!bids.length) {
+      document.getElementById("bids-list").innerHTML = `<div style="padding:10px;text-align:center;color:var(--muted);font-size:.84rem;">جاري إرسال طلبك للسائقين المتاحين... ستظهر أسعارهم وعروضهم هنا فوراً.</div>`;
+    } else {
+      window.__currentOrderBids = bids;
+      document.getElementById("bids-list").innerHTML = bids.map((b, idx) => `
+        <div class="bid-card">
+          <div style="flex:1;min-width:170px;">
+            <div style="font-weight:900;font-size:.95rem;">${b.driverName || b.driverUser}</div>
+            <div style="font-size:.78rem;color:#475569;margin-top:2px;">${b.note || 'جاهز للتحرك فوراً'}</div>
+            <div style="margin-top:6px;">
+              <button type="button" class="btn-cv" onclick="openDriverCVModal(${idx})">🪪 عرض CV السائق</button>
+            </div>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-weight:900;color:#065f46;font-size:1.2rem;">${b.offerPrice} ج</div>
+            <button type="button" class="btn-ad-cta" style="padding:7px 13px;font-size:.8rem;margin-top:6px;" onclick="acceptDriverBid(${idx})">✅ قبول العرض</button>
+          </div>
         </div>
-        <div style="text-align:left;">
-          <div style="font-weight:900;color:#065f46;font-size:1.05rem;">${b.offerPrice} ج</div>
-          <button type="button" class="btn-ad-cta" style="padding:5px 10px;font-size:.76rem;margin-top:4px;" onclick="acceptDriverBid(${idx})">قبول العرض</button>
-        </div>
-      </div>
-    `).join("");
+      `).join("");
+    }
   } else {
     bidsCard.style.display = "none";
   }
 
-  // تحديث مراحل الرحلة
   const st = String(order.Status || "");
   updateStageVisuals(st, order);
 
-  // تحديث الشات والفويس نوت الوارد من السائق
+  if (st.includes("إنهاء") && !order.Rating && ratingPromptedForOrder !== String(order.ID)) {
+    ratingPromptedForOrder = String(order.ID);
+    pickModalStar(5);
+    document.getElementById("rating-modal").classList.add("open");
+  }
+
   if (Array.isArray(order.Chat) && order.Chat.length) {
     const box = document.getElementById("chat-box");
     box.innerHTML = order.Chat.map(m => `
@@ -927,6 +1213,27 @@ async function pollOrderState() {
     `).join("");
     box.scrollTop = box.scrollHeight;
   }
+}
+
+function openDriverCVModal(bidIdx) {
+  const b = (window.__currentOrderBids || [])[bidIdx];
+  if (!b) return;
+  const allDrvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
+  const drv = allDrvs.find(d => d.user === b.driverUser) || {};
+
+  document.getElementById("cv-img").src = drv.driverPhoto || "https://via.placeholder.com/100?text=Driver";
+  document.getElementById("cv-name").textContent = drv.name || b.driverName || b.driverUser;
+  document.getElementById("cv-rating-badge").textContent = `⭐ ${drv.rating || "4.9"} (${drv.trips || 150} رحلة مكتملة)`;
+  document.getElementById("cv-vehicle-info").textContent = `${drv.vehicle || selectedVehicle} • لوحة: ${drv.plate || "—"} • السعر المعروض: ${b.offerPrice} ج`;
+  document.getElementById("cv-exp").textContent = drv.exp || "5 سنوات";
+  document.getElementById("cv-trust").textContent = drv.trusted ? "✔ أسطى معتمد (مناسب لتوصيل الطلاب والعائلات)" : "سائق مسجل ومفعل";
+  document.getElementById("cv-bio").textContent = drv.bio || "سائق ملتزم بالمواعيد والأمان داخل مدينة أبوكبير.";
+
+  document.getElementById("cv-choose-btn").onclick = () => {
+    closeModal("cv-modal");
+    acceptDriverBid(bidIdx);
+  };
+  document.getElementById("cv-modal").classList.add("open");
 }
 
 async function acceptDriverBid(idx) {
@@ -972,12 +1279,44 @@ function updateStageVisuals(st, order) {
   document.getElementById("trip-status-pill").className = "pill pill-ok";
   document.getElementById("trip-status-pill").textContent = st || "بانتظار السائق";
   if (order.DriverUser && order.DriverUser !== "مفتوح للعروض") {
-    document.getElementById("trip-driver-info").textContent = `السائق: ${order.DriverUser} • الأجرة: ${order.Price} • الطلب: ${order.ID}`;
+    document.getElementById("trip-driver-info").textContent = `السائق: ${order.DriverUser} • الأجرة المتفق عليها: ${order.Price} • الطلب: ${order.ID}`;
   }
   document.getElementById("route-fill").style.width = pct + "%";
   document.getElementById("trip-progress-text").textContent = pct + "%";
   document.getElementById("trip-vehicle-pin").style.left = pinLeft + "%";
   document.getElementById("trip-map-caption").textContent = `حالة الرحلة الآن: ${st} (${pct}%)`;
+}
+
+function pickModalStar(val) {
+  selectedModalStars = val;
+  document.querySelectorAll("#modal-stars .star-btn").forEach(el => {
+    el.classList.toggle("on", Number(el.dataset.s) <= val);
+  });
+}
+
+async function submitTripRatingModal() {
+  const note = document.getElementById("modal-review-note").value.trim();
+  const localOrders = loadStore(STORAGE_KEYS.orders, []);
+  const ord = localOrders.find(o => String(o.ID) === String(currentOrderId));
+  if (ord) {
+    ord.Rating = selectedModalStars;
+    ord.ReviewNote = note;
+    saveStore(STORAGE_KEYS.orders, localOrders);
+  }
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "rate_trip",
+        orderId: currentOrderId,
+        rating: selectedModalStars,
+        reviewNote: note
+      })
+    });
+  } catch (e) {}
+
+  closeModal("rating-modal");
+  alert("شكراً لتقييمك! تم حفظ تقييمك وملاحظتك بنجاح.");
 }
 
 function shareOnWhatsApp() {
@@ -1045,10 +1384,6 @@ async function toggleVoiceNote() {
   }
 }
 
-function rateTrip(stars) {
-  document.getElementById("rating-msg").textContent = `شكراً لتقييمك (${stars} نجوم) — تم تسجيل التقييم.`;
-}
-
 function renderDirectory() {
   const q = (document.getElementById("dir-search").value || "").trim();
   const items = DIRECTORY.filter(d => !q || d.name.includes(q) || d.cat.includes(q) || d.place.includes(q));
@@ -1084,6 +1419,9 @@ function submitAdRequest() {
   document.getElementById("ad-biz-offer").value = "";
 }
 
+loadNewsTicker();
+setInterval(loadNewsTicker, 12000);
+initClientProfile();
 applyPricingLabels();
 applySponsorBanner();
 initAds();
