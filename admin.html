@@ -119,7 +119,7 @@
   <div class="lock-box">
     <h2 style="margin:0 0 8px;">🔐 لوحة التحكم الكاملة — أبوكبير أسهل بكتير</h2>
     <p style="color:var(--muted);font-size:.85rem;margin:0 0 14px;">عدادات حية + رادار الرحلات + أخبار أبوكبير + إدارة السائقين والـ CV</p>
-    <input type="password" id="pin-input" placeholder="أدخل الرقم السري (الافتراضي: 2026)" onkeydown="if(event.key==='Enter')unlock()" />
+    <input type="password" id="pin-input" placeholder="أدخل الرقم السري للإدارة" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()" />
     <button class="btn" style="width:100%;justify-content:center;" onclick="unlock()">دخول للوحة التحكم</button>
     <div id="lock-err" style="color:#f87171;font-size:.82rem;margin-top:8px;"></div>
   </div>
@@ -294,6 +294,9 @@
 
         <label>نبذة CV السائق (تظهر للعميل في نافذة التفاصيل قبل الاختيار)</label>
         <textarea id="drv-bio" rows="2" placeholder="مثال: خبرة في شوارع أبوكبير وتوصيل الطلاب والعائلات بأمان..."></textarea>
+
+        <label>كلمة سر دخول السائق (٦ حروف على الأقل — اتركها فاضية عند التعديل لو مش عايز تغيّرها)</label>
+        <input type="text" id="drv-pass" autocomplete="off" placeholder="كلمة سر السائق (هتديهاله شفهياً)" />
 
         <label>حالة السائق</label>
         <select id="drv-status">
@@ -478,14 +481,7 @@ const DEFAULT_NEWS = [
   { id: "NW-3", type: "ad", text: "⭐ إعلان: خصم 15% في مطعم ومشويات السلطان بشارع المحطة لعملاء التطبيق", active: true }
 ];
 
-const DEFAULT_DRIVERS = [
-  { name: "الأسطى أحمد منصور", user: "@tk_ahmed01", phone: "01011112221", vehicle: "توكتوك", plate: "ط س ب 102", status: "نشط", trusted: true, extra: 5, dist: "250 م", rating: "4.9", trips: 340, exp: "7 سنوات", bio: "خبرة في شوارع أبوكبير وتوصيل طلاب المدارس والدروس بمواعيد دقيقة.", x: 26, y: 34, driverPhoto: "", vehiclePhoto: "" },
-  { name: "محمود السيد", user: "@tk_mahmoud04", phone: "01011112222", vehicle: "توكتوك", plate: "د ر ق 408", status: "نشط", trusted: false, extra: 0, dist: "450 م", rating: "4.7", trips: 185, exp: "4 سنوات", bio: "توصيل سريع داخل المدينة والمواقف.", x: 72, y: 68, driverPhoto: "", vehiclePhoto: "" },
-  { name: "كريم أشرف", user: "@mt_kareem05", phone: "01011112226", vehicle: "موتوسيكل", plate: "م ت س 319", status: "نشط", trusted: true, extra: 0, dist: "200 م", rating: "4.9", trips: 290, exp: "5 سنوات", bio: "توصيل أفراد وطلبات مستعجلة.", x: 48, y: 24, driverPhoto: "", vehiclePhoto: "" },
-  { name: "طارق عبدالعزيز", user: "@tr_tarek02", phone: "01011112223", vehicle: "تروسيكل", plate: "كود 205", status: "نشط", trusted: true, extra: 10, dist: "600 م", rating: "4.8", trips: 210, exp: "6 سنوات", bio: "نقل بضائع وأجهزة منزلية ومشتريات.", x: 66, y: 28, driverPhoto: "", vehiclePhoto: "" },
-  { name: "سيد حسن", user: "@vn_sayed01", phone: "01011112224", vehicle: "عربية نقل", plate: "ن ق ل 881", status: "نشط", trusted: true, extra: 20, dist: "900 م", rating: "4.9", trips: 120, exp: "9 سنوات", bio: "نقل عفش وبضائع داخل أبوكبير والمراكز المجاورة.", x: 22, y: 74, driverPhoto: "", vehiclePhoto: "" },
-  { name: "مصطفى إبراهيم", user: "@cr_mostafa03", phone: "01011112225", vehicle: "ملاكي", plate: "م ص ر 554", status: "نشط", trusted: true, extra: 10, dist: "500 م", rating: "4.8", trips: 160, exp: "8 سنوات", bio: "سيارة مكيفة للمشاوير الخاصة والعائلات.", x: 76, y: 46, driverPhoto: "", vehiclePhoto: "" }
-];
+const DEFAULT_DRIVERS = [];
 
 const DEFAULT_PRICING = {
   toktok: 15, motorcycle: 12, tuktukCargo: 35, van: 120, car: 40,
@@ -529,29 +525,112 @@ function blobToBase64(blob) {
   });
 }
 
-const ADMIN_PIN = "2026";
+/* ===== أدوات الأمان والاتصال (v7) — الرقم السري بقى على السيرفر مش في الصفحة ===== */
+let ADMIN_KEY = "";
+let refreshTimer = null;
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function safeUrl(u) { u = String(u || ""); return /^(https:\/\/|blob:|data:image\/)/.test(u) ? u : ""; }
+async function apiPost(action, payload) {
+  const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action, ...payload }) });
+  return await res.json();
+}
+async function apiGet(action) {
+  const res = await fetch(`${SCRIPT_URL}?action=${encodeURIComponent(action)}`);
+  return await res.json();
+}
+async function adminApi(action, payload) {
+  const data = await apiPost(action, { ...(payload || {}), adminKey: ADMIN_KEY });
+  if (!data.ok && (data.code === "auth" || data.code === "locked" || data.code === "setup")) lockAgain(data.error);
+  return data;
+}
+function netMsg(e) { return (e instanceof TypeError) ? "تعذر الاتصال بالإنترنت" : (e && e.message ? e.message : "حصل خطأ"); }
+function lockAgain(msg) {
+  ADMIN_KEY = "";
+  clearInterval(refreshTimer);
+  document.getElementById("lock-screen").style.display = "flex";
+  document.getElementById("lock-err").textContent = msg || "انتهت الجلسة.";
+}
+function compressImage(file, maxSide = 640, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = () => reject(new Error("الصورة غير صالحة"));
+    img.src = url;
+  });
+}
+function mapAdminDriver(d) {
+  return {
+    name: d.Name, user: d.DriverUser, phone: d.Phone, vehicle: d.VehicleType, plate: String(d.PlateNumber || ""),
+    status: d.Status || "نشط", trusted: String(d.Trusted).toUpperCase() === "TRUE", exp: d.Exp || "5 سنوات",
+    rating: String(d.Rating || "4.9"), trips: Number(d.Trips || 0), bio: d.Bio || "",
+    driverPhoto: d.DriverPhoto || "", vehiclePhoto: d.VehiclePhoto || "", hasPassword: !!d.HasPassword
+  };
+}
+async function reloadDrivers() {
+  const data = await adminApi("admin_drivers", {});
+  if (data.ok) saveStore(STORAGE_KEYS.drivers, data.drivers.map(mapAdminDriver));
+  renderDriversTable(); populateDispatchDrivers(); updateStats();
+}
+async function reloadNews() {
+  const data = await adminApi("admin_news", {});
+  if (data.ok) saveStore(STORAGE_KEYS.newsTicker, data.news.map(n => ({ id: n.ID, type: n.Type, text: n.Text, active: n.Active })));
+  renderTickerAdmin();
+}
+async function reloadSettings() {
+  try {
+    const s = await apiGet("settings");
+    if (s && typeof s === "object") {
+      if (s.pricing) saveStore(STORAGE_KEYS.pricing, s.pricing);
+      if (Array.isArray(s.ads) && s.ads.length) saveStore(STORAGE_KEYS.ads, s.ads);
+      if (s.sponsor) saveStore(STORAGE_KEYS.sponsor, s.sponsor);
+    }
+  } catch (e) {}
+}
+async function saveSettingRemote(key, value) {
+  try {
+    const data = await adminApi("save_settings", { key, value });
+    return data.ok ? "" : (data.error || "تعذر الحفظ على السيرفر");
+  } catch (e) { return netMsg(e); }
+}
 let tempDrvPhoto = "";
 let tempVehPhoto = "";
 let allOrdersCache = [];
 let orderFilterMode = "all";
 let adminRecorder = null, adminChunks = [], isAdminRec = false, adminVoiceB64 = "";
 
-function unlock() {
+async function unlock() {
   const pin = document.getElementById("pin-input").value.trim();
-  if (pin === ADMIN_PIN) {
-    document.getElementById("lock-screen").style.display = "none";
-    renderDriversTable();
-    populateDispatchDrivers();
-    loadPricingInputs();
-    loadSponsorInputs();
-    renderAdminAds();
-    renderTickerAdmin();
-    updateStats();
-    refreshAll();
-    setInterval(refreshAll, 5000);
-  } else {
-    document.getElementById("lock-err").textContent = "الرقم السري غير صحيح.";
-  }
+  const errEl = document.getElementById("lock-err");
+  if (!pin) return;
+  errEl.textContent = "جاري التحقق...";
+  try {
+    const data = await apiPost("admin_check", { adminKey: pin });
+    if (!data.ok) { errEl.textContent = data.error || "الرقم السري غير صحيح."; return; }
+  } catch (e) { errEl.textContent = netMsg(e); return; }
+
+  ADMIN_KEY = pin;
+  document.getElementById("pin-input").value = "";
+  errEl.textContent = "";
+  document.getElementById("lock-screen").style.display = "none";
+  await Promise.all([reloadDrivers(), reloadNews(), reloadSettings()]);
+  renderDriversTable();
+  populateDispatchDrivers();
+  loadPricingInputs();
+  loadSponsorInputs();
+  renderAdminAds();
+  renderTickerAdmin();
+  updateStats();
+  refreshAll();
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(refreshAll, 8000);
 }
 
 function openPanel(id, btn) {
@@ -574,8 +653,14 @@ function quickFilterOrders(mode) {
   openPanel("p-orders", ordersTabBtn);
 }
 
+function isOrderClosed(o) {
+  const st = String(o.Status || "");
+  return st === "cancelled" || st === "expired";
+}
+
 function isOrderPending(o) {
   const st = String(o.Status || "");
+  if (isOrderClosed(o)) return false;
   return st === "pending_offers" || (!st.includes("قبول") && st !== "assigned" && !st.includes("وصل") && st !== "arrived" && !st.includes("الطريق") && st !== "in_progress" && !st.includes("إنهاء") && st !== "completed");
 }
 
@@ -595,6 +680,7 @@ function updateStats() {
 
   let pending = 0, active = 0, done = 0;
   allOrdersCache.forEach(o => {
+    if (isOrderClosed(o)) return;
     if (isOrderDone(o)) done++;
     else if (isOrderActive(o)) active++;
     else pending++;
@@ -607,6 +693,8 @@ function updateStats() {
 
 function translateStatusAr(st) {
   const s = String(st || "");
+  if (s === "cancelled") return "✖ ملغي";
+  if (s === "expired") return "⌛ انتهت المهلة";
   if (s === "pending_offers" || s.includes("بانتظار")) return "⏳ قيد الانتظار (عروض)";
   if (s === "assigned" || s.includes("قبول")) return "🟢 تم قبول العرض";
   if (s === "arrived" || s.includes("وصل")) return "📍 وصل للعميل";
@@ -623,7 +711,7 @@ function renderTickerAdmin() {
     <div style="background:#0f172a;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <div style="flex:1;">
         <div style="font-size:.76rem;font-weight:800;color:var(--brand);">${typeNames[n.type] || '🔵 خبر'} • ${n.active ? '✅ مفعل' : '⏸ متوقف'}</div>
-        <div style="font-size:.86rem;margin-top:2px;">${n.text}</div>
+        <div style="font-size:.86rem;margin-top:2px;">${esc(n.text)}</div>
       </div>
       <div style="display:flex;gap:6px;">
         <button type="button" class="btn btn-sm ${n.active ? 'btn-ghost' : 'btn-ok'}" onclick="toggleTickerItem(${idx})">${n.active ? 'إيقاف' : 'تفعيل'}</button>
@@ -636,47 +724,37 @@ function renderTickerAdmin() {
 async function addTickerItem() {
   const text = document.getElementById("ticker-new-text").value.trim();
   const type = document.getElementById("ticker-new-type").value;
+  const msg = document.getElementById("ticker-admin-msg");
   if (!text) return alert("اكتب نص الخبر أو الإعلان أولاً.");
-  const items = loadStore(STORAGE_KEYS.newsTicker, DEFAULT_NEWS);
-  const id = "NW-" + Math.floor(100 + Math.random()*900);
-  items.unshift({ id, type, text, active: true });
-  saveStore(STORAGE_KEYS.newsTicker, items);
-  document.getElementById("ticker-new-text").value = "";
-  renderTickerAdmin();
-  document.getElementById("ticker-admin-msg").textContent = "✅ تم النشر في شريط الأخبار فوراً!";
   try {
-    await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "save_news", id, type, text, active: true }) });
-  } catch (e) {}
+    const data = await adminApi("save_news", { text, type });
+    if (!data.ok) { msg.textContent = "⚠ " + (data.error || "تعذر النشر"); return; }
+  } catch (e) { msg.textContent = "⚠ " + netMsg(e); return; }
+  document.getElementById("ticker-new-text").value = "";
+  msg.textContent = "✅ تم النشر في شريط الأخبار!";
+  await reloadNews();
 }
 
 async function toggleTickerItem(idx) {
   const items = loadStore(STORAGE_KEYS.newsTicker, DEFAULT_NEWS);
   if (!items[idx]) return;
-  items[idx].active = !items[idx].active;
-  saveStore(STORAGE_KEYS.newsTicker, items);
-  renderTickerAdmin();
-  try {
-    await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "toggle_news", id: items[idx].id, active: items[idx].active }) });
-  } catch (e) {}
+  try { await adminApi("toggle_news", { id: items[idx].id, active: !items[idx].active }); } catch (e) { alert(netMsg(e)); }
+  await reloadNews();
 }
 
 async function deleteTickerItem(idx) {
   const items = loadStore(STORAGE_KEYS.newsTicker, DEFAULT_NEWS);
-  const removed = items[idx];
-  items.splice(idx, 1);
-  saveStore(STORAGE_KEYS.newsTicker, items);
-  renderTickerAdmin();
-  if (removed && removed.id) {
-    try {
-      await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "delete_news", id: removed.id }) });
-    } catch (e) {}
-  }
+  if (!items[idx] || !confirm("حذف الخبر ده؟")) return;
+  try { await adminApi("delete_news", { id: items[idx].id }); } catch (e) { alert(netMsg(e)); }
+  await reloadNews();
 }
 
 function populateDispatchDrivers() {
   const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
   const sel = document.getElementById("dispatch-driver-select");
-  sel.innerHTML = drvs.map(d => `<option value="${d.user}">${d.name} (${d.vehicle}) — ${d.user}</option>`).join("");
+  const cur = sel.value;
+  sel.innerHTML = drvs.map(d => `<option value="${esc(d.user)}">${esc(d.name)} (${esc(d.vehicle)}) — ${esc(d.user)}</option>`).join("");
+  if (cur) sel.value = cur;
 }
 
 async function toggleAdminVoice() {
@@ -689,7 +767,7 @@ async function toggleAdminVoice() {
       adminChunks = [];
       adminRecorder.ondataavailable = e => adminChunks.push(e.data);
       adminRecorder.onstop = async () => {
-        const blob = new Blob(adminChunks, { type: "audio/webm" });
+        const blob = new Blob(adminChunks, { type: adminRecorder.mimeType || "audio/webm" });
         adminVoiceB64 = await blobToBase64(blob);
         const url = URL.createObjectURL(blob);
         document.getElementById("admin-voice-preview").innerHTML = `<audio controls src="${url}" style="width:100%;height:34px;"></audio>`;
@@ -716,66 +794,47 @@ async function sendDirectDispatch() {
   const driverUser = document.getElementById("dispatch-driver-select").value;
   const orderId = document.getElementById("dispatch-order-select").value;
   const note = document.getElementById("dispatch-note").value.trim();
+  const msg = document.getElementById("dispatch-msg");
   if (!driverUser || (!note && !adminVoiceB64)) {
     alert("اختر السائق واكتب ملاحظة أو سجل فويس نوت.");
     return;
   }
-
-  const dispatches = loadStore(STORAGE_KEYS.dispatches, []);
-  dispatches.push({
-    driverUser, orderId, note, audio: adminVoiceB64, time: new Date().toLocaleTimeString("ar-EG")
-  });
-  saveStore(STORAGE_KEYS.dispatches, dispatches);
-
-  if (orderId) {
-    const localOrders = loadStore(STORAGE_KEYS.orders, []);
-    const ord = localOrders.find(o => String(o.ID) === String(orderId));
-    if (ord) {
-      ord.DriverUser = driverUser;
-      ord.Status = "assigned";
-      saveStore(STORAGE_KEYS.orders, localOrders);
-    }
-    try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "update_status", orderId, status: "assigned", driverUser })
-      });
-    } catch (e) {}
-  }
+  msg.textContent = "جاري الإرسال...";
+  try {
+    const data = await adminApi("send_dispatch", { driverUser, orderId, note, audio: adminVoiceB64 });
+    if (!data.ok) { msg.textContent = "⚠ " + (data.error || "تعذر الإرسال"); return; }
+  } catch (e) { msg.textContent = "⚠ " + netMsg(e); return; }
 
   adminVoiceB64 = "";
   document.getElementById("admin-voice-preview").innerHTML = "";
   document.getElementById("dispatch-note").value = "";
-  document.getElementById("dispatch-msg").textContent = `✅ تم إرسال التوجيه الصوتي إلى السائق (${driverUser}) فوراً!`;
+  msg.textContent = `✅ تم إرسال التوجيه إلى السائق (${driverUser}).`;
   refreshAll();
 }
 
-function handlePhotoUpload(ev, kind) {
+async function handlePhotoUpload(ev, kind) {
   const file = ev.target.files && ev.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const dataUrl = String(reader.result || "");
-    if (kind === "driver") {
-      tempDrvPhoto = dataUrl;
-      document.getElementById("drv-photo-url").value = dataUrl;
-      document.getElementById("prev-drv-img").src = dataUrl;
-    } else {
-      tempVehPhoto = dataUrl;
-      document.getElementById("veh-photo-url").value = dataUrl;
-      document.getElementById("prev-veh-img").src = dataUrl;
-    }
-  };
-  reader.readAsDataURL(file);
+  let dataUrl = "";
+  try { dataUrl = await compressImage(file); } catch (e) { alert(netMsg(e)); return; }
+  if (kind === "driver") {
+    tempDrvPhoto = dataUrl;
+    document.getElementById("drv-photo-url").value = "";
+    document.getElementById("prev-drv-img").src = dataUrl;
+  } else {
+    tempVehPhoto = dataUrl;
+    document.getElementById("veh-photo-url").value = "";
+    document.getElementById("prev-veh-img").src = dataUrl;
+  }
 }
 
 function syncManualPhoto(kind) {
   if (kind === "driver") {
     tempDrvPhoto = document.getElementById("drv-photo-url").value.trim();
-    document.getElementById("prev-drv-img").src = tempDrvPhoto;
+    document.getElementById("prev-drv-img").src = safeUrl(tempDrvPhoto);
   } else {
     tempVehPhoto = document.getElementById("veh-photo-url").value.trim();
-    document.getElementById("prev-veh-img").src = tempVehPhoto;
+    document.getElementById("prev-veh-img").src = safeUrl(tempVehPhoto);
   }
 }
 
@@ -789,6 +848,7 @@ function resetDriverForm() {
   document.getElementById("drv-exp").value = "";
   document.getElementById("drv-trips").value = "120";
   document.getElementById("drv-bio").value = "";
+  document.getElementById("drv-pass").value = "";
   document.getElementById("drv-status").value = "نشط";
   document.getElementById("drv-trusted").checked = true;
   document.getElementById("drv-photo-url").value = "";
@@ -817,10 +877,11 @@ function editDriver(idx) {
   document.getElementById("drv-trusted").checked = Boolean(d.trusted);
   tempDrvPhoto = d.driverPhoto || "";
   tempVehPhoto = d.vehiclePhoto || "";
+  document.getElementById("drv-pass").value = "";
   document.getElementById("drv-photo-url").value = tempDrvPhoto;
   document.getElementById("veh-photo-url").value = tempVehPhoto;
-  document.getElementById("prev-drv-img").src = tempDrvPhoto;
-  document.getElementById("prev-veh-img").src = tempVehPhoto;
+  document.getElementById("prev-drv-img").src = safeUrl(tempDrvPhoto);
+  document.getElementById("prev-veh-img").src = safeUrl(tempVehPhoto);
 }
 
 async function saveDriver() {
@@ -830,97 +891,110 @@ async function saveDriver() {
   const vehicle = document.getElementById("drv-type").value;
   const plate = document.getElementById("drv-plate").value.trim();
   const exp = document.getElementById("drv-exp").value.trim() || "5 سنوات";
-  const trips = Number(document.getElementById("drv-trips").value) || 120;
+  const trips = Number(document.getElementById("drv-trips").value) || 0;
   const bio = document.getElementById("drv-bio").value.trim() || "سائق ملتزم ومعتمد داخل أبوكبير.";
   const status = document.getElementById("drv-status").value;
   const trusted = document.getElementById("drv-trusted").checked;
+  const password = document.getElementById("drv-pass").value;
   const editIdx = Number(document.getElementById("drv-edit-index").value);
+  const msgEl = document.getElementById("drv-msg");
 
   if (!name || !phone || !plate) {
     alert("من فضلك اكتب اسم السائق ورقم الموبايل ورقم اللوحة.");
     return;
   }
-  if (!user) user = "@drv_" + phone.slice(-4);
+  if (!user) user = "@drv_" + phone.replace(/\D/g, "").slice(-4);
   else if (!user.startsWith("@")) user = "@" + user;
+  if (editIdx < 0 && password.length < 6) {
+    alert("حدد كلمة سر للسائق الجديد (٦ حروف على الأقل).");
+    return;
+  }
+  if (password && password.length < 6) {
+    alert("كلمة السر لازم تكون ٦ حروف على الأقل.");
+    return;
+  }
 
-  const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
-  const existingRating = (editIdx >= 0 && drvs[editIdx]) ? (drvs[editIdx].rating || "4.9") : "4.9";
-  const record = {
-    name, user, phone, vehicle, plate, exp, trips, rating: existingRating, bio, status, trusted,
-    extra: status === "نشط" ? 5 : 0,
-    driverPhoto: tempDrvPhoto,
-    vehiclePhoto: tempVehPhoto
-  };
-
-  if (editIdx >= 0 && drvs[editIdx]) drvs[editIdx] = { ...drvs[editIdx], ...record };
-  else drvs.push(record);
-
-  saveStore(STORAGE_KEYS.drivers, drvs);
-  renderDriversTable();
-  populateDispatchDrivers();
-  updateStats();
-  resetDriverForm();
-  document.getElementById("drv-msg").textContent = `تم حفظ "${name}" (${user}) بحالة: ${status}.`;
-
+  msgEl.style.color = "var(--muted)";
+  msgEl.textContent = "جاري الحفظ ورفع الصور...";
   try {
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "register_driver",
-        name, phone, vehicleType: vehicle, plateNumber: plate, driverUser: user,
-        status, trusted, exp, trips, rating: existingRating, bio,
-        driverPhoto: tempDrvPhoto.length < 35000 ? tempDrvPhoto : "",
-        vehiclePhoto: tempVehPhoto.length < 35000 ? tempVehPhoto : ""
-      })
+    const data = await adminApi("register_driver", {
+      name, phone, vehicleType: vehicle, plateNumber: plate, driverUser: user,
+      status, trusted, exp, trips, bio, password,
+      driverPhoto: tempDrvPhoto, vehiclePhoto: tempVehPhoto
     });
-  } catch (e) {}
+    if (!data.ok) { msgEl.style.color = "var(--danger, #f87171)"; msgEl.textContent = "⚠ " + (data.error || "تعذر الحفظ"); return; }
+  } catch (e) { msgEl.style.color = "var(--danger, #f87171)"; msgEl.textContent = "⚠ " + netMsg(e); return; }
+
+  await reloadDrivers();
+  resetDriverForm();
+  msgEl.style.color = "var(--ok)";
+  msgEl.textContent = `تم حفظ "${name}" (${user}) بحالة: ${status}.`;
 }
 
-function toggleFreezeDriver(idx) {
+async function toggleFreezeDriver(idx) {
   const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
   if (!drvs[idx]) return;
-  drvs[idx].status = drvs[idx].status === "مجمد" ? "نشط" : "مجمد";
-  saveStore(STORAGE_KEYS.drivers, drvs);
-  renderDriversTable();
-  updateStats();
+  const status = drvs[idx].status === "مجمد" ? "نشط" : "مجمد";
+  try {
+    const data = await adminApi("set_driver_status", { driverUser: drvs[idx].user, status });
+    if (!data.ok) alert(data.error || "تعذر تغيير الحالة");
+  } catch (e) { alert(netMsg(e)); }
+  await reloadDrivers();
 }
 
-function deleteDriver(idx) {
+async function resetDriverPassword(idx) {
+  const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
+  if (!drvs[idx]) return;
+  const pw = prompt(`كلمة سر جديدة للسائق ${drvs[idx].name} (٦ حروف على الأقل):`);
+  if (!pw) return;
+  try {
+    const data = await adminApi("set_driver_password", { driverUser: drvs[idx].user, password: pw });
+    alert(data.ok ? "تم تغيير كلمة السر." : (data.error || "تعذر التغيير"));
+  } catch (e) { alert(netMsg(e)); }
+  await reloadDrivers();
+}
+
+async function deleteDriver(idx) {
   const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
   if (!drvs[idx]) return;
   if (!confirm(`هل أنت متأكد من حذف السائق "${drvs[idx].name}"؟`)) return;
-  drvs.splice(idx, 1);
-  saveStore(STORAGE_KEYS.drivers, drvs);
-  renderDriversTable();
-  populateDispatchDrivers();
-  updateStats();
+  try {
+    const data = await adminApi("delete_driver", { driverUser: drvs[idx].user });
+    if (!data.ok) alert(data.error || "تعذر الحذف");
+  } catch (e) { alert(netMsg(e)); }
+  await reloadDrivers();
 }
 
 function renderDriversTable() {
   const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
   const tbody = document.getElementById("drivers-tbody");
+  if (!drvs.length) {
+    tbody.innerHTML = `<tr><td colspan="7">لا يوجد سائقين مسجلين — أضف أول سائق من النموذج.</td></tr>`;
+    return;
+  }
   tbody.innerHTML = drvs.map((d, i) => {
     const badgeClass = d.status === "نشط" ? "b-active" : (d.status === "مجمد" ? "b-frozen" : "b-review");
     return `
       <tr>
         <td>
           <div style="display:flex;align-items:center;gap:6px;">
-            <img class="thumb" src="${d.driverPhoto || ''}" onerror="this.style.display='none'" />
-            <div><strong>${d.name}</strong><div style="font-size:.72rem;color:var(--muted);">${d.trusted ? '✔ أسطى معتمد' : 'عادي'} • ${d.exp || '5 سنوات'}</div></div>
+            <img class="thumb" src="${safeUrl(d.driverPhoto)}" onerror="this.style.display='none'" />
+            <div><strong>${esc(d.name)}</strong><div style="font-size:.72rem;color:var(--muted);">${d.trusted ? '✔ أسطى معتمد' : 'عادي'} • ${esc(d.exp || '5 سنوات')}</div></div>
           </div>
         </td>
         <td>
           <div style="display:flex;align-items:center;gap:6px;">
-            <img class="thumb" src="${d.vehiclePhoto || ''}" onerror="this.style.display='none'" />
-            <span>${d.vehicle}</span>
+            <img class="thumb" src="${safeUrl(d.vehiclePhoto)}" onerror="this.style.display='none'" />
+            <span>${esc(d.vehicle)}</span>
           </div>
         </td>
-        <td style="color:var(--info);font-weight:700;">${d.user}</td>
-        <td>⭐ ${d.rating || '4.9'} (${d.trips || 120})</td>
-        <td>${d.plate}</td>
-        <td><span class="badge ${badgeClass}">${d.status}</span></td>
+        <td style="color:var(--info);font-weight:700;">${esc(d.user)}${d.hasPassword ? '' : '<div style="color:#f87171;font-size:.7rem;">⚠ بدون كلمة سر</div>'}</td>
+        <td>⭐ ${esc(d.rating || '4.9')} (${esc(d.trips || 0)})</td>
+        <td>${esc(d.plate)}</td>
+        <td><span class="badge ${badgeClass}">${esc(d.status)}</span></td>
         <td>
           <button class="btn btn-sm btn-ghost" onclick="editDriver(${i})">تعديل</button>
+          <button class="btn btn-sm btn-ghost" onclick="resetDriverPassword(${i})">🔑 كلمة السر</button>
           <button class="btn btn-sm ${d.status === 'مجمد' ? 'btn-ok' : 'btn-warn'}" onclick="toggleFreezeDriver(${i})">
             ${d.status === 'مجمد' ? 'فك التجميد' : 'تجميد'}
           </button>
@@ -944,7 +1018,7 @@ function loadPricingInputs() {
   document.getElementById("pr-monthly-disc").value = p.monthlyDisc;
 }
 
-function savePricing() {
+async function savePricing() {
   const p = {
     toktok: Number(document.getElementById("pr-toktok").value) || 15,
     motorcycle: Number(document.getElementById("pr-motorcycle").value) || 12,
@@ -956,14 +1030,21 @@ function savePricing() {
     weeklyDisc: Number(document.getElementById("pr-weekly-disc").value) || 0,
     monthlyDisc: Number(document.getElementById("pr-monthly-disc").value) || 0
   };
+  const msg = document.getElementById("pricing-msg");
+  msg.textContent = "جاري الحفظ...";
+  const e = await saveSettingRemote("pricing", p);
+  if (e) { msg.textContent = "⚠ " + e; return; }
   saveStore(STORAGE_KEYS.pricing, p);
-  document.getElementById("pricing-msg").textContent = "تم حفظ التسعيرة الجديدة بنجاح وتحديث واجهة العميل.";
+  msg.textContent = "تم حفظ التسعيرة الجديدة وهتظهر عند العملاء خلال دقيقة.";
 }
 
-function resetPricingDefault() {
+async function resetPricingDefault() {
+  const msg = document.getElementById("pricing-msg");
+  const e = await saveSettingRemote("pricing", DEFAULT_PRICING);
+  if (e) { msg.textContent = "⚠ " + e; return; }
   saveStore(STORAGE_KEYS.pricing, DEFAULT_PRICING);
   loadPricingInputs();
-  document.getElementById("pricing-msg").textContent = "تمت استعادة التسعيرة الافتراضية.";
+  msg.textContent = "تمت استعادة التسعيرة الافتراضية.";
 }
 
 function loadSponsorInputs() {
@@ -974,15 +1055,18 @@ function loadSponsorInputs() {
   document.getElementById("sp-place").value = sp.place;
 }
 
-function saveSponsorSettings() {
+async function saveSponsorSettings() {
   const sp = {
     title: document.getElementById("sp-title").value.trim() || DEFAULT_SPONSOR.title,
     desc: document.getElementById("sp-desc").value.trim() || DEFAULT_SPONSOR.desc,
     phone: document.getElementById("sp-phone").value.trim() || DEFAULT_SPONSOR.phone,
     place: document.getElementById("sp-place").value.trim() || DEFAULT_SPONSOR.place
   };
+  const msg = document.getElementById("sp-msg");
+  const e = await saveSettingRemote("sponsor", sp);
+  if (e) { msg.textContent = "⚠ " + e; return; }
   saveStore(STORAGE_KEYS.sponsor, sp);
-  document.getElementById("sp-msg").textContent = "✅ تم تحديث راعي شاشة الرحلة بنجاح!";
+  msg.textContent = "✅ تم تحديث راعي شاشة الرحلة وهيظهر عند العملاء خلال دقيقة.";
 }
 
 function renderAdminAds() {
@@ -990,77 +1074,58 @@ function renderAdminAds() {
   document.getElementById("admin-ads-list").innerHTML = ads.map((a, i) => `
     <div style="background:#0f172a;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <div>
-        <div style="font-weight:800;color:var(--brand);">${a.title}</div>
-        <div style="font-size:.78rem;color:#cbd5e1;">${a.cat} • ${a.desc}</div>
+        <div style="font-weight:800;color:var(--brand);">${esc(a.title)}</div>
+        <div style="font-size:.78rem;color:#cbd5e1;">${esc(a.cat)} • ${esc(a.desc)}</div>
       </div>
       <button class="btn btn-sm btn-warn" onclick="deleteAd(${i})">حذف</button>
     </div>
   `).join("");
 }
 
-function addCustomAd() {
+async function addCustomAd() {
   const cat = document.getElementById("ad-new-cat").value.trim() || "إعلان مميز";
   const badge = document.getElementById("ad-new-badge").value.trim() || "عرض خاص";
   const title = document.getElementById("ad-new-title").value.trim();
   const desc = document.getElementById("ad-new-desc").value.trim();
   const place = document.getElementById("ad-new-place").value.trim() || title;
+  const msg = document.getElementById("ad-admin-msg");
   if (!title || !desc) {
     alert("من فضلك اكتب عنوان الإعلان ووصفه.");
     return;
   }
   const ads = loadStore(STORAGE_KEYS.ads, DEFAULT_ADS);
   ads.unshift({ cat, badge, proof: "🔥 إعلان محلي نشط", title, desc, place, phone: "01000000001" });
+  const e = await saveSettingRemote("ads", ads);
+  if (e) { msg.textContent = "⚠ " + e; return; }
   saveStore(STORAGE_KEYS.ads, ads);
   renderAdminAds();
-  document.getElementById("ad-new-cat").value = "";
-  document.getElementById("ad-new-badge").value = "";
-  document.getElementById("ad-new-title").value = "";
-  document.getElementById("ad-new-desc").value = "";
-  document.getElementById("ad-new-place").value = "";
-  document.getElementById("ad-admin-msg").textContent = "تم إضافة الإعلان فوراً إلى بانر العميل.";
+  ["ad-new-cat", "ad-new-badge", "ad-new-title", "ad-new-desc", "ad-new-place"].forEach(id => { document.getElementById(id).value = ""; });
+  msg.textContent = "تم إضافة الإعلان وهيظهر عند العملاء خلال دقيقة.";
 }
 
-function deleteAd(idx) {
+async function deleteAd(idx) {
   const ads = loadStore(STORAGE_KEYS.ads, DEFAULT_ADS);
+  if (ads.length <= 1) { alert("لازم يفضل إعلان واحد على الأقل."); return; }
   ads.splice(idx, 1);
+  const e = await saveSettingRemote("ads", ads);
+  if (e) { alert(e); return; }
   saveStore(STORAGE_KEYS.ads, ads);
   renderAdminAds();
 }
 
 async function refreshAll() {
-  let orders = [];
+  if (!ADMIN_KEY) return;
   try {
-    const res = await fetch(`${SCRIPT_URL}?sheet=Orders`);
-    const remote = await res.json();
-    if (Array.isArray(remote)) orders = remote;
+    const data = await adminApi("admin_orders", {});
+    if (!data.ok) return;
+    allOrdersCache = data.orders;
     document.getElementById("sync-status").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
   } catch (e) {
-    document.getElementById("sync-status").textContent = "البيانات المحلية نشطة";
+    document.getElementById("sync-status").textContent = "تعذر الاتصال — بيانات آخر تحديث معروضة";
   }
-
-  const localOrders = loadStore(STORAGE_KEYS.orders, []);
-  localOrders.forEach(lo => {
-    const match = orders.find(ro => String(ro.ID) === String(lo.ID));
-    if (match) {
-      if (lo.Status && lo.Status !== "pending_offers" && match.Status === "pending_offers") {
-        match.Status = lo.Status;
-        match.DriverUser = lo.DriverUser;
-        match.Price = lo.Price;
-      }
-      const remoteBids = Array.isArray(match.Bids) ? match.Bids : [];
-      const localBids = Array.isArray(lo.Bids) ? lo.Bids : [];
-      match.Bids = remoteBids.length >= localBids.length ? remoteBids : localBids;
-      match.Rating = lo.Rating || match.Rating;
-      match.ReviewNote = lo.ReviewNote || match.ReviewNote;
-    } else {
-      orders.push(lo);
-    }
-  });
-
-  allOrdersCache = orders;
   updateStats();
-  renderOrders(orders);
-  populateRadarSelectors(orders);
+  renderOrders(allOrdersCache);
+  populateRadarSelectors(allOrdersCache);
   selectRadarOrder();
 }
 
@@ -1068,16 +1133,18 @@ function populateRadarSelectors(orders) {
   const rSel = document.getElementById("radar-order-select");
   const dSel = document.getElementById("dispatch-order-select");
   const curVal = rSel.value;
+  const curDisp = dSel.value;
   const rev = orders.slice().reverse();
 
   rSel.innerHTML = rev.length
-    ? rev.map(o => `<option value="${o.ID}">#${o.ID} • ${o.Vehicle || ''} (${o.DriverUser || 'بانتظار عروض'})</option>`).join("")
+    ? rev.map(o => `<option value="${esc(o.ID)}">#${esc(o.ID)} • ${esc(o.Vehicle || '')} (${esc(o.DriverUser || 'بانتظار عروض')})</option>`).join("")
     : `<option value="">لا توجد طلبات حالياً</option>`;
 
   if (curVal && rev.some(o => String(o.ID) === String(curVal))) rSel.value = curVal;
 
   dSel.innerHTML = `<option value="">-- توجيه عام / بدون ربط بطلب --</option>` +
-    rev.map(o => `<option value="${o.ID}">#${o.ID} • ${o.Pickup} ← ${o.Dropoff}</option>`).join("");
+    rev.map(o => `<option value="${esc(o.ID)}">#${esc(o.ID)} • ${esc(o.Pickup)} ← ${esc(o.Dropoff)}</option>`).join("");
+  if (curDisp && rev.some(o => String(o.ID) === String(curDisp))) dSel.value = curDisp;   /* اختيارك مبقاش بيتمسح كل تحديث */
 }
 
 function selectRadarOrder() {
@@ -1106,35 +1173,24 @@ function selectRadarOrder() {
 
   const bids = Array.isArray(ord.Bids) ? ord.Bids : [];
   const bidsSummary = bids.length
-    ? bids.map(b => `${b.driverName || b.driverUser} (${b.offerPrice} ج)`).join(" | ")
+    ? bids.map(b => `${esc(b.driverName || b.driverUser)} (${esc(b.offerPrice)} ج)`).join(" | ")
     : "لا توجد عروض أسعار مقدمة حتى الآن";
 
   document.getElementById("radar-timeline-log").innerHTML = `
-    <div>• <strong>الطلب #${ord.ID}</strong> — العميل: ${ord.ClientName || ''} (${ord.CustomerPhone || '—'})</div>
-    <div>• <strong>المسار:</strong> من ${ord.Pickup} إلى ${ord.Dropoff} (${ord.Price || ''})</div>
+    <div>• <strong>الطلب #${esc(ord.ID)}</strong> — العميل: ${esc(ord.ClientName || '')} (${esc(ord.CustomerPhone || '—')})</div>
+    <div>• <strong>المسار:</strong> من ${esc(ord.Pickup)} إلى ${esc(ord.Dropoff)} (${esc(ord.Price || '')})</div>
     <div>• <strong>العروض المقدمة (${bids.length}):</strong> ${bidsSummary}</div>
-    <div>• <strong>السائق المكلف:</strong> ${ord.DriverUser || 'مفتوح للعروض'} — <strong>الحالة الحالية:</strong> ${translateStatusAr(st)}</div>
+    <div>• <strong>السائق المكلف:</strong> ${esc(ord.DriverUser || 'مفتوح للعروض')} — <strong>الحالة الحالية:</strong> ${esc(translateStatusAr(st))}</div>
   `;
 }
 
 async function adminSetOrderStage(stageCode) {
   const id = document.getElementById("radar-order-select").value;
   if (!id) return;
-
-  const localOrders = loadStore(STORAGE_KEYS.orders, []);
-  const ord = localOrders.find(o => String(o.ID) === String(id));
-  if (ord) {
-    ord.Status = stageCode;
-    saveStore(STORAGE_KEYS.orders, localOrders);
-  }
-
   try {
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "update_status", orderId: id, status: stageCode })
-    });
-  } catch (e) {}
-
+    const data = await adminApi("admin_update_status", { orderId: id, status: stageCode });
+    if (!data.ok) alert(data.error || "تعذر تحديث الحالة");
+  } catch (e) { alert(netMsg(e)); }
   refreshAll();
 }
 
@@ -1155,17 +1211,17 @@ function renderOrders(orders) {
     const bidsCount = Array.isArray(o.Bids) ? o.Bids.length : 0;
     return `
       <tr>
-        <td><strong>${o.ID || ""}</strong></td>
-        <td>${o.Date || ""}</td>
-        <td>${o.ClientName || ""} (${o.CustomerPhone || ""})</td>
-        <td>${o.Vehicle || o.Vehicl || ""}</td>
-        <td>${o.Pickup || ""}</td>
-        <td>${o.Dropoff || ""}</td>
+        <td><strong>${esc(o.ID || "")}</strong></td>
+        <td>${esc(o.Date || "")}</td>
+        <td>${esc(o.ClientName || "")} (${esc(o.CustomerPhone || "")})</td>
+        <td>${esc(o.Vehicle || "")}</td>
+        <td>${esc(o.Pickup || "")}</td>
+        <td>${esc(o.Dropoff || "")}</td>
         <td><span class="badge b-review">${bidsCount} عروض</span></td>
-        <td>${o.Price || ""}</td>
-        <td>${o.DriverUser || ""}</td>
-        <td>${translateStatusAr(o.Status)}</td>
-        <td>${o.Rating ? '⭐ ' + o.Rating : '—'}</td>
+        <td>${esc(o.Price || "")}</td>
+        <td>${esc(o.DriverUser || "")}</td>
+        <td>${esc(translateStatusAr(o.Status))}</td>
+        <td>${o.Rating ? '⭐ ' + esc(o.Rating) : '—'}</td>
       </tr>
     `;
   }).join("");

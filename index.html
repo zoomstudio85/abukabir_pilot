@@ -442,6 +442,7 @@
         <button type="button" class="btn-secondary" onclick="shareOnWhatsApp()">📲 بلّغ حد من أهلك (واتساب)</button>
         <button type="button" class="btn-secondary" id="route-change-btn" onclick="requestRouteChange()">🔀 تغيير خط السير (+10 ج)</button>
         <button type="button" class="btn-secondary" id="manual-rate-btn" style="display:none;background:#fef3c7;border-color:#f59e0b;" onclick="openRatingModalManual()">⭐ تقييم الرحلة الآن</button>
+        <button type="button" class="btn-secondary" id="cancel-order-btn" style="display:none;background:#fee2e2;border-color:#f87171;" onclick="cancelCurrentOrder()">✖ إلغاء الطلب</button>
       </div>
 
       <!-- الشات المباشر (كتابة + فويس نوت) يفتح بمجرد اختيار سائق -->
@@ -658,14 +659,7 @@ const DEFAULT_NEWS = [
   { id: "NW-3", type: "ad", text: "⭐ إعلان: خصم 15% في مطعم ومشويات السلطان بشارع المحطة لعملاء التطبيق", active: true }
 ];
 
-const DEFAULT_DRIVERS = [
-  { name: "الأسطى أحمد منصور", user: "@tk_ahmed01", phone: "01011112221", vehicle: "توكتوك", plate: "ط س ب 102", status: "نشط", trusted: true, extra: 5, dist: "250 م", rating: "4.9", trips: 340, exp: "7 سنوات", bio: "خبرة في شوارع أبوكبير وتوصيل طلاب المدارس والدروس بمواعيد دقيقة، ومناسب للعائلات.", x: 26, y: 34, driverPhoto: "", vehiclePhoto: "" },
-  { name: "محمود السيد", user: "@tk_mahmoud04", phone: "01011112222", vehicle: "توكتوك", plate: "د ر ق 408", status: "نشط", trusted: false, extra: 0, dist: "450 م", rating: "4.7", trips: 185, exp: "4 سنوات", bio: "توصيل سريع داخل المدينة والمواقف بأسعار مناسبة.", x: 72, y: 68, driverPhoto: "", vehiclePhoto: "" },
-  { name: "كريم أشرف", user: "@mt_kareem05", phone: "01011112226", vehicle: "موتوسيكل", plate: "م ت س 319", status: "نشط", trusted: true, extra: 0, dist: "200 م", rating: "4.9", trips: 290, exp: "5 سنوات", bio: "توصيل أفراد وطلبات مستعجلة في أسرع وقت.", x: 48, y: 24, driverPhoto: "", vehiclePhoto: "" },
-  { name: "طارق عبدالعزيز", user: "@tr_tarek02", phone: "01011112223", vehicle: "تروسيكل", plate: "كود 205", status: "نشط", trusted: true, extra: 10, dist: "600 م", rating: "4.8", trips: 210, exp: "6 سنوات", bio: "نقل بضائع وأجهزة منزلية ومشتريات بعناية تامة.", x: 66, y: 28, driverPhoto: "", vehiclePhoto: "" },
-  { name: "سيد حسن", user: "@vn_sayed01", phone: "01011112224", vehicle: "عربية نقل", plate: "ن ق ل 881", status: "نشط", trusted: true, extra: 20, dist: "900 م", rating: "4.9", trips: 120, exp: "9 سنوات", bio: "نقل عفش وبضائع داخل أبوكبير والمراكز المجاورة.", x: 22, y: 74, driverPhoto: "", vehiclePhoto: "" },
-  { name: "مصطفى إبراهيم", user: "@cr_mostafa03", phone: "01011112225", vehicle: "ملاكي", plate: "م ص ر 554", status: "نشط", trusted: true, extra: 10, dist: "500 م", rating: "4.8", trips: 160, exp: "8 سنوات", bio: "سيارة مكيفة للمشاوير الخاصة والعائلات والزقازيق.", x: 76, y: 46, driverPhoto: "", vehiclePhoto: "" }
-];
+const DEFAULT_DRIVERS = []; /* السائقين بييجوا من الشيت فقط */
 
 const DEFAULT_PRICING = {
   toktok: 15, motorcycle: 12, tuktukCargo: 35, van: 120, car: 40,
@@ -716,6 +710,30 @@ function blobToBase64(blob) {
   });
 }
 
+/* ===== أدوات الأمان والاتصال (v7) ===== */
+const TOKENS_KEY = "abukabir_order_tokens_v7";
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function safeUrl(u) { u = String(u || ""); return /^(https:\/\/|blob:)/.test(u) ? u : ""; }
+function safeTel(p) { return String(p || "").replace(/[^0-9+]/g, ""); }
+function numOr(v, d) { const n = Number(v); return Number.isFinite(n) ? n : d; }
+function normalizeDigits(s) { return String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, ""); }
+async function apiPost(action, payload) {
+  const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action, ...payload }) });
+  return await res.json();
+}
+async function apiGet(action) {
+  const res = await fetch(`${SCRIPT_URL}?action=${encodeURIComponent(action)}`);
+  return await res.json();
+}
+function loadTokens() { try { return JSON.parse(localStorage.getItem(TOKENS_KEY) || "{}"); } catch (e) { return {}; } }
+function saveToken(id, token) {
+  const t = loadTokens(); t[id] = token;
+  const ids = Object.keys(t); if (ids.length > 30) delete t[ids[0]];
+  try { localStorage.setItem(TOKENS_KEY, JSON.stringify(t)); } catch (e) {}
+}
+function tokenFor(id) { return loadTokens()[id] || ""; }
+function netMsg(e) { return (e instanceof TypeError) ? "تعذر الاتصال بالإنترنت" : (e && e.message ? e.message : "حصل خطأ"); }
+
 let pricing = loadStore(STORAGE_KEYS.pricing, DEFAULT_PRICING);
 let selectedVehicle = "توكتوك";
 let selectedVehicleKey = "toktok";
@@ -735,36 +753,32 @@ let bidsSortBy = "price";
 /* مزامنة قائمة السائقين من الشيت إذا وجدت */
 async function syncDriversFromRemote() {
   try {
-    const res = await fetch(`${SCRIPT_URL}?sheet=Drivers`);
-    const remote = await res.json();
-    if (Array.isArray(remote) && remote.length) {
-      const local = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
-      remote.forEach(rd => {
-        const user = String(rd.DriverUser || "").trim();
-        if (!user) return;
-        const mapped = {
-          name: rd.Name || user,
-          user: user,
-          phone: String(rd.Phone || ""),
-          vehicle: rd.VehicleType || "توكتوك",
-          plate: String(rd.PlateNumber || ""),
-          status: rd.Status || "نشط",
-          trusted: String(rd.Trusted || "TRUE").toUpperCase() === "TRUE",
-          exp: rd.Exp || "5 سنوات",
-          rating: String(rd.Rating || "4.9"),
-          trips: Number(rd.Trips || 150),
-          bio: rd.Bio || "سائق ملتزم ومعتمد داخل أبوكبير.",
-          driverPhoto: rd.DriverPhoto || "",
-          vehiclePhoto: rd.VehiclePhoto || ""
-        };
-        const idx = local.findIndex(ld => ld.user.toLowerCase() === user.toLowerCase());
-        if (idx >= 0) local[idx] = { ...local[idx], ...mapped };
-        else local.push(mapped);
-      });
-      saveStore(STORAGE_KEYS.drivers, local);
-      renderDrivers();
-      renderRadarPins();
-    }
+    const remote = await apiGet("drivers");
+    if (!Array.isArray(remote)) return;
+    const mapped = remote.map(rd => ({
+      name: rd.Name || rd.DriverUser, user: String(rd.DriverUser || "").trim(), phone: "",
+      vehicle: rd.VehicleType || "توكتوك", plate: String(rd.PlateNumber || ""), status: rd.Status || "نشط",
+      trusted: String(rd.Trusted).toUpperCase() === "TRUE", exp: rd.Exp || "5 سنوات",
+      rating: String(rd.Rating || "4.9"), trips: Number(rd.Trips || 0),
+      bio: rd.Bio || "سائق ملتزم ومعتمد داخل أبوكبير.", driverPhoto: rd.DriverPhoto || "", vehiclePhoto: rd.VehiclePhoto || ""
+    })).filter(d => d.user);
+    saveStore(STORAGE_KEYS.drivers, mapped);   /* مصدر الحقيقة هو السيرفر */
+    renderDrivers();
+    renderRadarPins();
+  } catch (e) {}
+}
+
+async function loadSettings() {
+  try {
+    const s = await apiGet("settings");
+    if (!s || typeof s !== "object") return;
+    if (s.pricing) saveStore(STORAGE_KEYS.pricing, s.pricing);
+    if (Array.isArray(s.ads) && s.ads.length) saveStore(STORAGE_KEYS.ads, s.ads);
+    if (s.sponsor) saveStore(STORAGE_KEYS.sponsor, s.sponsor);
+    applyPricingLabels();
+    applySponsorBanner();
+    rebuildAds();
+    updateEstimatedPrice();
   } catch (e) {}
 }
 
@@ -772,15 +786,12 @@ async function syncDriversFromRemote() {
 async function loadNewsTicker() {
   let items = loadStore(STORAGE_KEYS.newsTicker, DEFAULT_NEWS);
   try {
-    const res = await fetch(`${SCRIPT_URL}?sheet=News_Ticker`);
-    const remote = await res.json();
-    if (Array.isArray(remote) && remote.length) {
+    const remote = await apiGet("news");
+    if (Array.isArray(remote)) {
       items = remote.map(r => ({
-        id: r.ID || "",
-        type: String(r.Type || "news").toLowerCase(),
-        text: r.Text || "",
-        active: String(r.Active ?? "TRUE").toUpperCase() === "TRUE" || r.Active === true
+        id: r.ID || "", type: String(r.Type || "news").toLowerCase(), text: r.Text || "", active: r.Active === true
       }));
+      saveStore(STORAGE_KEYS.newsTicker, items);
     }
   } catch (e) {}
 
@@ -792,7 +803,7 @@ async function loadNewsTicker() {
   }
   wrap.innerHTML = activeItems.map(n => {
     const cls = (n.type === "alert" || n.type === "traffic") ? "alert" : (n.type === "ad" ? "ad" : "news");
-    return `<span class="t-chip ${cls}">${n.text}</span>`;
+    return `<span class="t-chip ${cls}">${esc(n.text)}</span>`;
   }).join("");
 }
 
@@ -841,42 +852,36 @@ function clearClientProfile() {
 async function openHistoryModal() {
   document.getElementById("history-modal").classList.add("open");
   const box = document.getElementById("history-list-box");
-  const prof = loadStore(STORAGE_KEYS.clientProfile, { name: "", phone: "" });
-  const searchInp = document.getElementById("history-search-phone").value.trim();
-  const phoneFilter = (searchInp || document.getElementById("phone-input").value.trim() || prof.phone || "").trim();
-
-  let orders = loadStore(STORAGE_KEYS.orders, []);
-  try {
-    const res = await fetch(`${SCRIPT_URL}?sheet=Orders`);
-    const remote = await res.json();
-    if (Array.isArray(remote)) {
-      remote.forEach(ro => {
-        if (!orders.some(lo => String(lo.ID) === String(ro.ID))) orders.push(ro);
-      });
-    }
-  } catch (e) {}
-
-  const mine = phoneFilter
-    ? orders.filter(o => String(o.CustomerPhone || "").includes(phoneFilter))
-    : orders;
+  box.innerHTML = `<p style="color:var(--muted);text-align:center;">جاري تحميل رحلاتك...</p>`;
+  const phoneFilter = normalizeDigits(document.getElementById("history-search-phone").value);
+  const tokens = loadTokens();
+  const items = Object.keys(tokens).map(id => ({ id, token: tokens[id] }));
+  let orders = [];
+  if (items.length) {
+    try {
+      const data = await apiPost("my_orders", { items });
+      if (data.ok) orders = data.orders;
+    } catch (e) {}
+  }
+  const mine = phoneFilter ? orders.filter(o => normalizeDigits(o.CustomerPhone).includes(phoneFilter)) : orders;
 
   if (!mine.length) {
-    box.innerHTML = `<p style="color:var(--muted);text-align:center;">لا توجد رحلات مسجلة ${phoneFilter ? 'للرقم ' + phoneFilter : 'حالياً'}.</p>`;
+    box.innerHTML = `<p style="color:var(--muted);text-align:center;">لا توجد رحلات مسجلة على هذا الجهاز حالياً.</p>`;
     return;
   }
 
   box.innerHTML = mine.slice().reverse().map(o => `
     <div class="dir-item">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>#${o.ID} • ${o.Vehicle || ''}</strong>
-        <span class="pill pill-info">${translateStatusLabel(o.Status)}</span>
+        <strong>#${esc(o.ID)} • ${esc(o.Vehicle)}</strong>
+        <span class="pill pill-info">${esc(translateStatusLabel(o.Status))}</span>
       </div>
-      <div style="margin-top:4px;">🟢 من: ${o.Pickup} ⬅️ 🏁 إلى: ${o.Dropoff}</div>
+      <div style="margin-top:4px;">🟢 من: ${esc(o.Pickup)} ⬅️ 🏁 إلى: ${esc(o.Dropoff)}</div>
       <div style="font-size:.78rem;color:var(--muted);margin-top:4px;">
-        السائق: ${o.DriverUser || '—'} • الأجرة: ${o.Price || '—'} ${o.Rating ? '• تقييمك: ⭐ ' + o.Rating : ''}
+        السائق: ${esc(o.DriverUser || '—')} • الأجرة: ${esc(o.Price || '—')} ${o.Rating ? '• تقييمك: ⭐ ' + esc(o.Rating) : ''}
       </div>
       <div style="margin-top:8px;">
-        <button type="button" class="btn-secondary" onclick="resumeOrderFromHistory('${o.ID}')">فتح متابعة الرحلة</button>
+        <button type="button" class="btn-secondary" data-id="${esc(o.ID)}" onclick="resumeOrderFromHistory(this.dataset.id)">فتح متابعة الرحلة</button>
       </div>
     </div>
   `).join("");
@@ -896,9 +901,9 @@ function closeModal(id) {
 function getActiveDrivers() {
   const list = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
   return list.filter(d => (d.status || "نشط") === "نشط").map((d, i) => ({
-    dist: d.dist || "350 م",
+    dist: "متاح",
     rating: d.rating || "4.8",
-    trips: d.trips || 140,
+    trips: d.trips || 0,
     exp: d.exp || "5 سنوات",
     bio: d.bio || "سائق ملتزم ومعتمد داخل أبوكبير.",
     extra: typeof d.extra === "number" ? d.extra : 5,
@@ -924,7 +929,7 @@ function applySponsorBanner() {
   const sp = loadStore(STORAGE_KEYS.sponsor, DEFAULT_SPONSOR);
   document.getElementById("trip-sponsor-title").textContent = sp.title;
   document.getElementById("trip-sponsor-desc").textContent = sp.desc;
-  document.getElementById("trip-sponsor-call").href = "tel:" + (sp.phone || "01000000001");
+  document.getElementById("trip-sponsor-call").href = "tel:" + safeTel(sp.phone || "01000000001");
 }
 
 function goToSponsorPlace() {
@@ -976,7 +981,7 @@ async function recordFieldVoice(field) {
 
       fieldRecorder.ondataavailable = e => fieldChunks.push(e.data);
       fieldRecorder.onstop = async () => {
-        const blob = new Blob(fieldChunks, { type: "audio/webm" });
+        const blob = new Blob(fieldChunks, { type: fieldRecorder.mimeType || "audio/webm" });
         const b64 = await blobToBase64(blob);
         const url = URL.createObjectURL(blob);
         if (field === "pickup") {
@@ -1023,8 +1028,8 @@ function renderRadarPins() {
   const lessonsOnly = document.getElementById("lessons-only").checked;
   const list = getActiveDrivers().filter(d => d.vehicle === selectedVehicle && (!lessonsOnly || d.trusted));
   layer.innerHTML = list.map(d => `
-    <button type="button" class="pin-spot pin-driver" style="left:${d.x}%;top:${d.y}%;" onclick="event.stopPropagation(); openDriverPreviewByUser('${d.user}')">
-      🛺 ${d.dist}
+    <button type="button" class="pin-spot pin-driver" style="left:${numOr(d.x, 50)}%;top:${numOr(d.y, 50)}%;" data-user="${esc(d.user)}" onclick="event.stopPropagation(); openDriverPreviewByUser(this.dataset.user)">
+      🛺 ${esc(d.dist)}
     </button>
   `).join("");
 }
@@ -1037,12 +1042,17 @@ function switchTab(tabId) {
   if (navBtn) navBtn.classList.add("active");
 }
 
-function initAds() {
+function rebuildAds() {
   const ads = loadStore(STORAGE_KEYS.ads, DEFAULT_ADS);
-  const dotsWrap = document.getElementById("ad-dots");
-  dotsWrap.innerHTML = ads.map((_, i) => `<button type="button" class="ad-dot ${i===0?'active':''}" onclick="setAd(${i})"></button>`).join("");
+  document.getElementById("ad-dots").innerHTML = ads.map((_, i) => `<button type="button" class="ad-dot ${i===0?'active':''}" onclick="setAd(${i})"></button>`).join("");
   setAd(0);
-  setInterval(() => setAd((adIndex + 1) % loadStore(STORAGE_KEYS.ads, DEFAULT_ADS).length), 5500);
+}
+
+function initAds() {
+  rebuildAds();
+  if (!window.__adTimer) {
+    window.__adTimer = setInterval(() => setAd((adIndex + 1) % loadStore(STORAGE_KEYS.ads, DEFAULT_ADS).length), 5500);
+  }
 }
 
 function setAd(idx) {
@@ -1054,7 +1064,7 @@ function setAd(idx) {
   document.getElementById("ad-badge").textContent = ad.badge || "عرض خاص";
   document.getElementById("ad-title").textContent = ad.title;
   document.getElementById("ad-desc").textContent = ad.desc;
-  document.getElementById("ad-call-btn").href = "tel:" + (ad.phone || "01000000001");
+  document.getElementById("ad-call-btn").href = "tel:" + safeTel(ad.phone || "01000000001");
   document.querySelectorAll(".ad-dot").forEach((d, i) => d.classList.toggle("active", i === adIndex));
 }
 
@@ -1106,7 +1116,7 @@ function renderDrivers() {
 
   if (!list.length) {
     selectedDriver = null;
-    document.getElementById("drivers-list").innerHTML = `<div style="padding:12px;text-align:center;color:var(--muted);">لا يوجد سائقو (${selectedVehicle}) متاحون حالياً — يمكنك إرسال الطلب وسيتلقى السائقون إشعاراً لتقديم عروضهم.</div>`;
+    document.getElementById("drivers-list").innerHTML = `<div style="padding:12px;text-align:center;color:var(--muted);">لا يوجد سائقو (${esc(selectedVehicle)}) متاحون حالياً — يمكنك إرسال الطلب وسيتلقى السائقون إشعاراً لتقديم عروضهم.</div>`;
     updateEstimatedPrice();
     return;
   }
@@ -1119,17 +1129,17 @@ function renderDrivers() {
   document.getElementById("drivers-list").innerHTML = list.map(d => {
     const isSel = selectedDriver && selectedDriver.user === d.user;
     return `
-      <div class="driver-card ${isSel ? 'selected' : ''}" onclick="pickDriver('${d.user}')">
+      <div class="driver-card ${isSel ? 'selected' : ''}" data-user="${esc(d.user)}" onclick="pickDriver(this.dataset.user)">
         <div class="drv-avatars">
-          <img class="drv-avatar" src="${d.driverPhoto || DRIVER_PLACEHOLDER}" alt="سائق" />
-          <img class="drv-avatar" src="${d.vehiclePhoto || VEHICLE_PLACEHOLDER}" alt="مركبة" />
+          <img class="drv-avatar" src="${safeUrl(d.driverPhoto) || DRIVER_PLACEHOLDER}" alt="سائق" />
+          <img class="drv-avatar" src="${safeUrl(d.vehiclePhoto) || VEHICLE_PLACEHOLDER}" alt="مركبة" />
         </div>
         <div style="flex:1;">
-          <div style="font-weight:800;font-size:.92rem;">${d.name} <span style="font-size:.76rem;color:#64748b;">(${d.user})</span></div>
-          <div style="font-size:.78rem;color:#475569;margin-top:2px;">⭐ ${d.rating} (${d.trips} رحلة) • لوحة: ${d.plate || "—"}</div>
+          <div style="font-weight:800;font-size:.92rem;">${esc(d.name)} <span style="font-size:.76rem;color:#64748b;">(${esc(d.user)})</span></div>
+          <div style="font-size:.78rem;color:#475569;margin-top:2px;">⭐ ${esc(d.rating)} (${esc(d.trips)} رحلة) • لوحة: ${esc(d.plate || "—")}</div>
           <div style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             ${d.trusted ? '<span class="pill pill-ok">✔ أسطى معتمد</span>' : '<span class="pill pill-warn">سائق نشط</span>'}
-            <button type="button" class="btn-cv" style="padding:3px 8px;font-size:.72rem;" onclick="event.stopPropagation(); openDriverPreviewByUser('${d.user}')">🪪 عرض CV</button>
+            <button type="button" class="btn-cv" style="padding:3px 8px;font-size:.72rem;" data-user="${esc(d.user)}" onclick="event.stopPropagation(); openDriverPreviewByUser(this.dataset.user)">🪪 عرض CV</button>
           </div>
         </div>
         <div style="font-weight:800;color:var(--brand-dark);font-size:.95rem;">~${base + Number(d.extra || 0)} ج</div>
@@ -1173,7 +1183,7 @@ function copyWallet() {
 /* 1. نظام العروض المفتوحة: إرسال الطلب بحالة pending_offers */
 async function submitOrder() {
   const cName = document.getElementById("name-input").value.trim();
-  const phone = document.getElementById("phone-input").value.trim();
+  const phone = normalizeDigits(document.getElementById("phone-input").value);
   const pickup = document.getElementById("pickup-input").value.trim();
   const dropoff = document.getElementById("dropoff-input").value.trim();
   const price = getCalcPrice();
@@ -1183,11 +1193,13 @@ async function submitOrder() {
     alert("من فضلك اكتب رقم الموبايل وحدد نقطة الانطلاق والوجهة (كتابة أو صوت).");
     return;
   }
-
-  if (cName || phone) {
-    saveStore(STORAGE_KEYS.clientProfile, { name: cName, phone });
-    initClientProfile();
+  if (!/^01[0125][0-9]{8}$/.test(phone)) {
+    alert("رقم الموبايل غير صحيح — مثال: 01012345678");
+    return;
   }
+
+  saveStore(STORAGE_KEYS.clientProfile, { name: cName, phone });
+  initClientProfile();
 
   const btn = document.getElementById("confirm-btn");
   const fb = document.getElementById("order-feedback");
@@ -1195,62 +1207,33 @@ async function submitOrder() {
   fb.style.color = "#0369a1";
   fb.textContent = "جاري فتح الطلب واستقبال عروض الأسعار من سائقي " + selectedVehicle + "...";
 
-  const generatedId = "ORD-" + Math.floor(1000 + Math.random()*9000);
   const payload = {
-    action: "new_order",
-    orderId: generatedId,
-    clientName: cName,
-    phone,
-    vehicle: selectedVehicle,
+    clientName: cName, phone, vehicle: selectedVehicle,
     lessons: document.getElementById("lessons-only").checked ? "نعم" : "لا",
-    pickup: pickup || "انطلاق صوتي",
-    dropoff: dropoff || "وجهة صوتية",
-    pickupLat: pickupGPS ? pickupGPS.lat : "",
-    pickupLng: pickupGPS ? pickupGPS.lng : "",
-    pickupVoice: pickupVoiceData ? "مرفق صوت" : "",
-    dropoffVoice: dropoffVoiceData ? "مرفق صوت" : "",
-    payment,
-    price: price + " ج",
-    driverUser: "مفتوح للعروض",
-    status: "pending_offers"
+    pickup, dropoff,
+    pickupLat: pickupGPS ? pickupGPS.lat : "", pickupLng: pickupGPS ? pickupGPS.lng : "",
+    pickupAudio: pickupVoiceData, dropoffAudio: dropoffVoiceData,
+    payment, price: price + " ج"
   };
 
-  const localOrders = loadStore(STORAGE_KEYS.orders, []);
-  localOrders.push({
-    ID: generatedId,
-    Date: new Date().toLocaleTimeString("ar-EG"),
-    ClientName: cName,
-    CustomerPhone: phone,
-    Vehicle: selectedVehicle,
-    Lessons: payload.lessons,
-    Pickup: payload.pickup,
-    Dropoff: payload.dropoff,
-    PickupVoiceAudio: pickupVoiceData,
-    DropoffVoiceAudio: dropoffVoiceData,
-    Payment: payment,
-    Price: price + " ج",
-    DriverUser: "مفتوح للعروض",
-    Status: "pending_offers",
-    Bids: [],
-    Chat: []
-  });
-  saveStore(STORAGE_KEYS.orders, localOrders);
-
   try {
-    const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
-    const data = await res.json();
-    currentOrderId = data.orderId || generatedId;
+    const data = await apiPost("new_order", payload);
+    if (!data.ok) throw new Error(data.error || "تعذر إرسال الطلب");
+    currentOrderId = data.orderId;
+    saveToken(data.orderId, data.orderToken);
     fb.style.color = "#065f46";
-    fb.textContent = `تم فتح الطلب بنجاح! رقم الطلب: ${currentOrderId}`;
+    fb.textContent = `تم فتح الطلب بنجاح! رقم الطلب: ${currentOrderId} — العروض بتوصلك خلال ${data.expiresMin || 30} دقيقة.`;
+    pickupVoiceData = ""; dropoffVoiceData = "";
+    document.getElementById("pickup-voice-preview").innerHTML = "";
+    document.getElementById("dropoff-voice-preview").innerHTML = "";
   } catch (e) {
-    currentOrderId = generatedId;
-    fb.style.color = "#92400e";
-    fb.textContent = `تم إنشاء الطلب (${currentOrderId}) وإتاحته للسائقين لتقديم أسعارهم.`;
-  } finally {
+    fb.style.color = "#b91c1c";
+    fb.textContent = "⚠ " + netMsg(e) + " — الطلب لم يُرسل، جرّب مرة أخرى.";
     btn.disabled = false;
+    return;
   }
-
-  startTripMonitor(payload.pickup, payload.dropoff, price);
+  btn.disabled = false;
+  startTripMonitor(payload.pickup || "انطلاق صوتي", payload.dropoff || "وجهة صوتية", price);
   setTimeout(() => switchTab("tab-trip"), 450);
 }
 
@@ -1263,6 +1246,7 @@ function setBidsSort(mode) {
 
 function startTripMonitor(pickup, dropoff, price) {
   clearInterval(tripPollTimer);
+  const cb = document.getElementById("chat-box"); if (cb) { cb.dataset.n = ""; cb.innerHTML = ""; }
   document.getElementById("trip-status-pill").className = "pill pill-warn";
   document.getElementById("trip-status-pill").textContent = "بانتظار عروض السائقين";
   if (price) {
@@ -1271,11 +1255,13 @@ function startTripMonitor(pickup, dropoff, price) {
   document.getElementById("trip-driver-info").textContent = `رقم الطلب: ${currentOrderId} • المركبة: ${selectedVehicle}`;
 
   pollOrderState();
-  tripPollTimer = setInterval(pollOrderState, 3000);
+  tripPollTimer = setInterval(pollOrderState, 4000);
 }
 
 function translateStatusLabel(st) {
   const s = String(st || "");
+  if (s === "cancelled") return "تم إلغاء الطلب";
+  if (s === "expired") return "انتهت مهلة العروض";
   if (s === "pending_offers" || s.includes("بانتظار")) return "مفتوح للعروض";
   if (s === "assigned" || s.includes("قبول")) return "تم اختيار السائق";
   if (s === "arrived" || s.includes("وصل")) return "السائق وصل لمكانك";
@@ -1285,41 +1271,35 @@ function translateStatusLabel(st) {
 }
 
 async function pollOrderState() {
-  if (!currentOrderId) return;
+  if (!currentOrderId || document.hidden) return;
+  const token = tokenFor(currentOrderId);
+  if (!token) return;
   let order = null;
-
   try {
-    const res = await fetch(`${SCRIPT_URL}?sheet=Orders`);
-    const list = await res.json();
-    if (Array.isArray(list)) {
-      order = list.find(o => String(o.ID) === String(currentOrderId));
-    }
-  } catch (e) {}
+    const data = await apiPost("read_order", { orderId: currentOrderId, orderToken: token });
+    if (data.ok) order = data.order;
+    else if (data.code === "auth" || data.code === "not_found") { clearInterval(tripPollTimer); return; }
+  } catch (e) { return; }
+  if (!order) return;
+  window.__lastOrder = order;
 
-  const localOrders = loadStore(STORAGE_KEYS.orders, []);
-  const localOrd = localOrders.find(o => String(o.ID) === String(currentOrderId));
-  if (!order && localOrd) order = localOrd;
-  if (order && localOrd) {
-    const remoteBids = Array.isArray(order.Bids) ? order.Bids : [];
-    const localBids = Array.isArray(localOrd.Bids) ? localOrd.Bids : [];
-    order.Bids = remoteBids.length >= localBids.length ? remoteBids : localBids;
+  const st = String(order.Status || "");
+  const cancelBtn = document.getElementById("cancel-order-btn");
+  cancelBtn.style.display = ["pending_offers", "assigned", "arrived"].includes(st) ? "inline-flex" : "none";
 
-    const remoteChat = Array.isArray(order.Chat) ? order.Chat : [];
-    const localChat = Array.isArray(localOrd.Chat) ? localOrd.Chat : [];
-    order.Chat = remoteChat.length >= localChat.length ? remoteChat : localChat;
-
-    order.AcceptedBid = localOrd.AcceptedBid || order.AcceptedBid;
-    order.Rating = localOrd.Rating || order.Rating;
-    if (localOrd.Status && localOrd.Status !== "pending_offers" && order.Status === "pending_offers") {
-      order.Status = localOrd.Status;
-      order.DriverUser = localOrd.DriverUser;
-      order.Price = localOrd.Price;
-    }
+  /* طلب اتلغى أو خلصت مهلته: نوقف المتابعة ونوضح للعميل */
+  if (st === "cancelled" || st === "expired") {
+    clearInterval(tripPollTimer);
+    document.getElementById("bids-card").style.display = "none";
+    document.getElementById("trip-status-pill").className = "pill pill-warn";
+    document.getElementById("trip-status-pill").textContent = translateStatusLabel(st);
+    document.getElementById("trip-driver-info").textContent = st === "expired"
+      ? "انتهت مهلة استقبال العروض — ابعت الطلب تاني لو لسه محتاج."
+      : "تم إلغاء الطلب.";
+    return;
   }
 
-  if (!order) return;
-
-  /* شاشة انتظار العروض: عداد السائقين + السعر + زر عرض CV السائق */
+  /* شاشة انتظار العروض */
   const rawBids = Array.isArray(order.Bids) ? [...order.Bids] : [];
   const allDrvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
 
@@ -1329,9 +1309,9 @@ async function pollOrderState() {
       ...b,
       driverName: drv.name || b.driverName || b.driverUser,
       rating: Number(drv.rating || b.rating || 4.8),
-      trips: Number(drv.trips || b.trips || 120),
-      driverPhoto: drv.driverPhoto || DRIVER_PLACEHOLDER,
-      vehiclePhoto: drv.vehiclePhoto || VEHICLE_PLACEHOLDER,
+      trips: Number(drv.trips || b.trips || 0),
+      driverPhoto: safeUrl(drv.driverPhoto) || DRIVER_PLACEHOLDER,
+      vehiclePhoto: safeUrl(drv.vehiclePhoto) || VEHICLE_PLACEHOLDER,
       trusted: Boolean(drv.trusted),
       plate: drv.plate || b.plate || "—",
       exp: drv.exp || "5 سنوات",
@@ -1346,10 +1326,7 @@ async function pollOrderState() {
   }
 
   const bidsCard = document.getElementById("bids-card");
-  const st = String(order.Status || "");
-  const isWaitingForChoice = (st === "pending_offers" || !order.DriverUser || order.DriverUser === "مفتوح للعروض") && !st.includes("قبول") && st !== "assigned" && st !== "in_progress" && st !== "completed";
-
-  if (isWaitingForChoice) {
+  if (st === "pending_offers") {
     bidsCard.style.display = "block";
     document.getElementById("bids-count").textContent = `${enrichedBids.length} سائقين قدموا أسعارهم`;
     if (!enrichedBids.length) {
@@ -1361,16 +1338,16 @@ async function pollOrderState() {
           <div class="bid-driver-head" style="flex:1;min-width:190px;">
             <img class="bid-mini-avatar" src="${b.driverPhoto}" alt="صورة السائق" onclick="openDriverCVModal(${idx})" />
             <div>
-              <div style="font-weight:900;font-size:.96rem;">${b.driverName}</div>
-              <div style="font-size:.76rem;color:#475569;margin-top:2px;">⭐ ${b.rating} (${b.trips} رحلة) ${b.trusted ? '• ✔ معتمد' : ''}</div>
-              <div style="font-size:.77rem;color:#0f172a;margin-top:2px;">${b.note || 'جاهز للتحرك فوراً'}</div>
+              <div style="font-weight:900;font-size:.96rem;">${esc(b.driverName)}</div>
+              <div style="font-size:.76rem;color:#475569;margin-top:2px;">⭐ ${esc(b.rating)} (${esc(b.trips)} رحلة) ${b.trusted ? '• ✔ معتمد' : ''}</div>
+              <div style="font-size:.77rem;color:#0f172a;margin-top:2px;">${esc(b.note || 'جاهز للتحرك فوراً')}</div>
               <div style="margin-top:6px;">
                 <button type="button" class="btn-cv" onclick="openDriverCVModal(${idx})">🪪 عرض CV السائق</button>
               </div>
             </div>
           </div>
           <div style="text-align:left;">
-            <div style="font-weight:900;color:#065f46;font-size:1.3rem;">${b.offerPrice} ج</div>
+            <div style="font-weight:900;color:#065f46;font-size:1.3rem;">${esc(b.offerPrice)} ج</div>
             <button type="button" class="btn-ad-cta" style="padding:8px 14px;font-size:.82rem;margin-top:6px;" onclick="acceptDriverBid(${idx})">✅ اختيار السائق</button>
           </div>
         </div>
@@ -1382,27 +1359,39 @@ async function pollOrderState() {
 
   updateStageVisuals(st, order);
 
-  const isCompleted = st === "completed" || st.includes("إنهاء");
+  const isCompleted = st === "completed";
   document.getElementById("manual-rate-btn").style.display = (isCompleted && !order.Rating) ? "inline-flex" : "none";
 
-  /* نافذة نهاية الرحلة الفورية التلقائية عند العميل مع تقييم وملاحظة */
+  /* نافذة نهاية الرحلة التلقائية مع تقييم وملاحظة */
   if (isCompleted && !order.Rating && ratingPromptedForOrder !== String(order.ID)) {
     ratingPromptedForOrder = String(order.ID);
     openRatingModalAutomatic(order);
   }
 
-  /* تحديث الشات المباشر (كتابة + فويس نوت) */
+  /* الشات (بنعيد الرسم بس لو فيه رسالة جديدة، عشان الصوت ميتقطعش) */
   if (Array.isArray(order.Chat) && order.Chat.length) {
     const box = document.getElementById("chat-box");
-    box.innerHTML = order.Chat.map(m => `
-      <div class="msg ${m.from === 'customer' ? 'msg-me' : 'msg-other'}">
-        ${m.text ? `<div>${m.text}</div>` : ''}
-        ${m.audio ? `<audio controls src="${m.audio}" style="max-width:210px;height:32px;margin-top:4px;"></audio>` : ''}
-        <div style="font-size:.66rem;color:#64748b;margin-top:2px;">${m.time || ''}</div>
-      </div>
-    `).join("");
-    box.scrollTop = box.scrollHeight;
+    if (box.dataset.n !== String(order.Chat.length)) {
+      box.dataset.n = String(order.Chat.length);
+      box.innerHTML = order.Chat.map(m => `
+        <div class="msg ${m.from === 'customer' ? 'msg-me' : 'msg-other'}">
+          ${m.text ? `<div>${esc(m.text)}</div>` : ''}
+          ${safeUrl(m.audio) ? `<audio controls src="${safeUrl(m.audio)}" style="max-width:210px;height:32px;margin-top:4px;"></audio>` : ''}
+          <div style="font-size:.66rem;color:#64748b;margin-top:2px;">${esc(m.time || '')}</div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
   }
+}
+
+async function cancelCurrentOrder() {
+  if (!currentOrderId || !confirm("متأكد إنك عايز تلغي الطلب؟")) return;
+  try {
+    const data = await apiPost("cancel_order", { orderId: currentOrderId, orderToken: tokenFor(currentOrderId) });
+    if (!data.ok) { alert(data.error || "تعذر إلغاء الطلب"); return; }
+  } catch (e) { alert(netMsg(e)); return; }
+  pollOrderState();
 }
 
 function openDriverCVModal(bidIdx) {
@@ -1414,8 +1403,8 @@ function openDriverCVModal(bidIdx) {
 }
 
 function fillAndShowCVModal(drv, bidObj, bidIdx) {
-  document.getElementById("cv-img").src = drv.driverPhoto || DRIVER_PLACEHOLDER;
-  document.getElementById("cv-veh-img").src = drv.vehiclePhoto || VEHICLE_PLACEHOLDER;
+  document.getElementById("cv-img").src = safeUrl(drv.driverPhoto) || DRIVER_PLACEHOLDER;
+  document.getElementById("cv-veh-img").src = safeUrl(drv.vehiclePhoto) || VEHICLE_PLACEHOLDER;
   document.getElementById("cv-name").textContent = drv.name || drv.driverName || drv.user;
   document.getElementById("cv-trust-badge").className = drv.trusted ? "pill pill-ok" : "pill pill-info";
   document.getElementById("cv-trust-badge").textContent = drv.trusted ? "✔ أسطى معتمد (مناسب لتوصيل الطلاب والعائلات)" : "سائق مسجل ومفعل";
@@ -1446,36 +1435,10 @@ function fillAndShowCVModal(drv, bidObj, bidIdx) {
 async function acceptDriverBid(idx) {
   const chosen = (window.__currentOrderBids || [])[idx];
   if (!chosen) return;
-
-  const localOrders = loadStore(STORAGE_KEYS.orders, []);
-  const ord = localOrders.find(o => String(o.ID) === String(currentOrderId));
-  if (ord) {
-    ord.AcceptedBid = chosen;
-    ord.DriverUser = chosen.driverUser;
-    ord.Price = chosen.offerPrice + " ج";
-    ord.Status = "assigned";
-    ord.Chat = ord.Chat || [];
-    ord.Chat.push({
-      from: "customer",
-      text: `✅ تم اختيار عرضك (${chosen.offerPrice} ج) — تقدر تتواصل مع العميل الآن نصياً أو بفويس نوت.`,
-      audio: "",
-      time: new Date().toLocaleTimeString("ar-EG")
-    });
-    saveStore(STORAGE_KEYS.orders, localOrders);
-  }
-
   try {
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "accept_bid",
-        orderId: currentOrderId,
-        driverUser: chosen.driverUser,
-        price: chosen.offerPrice + " ج"
-      })
-    });
-  } catch (e) {}
-
+    const data = await apiPost("accept_bid", { orderId: currentOrderId, orderToken: tokenFor(currentOrderId), driverUser: chosen.driverUser });
+    if (!data.ok) alert(data.error || "تعذر اختيار السائق");
+  } catch (e) { alert(netMsg(e)); }
   pollOrderState();
 }
 
@@ -1513,14 +1476,12 @@ function updateStageVisuals(st, order) {
 function openRatingModalAutomatic(order) {
   pickModalStar(5);
   document.getElementById("rating-trip-summary").innerHTML =
-    `<strong>الرحلة #${order.ID}</strong> • السائق: ${order.DriverUser || '—'} • الأجرة: ${order.Price || '—'}`;
+    `<strong>الرحلة #${esc(order.ID)}</strong> • السائق: ${esc(order.DriverUser || '—')} • الأجرة: ${esc(order.Price || '—')}`;
   document.getElementById("rating-modal").classList.add("open");
 }
 
 function openRatingModalManual() {
-  const localOrders = loadStore(STORAGE_KEYS.orders, []);
-  const ord = localOrders.find(o => String(o.ID) === String(currentOrderId)) || { ID: currentOrderId };
-  openRatingModalAutomatic(ord);
+  openRatingModalAutomatic(window.__lastOrder || { ID: currentOrderId });
 }
 
 function pickModalStar(val) {
@@ -1532,41 +1493,21 @@ function pickModalStar(val) {
 
 async function submitTripRatingModal() {
   const note = document.getElementById("modal-review-note").value.trim();
-  const localOrders = loadStore(STORAGE_KEYS.orders, []);
-  const ord = localOrders.find(o => String(o.ID) === String(currentOrderId));
-  if (ord) {
-    ord.Rating = selectedModalStars;
-    ord.ReviewNote = note;
-    saveStore(STORAGE_KEYS.orders, localOrders);
-
-    // تحديث متوسط تقييم السائق محلياً فوراً
-    if (ord.DriverUser) {
-      const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
-      const d = drvs.find(x => x.user.toLowerCase() === String(ord.DriverUser).toLowerCase());
-      if (d) {
-        const oldT = Number(d.trips || 100);
-        const oldR = Number(d.rating || 4.9);
-        d.trips = oldT + 1;
-        d.rating = (((oldR * oldT) + selectedModalStars) / d.trips).toFixed(1);
-        saveStore(STORAGE_KEYS.drivers, drvs);
-      }
-    }
-  }
   try {
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "rate_trip",
-        orderId: currentOrderId,
-        rating: selectedModalStars,
-        reviewNote: note
-      })
+    const data = await apiPost("rate_trip", {
+      orderId: currentOrderId, orderToken: tokenFor(currentOrderId), rating: selectedModalStars, reviewNote: note
     });
-  } catch (e) {}
+    if (!data.ok) {
+      alert(data.error || "تعذر حفظ التقييم");
+      if (data.code === "state") closeModal("rating-modal");
+      return;
+    }
+  } catch (e) { alert(netMsg(e)); return; }
 
   closeModal("rating-modal");
   document.getElementById("manual-rate-btn").style.display = "none";
   alert("شكراً لتقييمك! تم حفظ تقييمك وملاحظتك في ملف السائق بنجاح.");
+  syncDriversFromRemote();
 }
 
 function shareOnWhatsApp() {
@@ -1588,34 +1529,12 @@ function sendChatMessage() {
 }
 
 async function pushChatMsg(from, text, audio) {
-  const timeStr = new Date().toLocaleTimeString("ar-EG");
-  const localOrders = loadStore(STORAGE_KEYS.orders, []);
-  const ord = localOrders.find(o => String(o.ID) === String(currentOrderId));
-  if (ord) {
-    ord.Chat = ord.Chat || [];
-    ord.Chat.push({ from, text, audio, time: timeStr });
-    saveStore(STORAGE_KEYS.orders, localOrders);
-    pollOrderState();
-  } else {
-    const box = document.getElementById("chat-box");
-    box.innerHTML += `<div class="msg msg-me">${text}${audio ? `<audio controls src="${audio}" style="max-width:210px;height:32px;margin-top:4px;"></audio>` : ''}</div>`;
-    box.scrollTop = box.scrollHeight;
-  }
-
-  if (currentOrderId) {
-    try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "send_chat",
-          orderId: currentOrderId,
-          from,
-          text,
-          audio: audio && audio.length < 35000 ? audio : ""
-        })
-      });
-    } catch (e) {}
-  }
+  if (!currentOrderId) { alert("ابعت طلب الأول عشان تقدر تبعت رسائل."); return; }
+  try {
+    const data = await apiPost("send_chat", { orderId: currentOrderId, orderToken: tokenFor(currentOrderId), text, audio });
+    if (!data.ok) alert(data.error || "تعذر إرسال الرسالة");
+  } catch (e) { alert(netMsg(e)); }
+  pollOrderState();
 }
 
 async function toggleVoiceNote() {
@@ -1628,7 +1547,7 @@ async function toggleVoiceNote() {
       audioChunks = [];
       mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
       mediaRecorder.onstop = async () => {
-        const blob = new Blob(audioChunks, { type: "audio/webm" });
+        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
         const b64 = await blobToBase64(blob);
         pushChatMsg("customer", "🎤 رسالة صوتية من العميل:", b64);
         st.textContent = "تم إرسال الفويس نوت للسائق.";
@@ -1655,11 +1574,11 @@ function renderDirectory() {
   const items = DIRECTORY.filter(d => !q || d.name.includes(q) || d.cat.includes(q) || d.place.includes(q));
   document.getElementById("directory-list").innerHTML = items.map(d => `
     <div class="dir-item">
-      <div style="font-weight:800;">${d.name} <span class="pill pill-warn">${d.cat}</span></div>
-      <div style="font-size:.8rem;color:#475569;margin-top:3px;">📍 ${d.place} • ${d.offer}</div>
+      <div style="font-weight:800;">${esc(d.name)} <span class="pill pill-warn">${esc(d.cat)}</span></div>
+      <div style="font-size:.8rem;color:#475569;margin-top:3px;">📍 ${esc(d.place)} • ${esc(d.offer)}</div>
       <div class="dir-actions">
-        <a class="btn-secondary" href="tel:${d.phone}">📞 اتصال</a>
-        <button type="button" class="btn-secondary" onclick="goToPlace('${d.place}')">🛺 وصّلني للمكان</button>
+        <a class="btn-secondary" href="tel:${safeTel(d.phone)}">📞 اتصال</a>
+        <button type="button" class="btn-secondary" data-place="${esc(d.place)}" onclick="goToPlace(this.dataset.place)">🛺 وصّلني للمكان</button>
       </div>
     </div>
   `).join("");
@@ -1687,7 +1606,11 @@ function submitAdRequest() {
 
 loadNewsTicker();
 syncDriversFromRemote();
-setInterval(loadNewsTicker, 12000);
+setInterval(loadNewsTicker, 30000);
+loadSettings();
+setInterval(loadSettings, 60000);
+setInterval(syncDriversFromRemote, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && currentOrderId) pollOrderState(); });
 initClientProfile();
 applyPricingLabels();
 applySponsorBanner();
