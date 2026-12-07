@@ -679,12 +679,8 @@ const DEFAULT_SPONSOR = {
   place: "مطعم السلطان - شارع المحطة"
 };
 
-const DIRECTORY = [
-  { name: "مطعم ومشويات السلطان", cat: "مطاعم", place: "شارع المحطة - أبوكبير", phone: "01000000001", offer: "خصم 15% للعملاء" },
-  { name: "صيدلية النور", cat: "صيدليات", place: "شارع البحر - أبوكبير", phone: "01000000002", offer: "خدمة توصيل سريعة" },
-  { name: "سنتر الأوائل التعليمي", cat: "تعليم", place: "بجوار موقف الزقازيق", phone: "01000000003", offer: "توصيل طلاب الدروس" },
-  { name: "عيادة د. هاني للباطنة", cat: "عيادات", place: "الطريق الدائري - أبوكبير", phone: "01000000004", offer: "حجز مواعيد يومية" }
-];
+const DIRECTORY = []; /* الدليل بييجي من لوحة الأدمن */
+const DIR_KEY = "abukabir_directory_v7";
 
 function loadStore(key, fallback) {
   try {
@@ -775,6 +771,7 @@ async function loadSettings() {
     if (s.pricing) saveStore(STORAGE_KEYS.pricing, s.pricing);
     if (Array.isArray(s.ads) && s.ads.length) saveStore(STORAGE_KEYS.ads, s.ads);
     if (s.sponsor) saveStore(STORAGE_KEYS.sponsor, s.sponsor);
+    if (Array.isArray(s.directory)) { saveStore(DIR_KEY, s.directory); renderDirectory(); }
     applyPricingLabels();
     applySponsorBanner();
     rebuildAds();
@@ -1571,13 +1568,18 @@ async function toggleVoiceNote() {
 
 function renderDirectory() {
   const q = (document.getElementById("dir-search").value || "").trim();
-  const items = DIRECTORY.filter(d => !q || d.name.includes(q) || d.cat.includes(q) || d.place.includes(q));
+  const all = loadStore(DIR_KEY, DIRECTORY);
+  const items = all.filter(d => !q || String(d.name).includes(q) || String(d.cat).includes(q) || String(d.place).includes(q));
+  if (!items.length) {
+    document.getElementById("directory-list").innerHTML = `<div style="padding:14px;text-align:center;color:var(--muted);">${all.length ? "مفيش نتائج للبحث ده." : "الدليل هيتملي قريباً بأنشطة أبوكبير."}</div>`;
+    return;
+  }
   document.getElementById("directory-list").innerHTML = items.map(d => `
     <div class="dir-item">
       <div style="font-weight:800;">${esc(d.name)} <span class="pill pill-warn">${esc(d.cat)}</span></div>
       <div style="font-size:.8rem;color:#475569;margin-top:3px;">📍 ${esc(d.place)} • ${esc(d.offer)}</div>
       <div class="dir-actions">
-        <a class="btn-secondary" href="tel:${safeTel(d.phone)}">📞 اتصال</a>
+        ${safeTel(d.phone) ? `<a class="btn-secondary" href="tel:${safeTel(d.phone)}">📞 اتصال</a>` : ''}
         <button type="button" class="btn-secondary" data-place="${esc(d.place)}" onclick="goToPlace(this.dataset.place)">🛺 وصّلني للمكان</button>
       </div>
     </div>

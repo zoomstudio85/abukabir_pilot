@@ -444,6 +444,23 @@
 
         <h4 style="margin-top:16px;">الإعلانات الحالية</h4>
         <div id="admin-ads-list"></div>
+
+        <hr style="border:0;border-top:1px solid var(--border);margin:22px 0 14px;" />
+        <h3 style="margin-top:0;color:var(--brand);">📒 دليل أنشطة أبوكبير (بيظهر للعملاء في تاب «المدينة»)</h3>
+        <label>اسم النشاط</label>
+        <input type="text" id="dir-new-name" placeholder="مثال: صيدلية النور" />
+        <label>التصنيف (مطاعم / صيدليات / عيادات / تعليم ...)</label>
+        <input type="text" id="dir-new-cat" placeholder="مثال: صيدليات" />
+        <label>العنوان (بيستخدمه زر «وصّلني للمكان»)</label>
+        <input type="text" id="dir-new-place" placeholder="مثال: شارع البحر - أبوكبير" />
+        <label>رقم التليفون</label>
+        <input type="text" id="dir-new-phone" placeholder="مثال: 01012345678" />
+        <label>العرض أو الخدمة</label>
+        <input type="text" id="dir-new-offer" placeholder="مثال: خصم 10% للعملاء" />
+        <button class="btn" onclick="addDirectoryItem()">➕ إضافة للدليل</button>
+        <div id="dir-admin-msg" style="margin-top:8px;color:var(--ok);font-weight:700;font-size:.84rem;"></div>
+        <h4 style="margin-top:16px;">الأنشطة المضافة</h4>
+        <div id="admin-dir-list"></div>
       </div>
 
       <div>
@@ -591,8 +608,46 @@ async function reloadSettings() {
       if (s.pricing) saveStore(STORAGE_KEYS.pricing, s.pricing);
       if (Array.isArray(s.ads) && s.ads.length) saveStore(STORAGE_KEYS.ads, s.ads);
       if (s.sponsor) saveStore(STORAGE_KEYS.sponsor, s.sponsor);
+      if (Array.isArray(s.directory)) saveStore(DIR_KEY, s.directory);
     }
   } catch (e) {}
+}
+const DIR_KEY = "abukabir_directory_v7";
+function renderAdminDirectory() {
+  const items = loadStore(DIR_KEY, []);
+  document.getElementById("admin-dir-list").innerHTML = items.length ? items.map((d, i) => `
+    <div style="background:#0f172a;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div>
+        <div style="font-weight:800;color:var(--brand);">${esc(d.name)} <span style="font-size:.74rem;color:var(--muted);">(${esc(d.cat)})</span></div>
+        <div style="font-size:.78rem;color:#cbd5e1;">📍 ${esc(d.place)} • 📞 ${esc(d.phone)} • ${esc(d.offer)}</div>
+      </div>
+      <button class="btn btn-sm btn-warn" onclick="deleteDirectoryItem(${i})">حذف</button>
+    </div>`).join("") : `<div style="color:var(--muted);font-size:.84rem;">لا توجد أنشطة بعد — أضف أول نشاط من النموذج.</div>`;
+}
+async function addDirectoryItem() {
+  const g = id => document.getElementById(id).value.trim();
+  const item = { name: g("dir-new-name"), cat: g("dir-new-cat") || "أخرى", place: g("dir-new-place"), phone: g("dir-new-phone"), offer: g("dir-new-offer") };
+  const msg = document.getElementById("dir-admin-msg");
+  msg.style.color = "var(--ok)";
+  if (!item.name || !item.place) { alert("اكتب اسم النشاط وعنوانه على الأقل."); return; }
+  if (item.phone && item.phone.replace(/\D/g, "").length < 7) { alert("رقم التليفون غير صحيح."); return; }
+  const items = loadStore(DIR_KEY, []);
+  items.unshift(item);
+  const e = await saveSettingRemote("directory", items);
+  if (e) { msg.style.color = "#f87171"; msg.textContent = "⚠ " + e; return; }
+  saveStore(DIR_KEY, items);
+  renderAdminDirectory();
+  ["dir-new-name", "dir-new-cat", "dir-new-place", "dir-new-phone", "dir-new-offer"].forEach(id => { document.getElementById(id).value = ""; });
+  msg.textContent = "✅ تمت الإضافة وهتظهر عند العملاء خلال دقيقة.";
+}
+async function deleteDirectoryItem(idx) {
+  const items = loadStore(DIR_KEY, []);
+  if (!items[idx] || !confirm(`حذف "${items[idx].name}" من الدليل؟`)) return;
+  items.splice(idx, 1);
+  const e = await saveSettingRemote("directory", items);
+  if (e) { alert(e); return; }
+  saveStore(DIR_KEY, items);
+  renderAdminDirectory();
 }
 async function saveSettingRemote(key, value) {
   try {
@@ -626,6 +681,7 @@ async function unlock() {
   loadPricingInputs();
   loadSponsorInputs();
   renderAdminAds();
+  renderAdminDirectory();
   renderTickerAdmin();
   updateStats();
   refreshAll();
