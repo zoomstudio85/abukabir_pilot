@@ -55,8 +55,8 @@
     padding: 13px; font-weight: 900; font-size: .98rem; cursor: pointer;
   }
   .btn-sm {
-    background: #334155; color: #fff; border: none; border-radius: 10px;
-    padding: 9px 13px; font-weight: 800; font-size: .84rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    background: #334155; color: #fff; border: none; border-radius: 12px;
+    padding: 10px 14px; font-weight: 900; font-size: .88rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
   }
   .btn-ok { background: var(--ok); color: #052e16; }
   .btn-info { background: var(--info); color: #082f49; }
@@ -70,25 +70,43 @@
 
   .order-card { border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; background: #0f172a; }
   .order-card.direct { border-color: #10b981; background: rgba(16, 185, 129, .08); }
-  .pill { font-size: .75rem; padding: 3px 10px; border-radius: 999px; font-weight: 800; }
+  .pill { font-size: .78rem; padding: 4px 12px; border-radius: 999px; font-weight: 900; }
   .pill-open { background: rgba(245,158,11,.22); color: #fcd34d; }
   .pill-direct { background: rgba(16,185,129,.25); color: #6ee7b7; }
-  .pill-active { background: rgba(56,189,248,.22); color: #7dd3fc; }
+  .pill-active { background: rgba(16,185,129,.22); color: #6ee7b7; border: 1px solid #10b981; }
 
   .bid-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
   .bid-row input { margin: 0; }
 
-  .stages-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-  .stage-btn {
-    border: 1.5px solid var(--border); background: #0f172a; color: #fff; border-radius: 12px;
-    padding: 12px 6px; font-size: .84rem; font-weight: 900; cursor: pointer; text-align: center;
+  /* أزرار المراحل الكبيرة الواضحة */
+  .stages-grid-big { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+  .stage-big-btn {
+    border: 2px solid #475569; background: #0f172a; color: #f8fafc; border-radius: 18px;
+    padding: 16px 10px; cursor: pointer; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .12s ease, border-color .15s ease, background .15s ease;
   }
-  .stage-btn.current { border-color: var(--ok); background: rgba(16,185,129,.22); color: #6ee7b7; }
+  .stage-big-btn:active { transform: scale(.98); }
+  .stage-big-ico { font-size: 2.1rem; line-height: 1; }
+  .stage-big-lbl { font-size: 1rem; font-weight: 900; }
 
-  .chat-box { max-height: 220px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 10px; }
-  .msg { padding: 8px 11px; border-radius: 11px; margin-bottom: 6px; font-size: .85rem; max-width: 88%; }
-  .msg-me { background: rgba(245,158,11,.22); border: 1px solid rgba(245,158,11,.4); margin-right: auto; }
-  .msg-other { background: #1e293b; margin-left: auto; }
+  .stage-big-btn.st-accepted { border-color: #10b981; background: rgba(16,185,129,.18); color: #a7f3d0; }
+  .stage-big-btn.st-arrived { border-color: #38bdf8; background: rgba(56,189,248,.16); color: #bae6fd; }
+  .stage-big-btn.st-moving { border-color: #f59e0b; background: rgba(245,158,11,.16); color: #fde68a; }
+  .stage-big-btn.st-done { border-color: #f87171; background: rgba(239,68,68,.16); color: #fecaca; }
+
+  .stage-big-btn.is-current {
+    box-shadow: 0 0 0 3px rgba(255,255,255,.25);
+    transform: scale(1.02);
+  }
+  .stage-big-btn.is-done-step {
+    opacity: .65;
+  }
+
+  .chat-box { max-height: 240px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-top: 14px; }
+  .msg { padding: 9px 12px; border-radius: 12px; margin-bottom: 8px; font-size: .88rem; max-width: 92%; }
+  .msg-me { background: rgba(245,158,11,.2); border: 1px solid rgba(245,158,11,.45); margin-right: auto; }
+  .msg-other { background: #1e293b; border: 1px solid #334155; margin-left: auto; }
 
   .drv-header-card { display: flex; align-items: center; gap: 12px; }
   .drv-pic { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; border: 2px solid var(--brand); }
@@ -146,29 +164,43 @@
 
     <div class="card" id="active-trip-card" style="display:none;border-color:var(--ok);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="color:#6ee7b7;font-size:1rem;">🚀 رحلتك الجارية الآن</strong>
-        <span class="pill pill-active" id="active-status-badge">تم قبول الطلب</span>
+        <strong style="color:#6ee7b7;font-size:1.05rem;">🚀 رحلتك الجارية الآن</strong>
+        <span class="pill pill-active" id="active-status-badge">تم قبول الرحلة</span>
       </div>
-      <div id="active-trip-details" style="font-size:.9rem;line-height:1.65;"></div>
+      <div id="active-trip-details" style="font-size:.92rem;line-height:1.7;"></div>
       <div id="active-trip-audio" style="margin-top:8px;"></div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
         <a id="call-client-btn" class="btn-sm btn-ok" href="#">📞 اتصال بالعميل</a>
         <a id="nav-client-btn" class="btn-sm btn-info" href="#" target="_blank">🗺️ خريطة الانطلاق</a>
         <button type="button" class="btn-sm" onclick="speakActiveOrder()">🔊 اسمع الطلب</button>
       </div>
 
-      <div class="stages-grid">
-        <button type="button" class="stage-btn" id="btn-st-arrived" onclick="setTripStage('arrived')">📍 وصلت للعميل</button>
-        <button type="button" class="stage-btn" id="btn-st-moving" onclick="setTripStage('in_progress')">🚀 بدأت الرحلة</button>
-        <button type="button" class="stage-btn" id="btn-st-done" onclick="setTripStage('completed')">🏁 إنهاء الرحلة</button>
+      <!-- 4 أزرار كبيرة وواضحة للمراحل -->
+      <div class="stages-grid-big">
+        <button type="button" class="stage-big-btn st-accepted" id="btn-st-accepted" disabled>
+          <span class="stage-big-ico">🟢</span>
+          <span class="stage-big-lbl">تم قبول الرحلة</span>
+        </button>
+        <button type="button" class="stage-big-btn st-arrived" id="btn-st-arrived" onclick="setTripStage('arrived')">
+          <span class="stage-big-ico">📍</span>
+          <span class="stage-big-lbl">وصلت للعميل</span>
+        </button>
+        <button type="button" class="stage-big-btn st-moving" id="btn-st-moving" onclick="setTripStage('in_progress')">
+          <span class="stage-big-ico">🚀</span>
+          <span class="stage-big-lbl">في الطريق للوجهة</span>
+        </button>
+        <button type="button" class="stage-big-btn st-done" id="btn-st-done" onclick="setTripStage('completed')">
+          <span class="stage-big-ico">🏁</span>
+          <span class="stage-big-lbl">إنهاء الرحلة</span>
+        </button>
       </div>
 
       <div class="chat-box" id="drv-chat-box"></div>
-      <div style="display:flex;gap:6px;margin-top:8px;">
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
         <input type="text" id="drv-chat-inp" placeholder="اكتب للعميل..." style="margin:0;flex:1;" onkeydown="if(event.key==='Enter')sendDriverChat()" />
         <button type="button" class="btn-sm btn-voice" id="drv-voice-btn" onclick="toggleDriverVoice()">🎤 صوت</button>
-        <button type="button" class="btn-sm btn-ok" onclick="sendDriverChat()">إرسال</button>
+        <button type="button" class="btn-sm btn-info" onclick="sendDriverChat()">إرسال</button>
       </div>
     </div>
 
@@ -199,8 +231,6 @@ const DEFAULT_NEWS = [
   { id: "NW-1", type: "traffic", text: "🚦 حالة الطرق: سيولة مرورية في شارع المحطة والطريق الدائري الآن", active: true },
   { id: "NW-2", type: "news", text: "📰 أخبار أبوكبير: خدمة التوصيل الفوري متاحة طوال اليوم", active: true }
 ];
-
-const DEFAULT_DRIVERS = [];
 
 function loadStore(key, fallback) {
   try {
@@ -237,13 +267,12 @@ function pickSupportedAudioMime() {
 function renderAudioPlayer(src, styleText) {
   const safe = safeUrl(src);
   if (!safe) return "";
-  return `<audio controls preload="metadata" src="${safe}" style="${styleText || 'max-width:210px;height:32px;margin-top:4px;'}" onerror="if(!this.dataset.err){this.dataset.err='1';this.insertAdjacentHTML('afterend','<div style=\\'font-size:.7rem;color:#fca5a5;\\'>تعذر تشغيل الصوت</div>');}"></audio>`;
+  return `<audio controls preload="metadata" src="${safe}" style="${styleText || 'width:100%;max-width:260px;height:36px;margin-top:6px;'}" onerror="if(!this.dataset.err){this.dataset.err='1';this.insertAdjacentHTML('afterend','<div style=\\'font-size:.74rem;color:#fca5a5;margin-top:2px;\\'>تعذر تشغيل الصوت</div>');}"></audio>`;
 }
 
-/* ===== أدوات الأمان والمصادقة (v7) ===== */
 const DRV_SESSION_KEY = "abukabir_driver_session_v7";
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function safeUrl(u) { u = String(u || ""); return /^(https:\/\/|blob:)/.test(u) ? u : ""; }
+function safeUrl(u) { u = String(u || ""); return /^(https:\/\/|blob:|data:audio\/)/.test(u) ? u : ""; }
 function safeTel(p) { return String(p || "").replace(/[^0-9+]/g, ""); }
 function netMsg(e) { return (e instanceof TypeError) ? "تعذر الاتصال بالإنترنت" : (e && e.message ? e.message : "حصل خطأ"); }
 function getSession() { try { return JSON.parse(sessionStorage.getItem(DRV_SESSION_KEY) || "null"); } catch (e) { return null; } }
@@ -346,11 +375,11 @@ function logoutDriver(reason) {
 
 function translateDriverStage(st) {
   const s = String(st || "");
-  if (s === "assigned") return "تم قبول الطلب";
+  if (s === "assigned") return "تم قبول الرحلة";
   if (s === "arrived") return "وصلت للعميل";
-  if (s === "in_progress") return "جارية في الطريق";
-  if (s === "completed") return "مكتملة";
-  return s || "تم قبول الطلب";
+  if (s === "in_progress") return "في الطريق للوجهة";
+  if (s === "completed") return "تم إنهاء الرحلة";
+  return s || "تم قبول الرحلة";
 }
 
 function speakTextArabic(text) {
@@ -368,7 +397,7 @@ function speakTextArabic(text) {
 function speakOrderById(orderId) {
   const o = (window.__drvVisibleOrders || []).find(x => String(x.ID) === String(orderId)) || activeOrder;
   if (!o) return;
-  const audioEl = document.getElementById(`ord-audio-${orderId}`);
+  const audioEl = document.querySelector(`#ord-audio-wrap-${orderId} audio`);
   if (audioEl && audioEl.src) {
     audioEl.play().catch(() => speakTextArabic(`طلب من ${o.Pickup} إلى ${o.Dropoff}`));
     return;
@@ -401,7 +430,7 @@ async function fetchOrders() {
   if (dispatch) {
     dBox.style.display = "block";
     document.getElementById("dispatch-text").textContent = dispatch.note || "توجيه صوتي من الإدارة:";
-    document.getElementById("dispatch-audio-wrap").innerHTML = renderAudioPlayer(dispatch.audio, "width:100%;height:34px;");
+    document.getElementById("dispatch-audio-wrap").innerHTML = renderAudioPlayer(dispatch.audio, "width:100%;height:36px;");
   } else {
     dBox.style.display = "none";
   }
@@ -443,19 +472,19 @@ async function fetchOrders() {
     const isDirect = String(o.Status) === "pending_direct";
     const myBid = (o.Bids || []).find(b => String(b.driverUser || "").toLowerCase() === me);
     const hasLatLng = o.PickupLat && o.PickupLng;
-    const pAudioHtml = renderAudioPlayer(o.PickupVoiceAudio, "width:100%;height:32px;");
-    const dAudioHtml = renderAudioPlayer(o.DropoffVoiceAudio, "width:100%;height:32px;");
+    const pAudioHtml = renderAudioPlayer(o.PickupVoiceAudio);
+    const dAudioHtml = renderAudioPlayer(o.DropoffVoiceAudio);
 
     return `
       <div class="order-card ${isDirect ? 'direct' : ''}">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
           <span class="pill ${isDirect ? 'pill-direct' : 'pill-open'}">${isDirect ? '⚡ طلب مباشر بدون وجهة' : '💰 مفتوح للعروض'} • ${esc(o.ID)}</span>
           <div style="display:flex;gap:6px;align-items:center;">
-            <button type="button" class="btn-sm" style="padding:4px 9px;font-size:.76rem;" data-id="${esc(o.ID)}" onclick="speakOrderById(this.dataset.id)">🔊 اسمع</button>
-            <span style="font-size:.82rem;color:#fcd34d;font-weight:800;">الاسترشادي: ${esc(o.Price || '15 ج')}</span>
+            <button type="button" class="btn-sm" style="padding:6px 10px;font-size:.8rem;" data-id="${esc(o.ID)}" onclick="speakOrderById(this.dataset.id)">🔊 اسمع</button>
+            <span style="font-size:.84rem;color:#fcd34d;font-weight:800;">الاسترشادي: ${esc(o.Price || '15 ج')}</span>
           </div>
         </div>
-        <div style="font-size:.9rem;line-height:1.6;">
+        <div style="font-size:.92rem;line-height:1.65;">
           <div><strong>العميل:</strong> ${esc(o.ClientName || "عميل")}</div>
           <div><strong>🟢 الانطلاق:</strong> ${esc(o.Pickup)}</div>
           ${pAudioHtml ? `<div id="ord-audio-wrap-${esc(o.ID)}">${pAudioHtml}</div>` : ''}
@@ -521,10 +550,10 @@ function renderActiveTrip(order) {
   `;
 
   const audioWrap = document.getElementById("active-trip-audio");
-  const pAud = renderAudioPlayer(order.PickupVoiceAudio, "width:100%;height:34px;margin-top:4px;");
-  const dAud = renderAudioPlayer(order.DropoffVoiceAudio, "width:100%;height:34px;margin-top:4px;");
-  audioWrap.innerHTML = (pAud ? `<div style="font-size:.78rem;color:#fcd34d;">🎤 صوت الانطلاق: ${pAud}</div>` : "") +
-                        (dAud ? `<div style="font-size:.78rem;color:#fcd34d;">🎤 صوت الوجهة: ${dAud}</div>` : "");
+  const pAud = renderAudioPlayer(order.PickupVoiceAudio);
+  const dAud = renderAudioPlayer(order.DropoffVoiceAudio);
+  audioWrap.innerHTML = (pAud ? `<div style="font-size:.82rem;color:#fcd34d;font-weight:800;">🎤 صوت الانطلاق: ${pAud}</div>` : "") +
+                        (dAud ? `<div style="font-size:.82rem;color:#fcd34d;font-weight:800;">🎤 صوت الوجهة: ${dAud}</div>` : "");
 
   const tel = safeTel(order.CustomerPhone);
   const callBtn = document.getElementById("call-client-btn");
@@ -539,9 +568,25 @@ function renderActiveTrip(order) {
     navBtn.style.display = "none";
   }
 
-  document.getElementById("btn-st-arrived").classList.toggle("current", st === "arrived");
-  document.getElementById("btn-st-moving").classList.toggle("current", st === "in_progress");
-  document.getElementById("btn-st-done").classList.toggle("current", st === "completed");
+  const bAcc = document.getElementById("btn-st-accepted");
+  const bArr = document.getElementById("btn-st-arrived");
+  const bMov = document.getElementById("btn-st-moving");
+  const bDon = document.getElementById("btn-st-done");
+
+  [bAcc, bArr, bMov, bDon].forEach(el => el.classList.remove("is-current", "is-done-step"));
+
+  if (st === "assigned") {
+    bAcc.classList.add("is-current");
+  } else if (st === "arrived") {
+    bAcc.classList.add("is-done-step");
+    bArr.classList.add("is-current");
+  } else if (st === "in_progress") {
+    bAcc.classList.add("is-done-step");
+    bArr.classList.add("is-done-step");
+    bMov.classList.add("is-current");
+  } else if (st === "completed") {
+    bDon.classList.add("is-current");
+  }
 
   const box = document.getElementById("drv-chat-box");
   const chatArr = Array.isArray(order.Chat) ? order.Chat : [];
@@ -549,11 +594,11 @@ function renderActiveTrip(order) {
     box.dataset.n = String(chatArr.length);
     box.innerHTML = chatArr.map(m => `
       <div class="msg ${m.from === 'driver' ? 'msg-me' : 'msg-other'}">
-        ${m.text ? `<div>${esc(m.text)}</div>` : ''}
+        ${m.text ? `<div style="font-weight:700;">${esc(m.text)}</div>` : ''}
         ${renderAudioPlayer(m.audio)}
-        <div style="font-size:.66rem;color:#94a3b8;margin-top:2px;">${esc(m.time || '')}</div>
+        <div style="font-size:.68rem;color:#94a3b8;margin-top:3px;">${esc(m.time || '')}</div>
       </div>
-    `).join("") || `<div style="font-size:.8rem;color:var(--muted);">تواصل مع العميل كتابة أو فويس نوت هنا.</div>`;
+    `).join("") || `<div style="font-size:.82rem;color:var(--muted);">تواصل مع العميل كتابة أو فويس نوت هنا.</div>`;
     box.scrollTop = box.scrollHeight;
   }
 }
