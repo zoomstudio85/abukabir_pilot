@@ -1,7 +1,7 @@
-const CACHE_NAME = 'abukabir-pwa-v1';
+const CACHE_NAME = 'abukabir-pwa-v2';
 const ASSETS_TO_CACHE = [
   './',
-  './index_2.html',
+  './index.html',
   './manifest.json'
 ];
 
@@ -47,6 +47,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match('./index_2.html')))
+      .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
   );
 });
