@@ -4,6 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="theme-color" content="#f59e0b" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="أبوكبير" />
 <title>أبوكبير أسهل بكتير — تطبيق العميل</title>
 <style>
   :root {
@@ -136,7 +141,6 @@
   .pill-warn { background: #fef3c7; color: #92400e; }
   .pill-info { background: #e0f2fe; color: #0369a1; }
 
-  /* بطاقة عرض السعر في شاشة انتظار العروض */
   .bid-card {
     border: 2px solid #f59e0b; background: #fffbeb; border-radius: 16px; padding: 13px; margin-bottom: 11px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -228,7 +232,6 @@
   .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
   .pkg-card { border: 1px solid #fde68a; background: #fffbeb; border-radius: 12px; padding: 10px; font-size: .8rem; }
 
-  /* نوافذ Modal الكبيرة (CV السائق + رحلاتي السابقة + التقييم الفوري) */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(15,23,42,.82); z-index: 950;
     display: none; align-items: center; justify-content: center; padding: 14px;
@@ -468,7 +471,6 @@
   <section id="tab-trip" class="tab-panel">
     <div id="trip-ad-slot"></div>
 
-    <!-- شاشة انتظار العروض المفتوحة: عداد السائقين + فرز + كروت العروض + زر عرض CV السائق -->
     <div class="card" id="direct-card" style="display:none;">
       <div class="section-title"><span>🛺 طلب مباشر</span><span class="pill pill-warn" id="direct-count">جاري الإرسال</span></div>
       <div id="direct-text" style="font-size:.95rem;font-weight:700;line-height:1.8;"></div>
@@ -531,7 +533,6 @@
         <button type="button" class="btn-secondary" id="cancel-order-btn" style="display:none;background:#fee2e2;border-color:#f87171;" onclick="cancelCurrentOrder()">✖ إلغاء الطلب</button>
       </div>
 
-      <!-- الشات المباشر (كتابة + فويس نوت) يفتح بمجرد اختيار سائق -->
       <div id="trip-chat-wrapper">
         <div class="section-title">💬 الشات المباشر مع السائق (كتابة + فويس نوت)</div>
         <div class="chat-box" id="chat-box">
@@ -608,7 +609,6 @@
 
 </div>
 
-<!-- نافذة منبثقة كبيرة (Large Modal) لـ CV وصورة السائق والمركبة قبل الاختيار -->
 <div class="modal-overlay" id="cv-modal" onclick="if(event.target===this)closeModal('cv-modal')">
   <div class="modal-box cv-modal-large">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -654,7 +654,6 @@
   </div>
 </div>
 
-<!-- Modal: ملف العميل الاختياري -->
 <div class="modal-overlay" id="profile-modal" onclick="if(event.target===this)closeModal('profile-modal')">
   <div class="modal-box">
     <h3 style="margin:0 0 6px;">👤 ملف العميل (اختياري)</h3>
@@ -671,7 +670,6 @@
   </div>
 </div>
 
-<!-- Modal: سجل رحلاتي السابقة -->
 <div class="modal-overlay" id="history-modal" onclick="if(event.target===this)closeModal('history-modal')">
   <div class="modal-box">
     <div class="section-title">
@@ -686,7 +684,6 @@
   </div>
 </div>
 
-<!-- نافذة نهاية الرحلة الفورية التلقائية عند العميل مع تقييم وملاحظة -->
 <div class="modal-overlay" id="rating-modal">
   <div class="modal-box" style="border:2px solid #10b981;">
     <h3 style="margin:0 0 6px;text-align:center;color:#065f46;">🎉 الحمد لله على السلامة — انتهت رحلتك!</h3>
@@ -745,7 +742,7 @@ const DEFAULT_NEWS = [
   { id: "NW-3", type: "ad", text: "⭐ إعلان: خصم 15% في مطعم ومشويات السلطان بشارع المحطة لعملاء التطبيق", active: true }
 ];
 
-const DEFAULT_DRIVERS = []; /* السائقين بييجوا من الشيت فقط */
+const DEFAULT_DRIVERS = [];
 
 const DEFAULT_PRICING = {
   toktok: 15, motorcycle: 12, tuktukCargo: 35, van: 120, car: 40,
@@ -761,7 +758,7 @@ const DEFAULT_SPONSOR = {
   place: "مطعم السلطان - شارع المحطة"
 };
 
-const DIRECTORY = []; /* الدليل بييجي من لوحة الأدمن */
+const DIRECTORY = [];
 const DIR_KEY = "abukabir_directory_v7";
 
 function loadStore(key, fallback) {
@@ -788,14 +785,13 @@ function blobToBase64(blob) {
   });
 }
 
-/* ===== أدوات الأمان والاتصال (v7) ===== */
 const TOKENS_KEY = "abukabir_order_tokens_v7";
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function safeUrl(u) { u = String(u || ""); return /^(https:\/\/|blob:)/.test(u) ? u : ""; }
 function safeTel(p) { return String(p || "").replace(/[^0-9+]/g, ""); }
 function numOr(v, d) { const n = Number(v); return Number.isFinite(n) ? n : d; }
 function normalizeDigits(s) { return String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, ""); }
-/* ===== الصوت (v8): تسجيل WAV يشتغل على كل الموبايلات + تشغيل عبر السيرفر ===== */
+
 const VOICE_MAX_MS = 40000;
 function pcmToWavBlob(pcm, rate) {
   const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
@@ -825,7 +821,7 @@ async function recordedBlobToWavDataUrl(blob) {
       if (p && p.then) p.then(res, rej); else off.oncomplete = e => res(e.renderedBuffer);
     });
     return await blobToDataUrl(pcmToWavBlob(rendered.getChannelData(0), rate));
-  } catch (e) { return await blobToDataUrl(blob); }   /* لو التحويل فشل نبعت الأصلي */
+  } catch (e) { return await blobToDataUrl(blob); }
 }
 async function startVoiceRecording() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -884,7 +880,6 @@ async function playVoice(btn) {
     btn.textContent = "⏸ إيقاف";
     a.onended = () => { btn.textContent = idle; };
   } catch (e) {
-    /* الآيفون بيمنع التشغيل بعد التحميل — الضغطة التانية بتشتغل فوراً لأن الملف اتحمّل */
     btn.textContent = (e && e.name === "NotAllowedError") ? "🔊 اضغط تاني" : "⚠ تعذر التشغيل";
     if (!(e && e.name === "NotAllowedError")) setTimeout(() => { btn.textContent = idle; }, 2500);
   }
@@ -930,7 +925,6 @@ let selectedModalStars = 5;
 let ratingPromptedForOrder = "";
 let bidsSortBy = "price";
 
-/* مزامنة قائمة السائقين من الشيت إذا وجدت */
 async function syncDriversFromRemote() {
   try {
     const remote = await apiGet("drivers");
@@ -942,7 +936,7 @@ async function syncDriversFromRemote() {
       rating: String(rd.Rating || "4.9"), trips: Number(rd.Trips || 0),
       bio: rd.Bio || "سائق ملتزم ومعتمد داخل أبوكبير.", driverPhoto: rd.DriverPhoto || "", vehiclePhoto: rd.VehiclePhoto || ""
     })).filter(d => d.user);
-    saveStore(STORAGE_KEYS.drivers, mapped);   /* مصدر الحقيقة هو السيرفر */
+    saveStore(STORAGE_KEYS.drivers, mapped);
     renderDrivers();
     renderRadarPins();
   } catch (e) {}
@@ -964,10 +958,9 @@ async function loadSettings() {
   } catch (e) {}
 }
 
-/* شريط الأخبار المتحرك */
 function setTicker(html) {
   const wrap = document.getElementById("client-news-ticker");
-  wrap.innerHTML = html + html;   /* نسختين عشان اللفة تبقى سلسة من غير قفزة */
+  wrap.innerHTML = html + html;
   const len = wrap.textContent.length / 2;
   wrap.style.animationDuration = Math.max(16, Math.round(len * 0.3)) + "s";
 }
@@ -994,7 +987,6 @@ async function loadNewsTicker() {
   }).join(""));
 }
 
-/* ملف العميل الاختياري + رحلاتي السابقة */
 function initClientProfile() {
   const prof = loadStore(STORAGE_KEYS.clientProfile, { name: "", phone: "" });
   if (prof.name) {
@@ -1084,7 +1076,7 @@ async function resumeActiveTrip() {
     const o = data.order;
     if (["cancelled", "expired"].includes(o.Status) || (o.Status === "completed" && o.Rating)) { localStorage.removeItem(CUR_KEY); return; }
     currentOrderId = id;
-    switchTab("tab-trip");   /* العميل يرجع على رحلته مباشرة، تحت الراعي */
+    switchTab("tab-trip");
     startTripMonitor(placeText(o.Pickup, o.PickupVoiceAudio, o.PickupLat), placeText(o.Dropoff, o.DropoffVoiceAudio, "", true), "");
   } catch (e) {}
 }
@@ -1126,17 +1118,13 @@ function applyPricingLabels() {
   document.getElementById("opt-monthly").textContent = `اشتراك شهري ثابت (خصم ${pricing.monthlyDisc}%)`;
 }
 
-
-
-
-
 function useRealGPS() {
   const info = document.getElementById("radar-info-text");
   if (!navigator.geolocation) { info.textContent = "المتصفح لا يدعم تحديد الموقع التلقائي."; return; }
   info.textContent = "جاري تحديد موقعك بدقة عبر GPS...";
   getPositionOnce(8000).then(pos => {
     if (!pos) { info.textContent = "تعذر الحصول على الموقع — فعّل GPS أو اكتب مكانك أو سجّل صوتك."; return; }
-    pickupGPS = pos;                      /* الخانة تفضل فاضية — الإحداثيات هي نقطة الانطلاق */
+    pickupGPS = pos;
     renderFieldStatus("pickup");
     info.textContent = "تم تحديد موقعك الفعلي.";
     updateEstimatedPrice();
@@ -1241,9 +1229,6 @@ function switchTab(tabId) {
   if (navBtn) navBtn.classList.add("active");
 }
 
-
-
-/* ===== الإعلانات (v8): بانر الرئيسية + راعي الرحلة ===== */
 const PROMPTS_KEY = "abukabir_prompts_v8";
 const CUR_KEY = "abk_current_order_v10";
 let adQueue = {};
@@ -1362,10 +1347,6 @@ async function playPrompt(key, fallbackText) {
   speakFallback(fallbackText);
 }
 
-
-
-
-
 function selectVehicle(btn) {
   if (btn.classList.contains("locked")) return;
   document.querySelectorAll(".vcard").forEach(b => b.classList.remove("active"));
@@ -1378,7 +1359,6 @@ function selectVehicle(btn) {
   updateEstimatedPrice();
 }
 
-/* ===== التوجيه الصوتي (v9): تسجيلات الأدمن لو موجودة، وإلا صوت الموبايل ===== */
 const PROMPT_TEXT = {
   welcome: "اضغط على المركبة. اضغط الميكروفون الأخضر وقول إنت فين. والأحمر وقول رايح فين.",
   pickup: "حدد مكانك",
@@ -1546,7 +1526,6 @@ function copyWallet() {
   alert("تم نسخ الرقم: " + num);
 }
 
-/* 1. نظام العروض المفتوحة: إرسال الطلب بحالة pending_offers */
 async function submitOrder() {
   const cName = document.getElementById("name-input").value.trim();
   const phone = normalizeDigits(document.getElementById("phone-input").value);
@@ -1558,7 +1537,6 @@ async function submitOrder() {
   if (!phone) { alert("اكتب رقم الموبايل عشان السواق يقدر يكلمك."); return; }
   if (!/^01[0125][0-9]{8}$/.test(phone)) { alert("رقم الموبايل غير صحيح — مثال: 01012345678"); return; }
 
-  /* 1) نقطة الانطلاق: كتابة أو صوت أو GPS — ولو مفيش حاجة بنحاول نحدد الموقع تلقائي */
   if (!pickupTxt && !pickupVoiceData && !pickupGPS) {
     fb.style.color = "#0369a1"; fb.textContent = "⏳ بحدد موقعك...";
     const pos = await getPositionOnce(7000);
@@ -1571,7 +1549,6 @@ async function submitOrder() {
     }
   }
 
-  /* 2) الوجهة: لو فاضية بنشغّل التنبيه الصوتي، ولو العميل تخطّاه الطلب يروح مباشر لسواق */
   const hasDest = !!(dropTxt || dropoffVoiceData);
   if (!hasDest && !destSkipped) {
     document.getElementById("dest-prompt").style.display = "block";
@@ -1679,7 +1656,6 @@ async function pollOrderState() {
   const cancelBtn = document.getElementById("cancel-order-btn");
   cancelBtn.style.display = ["pending_offers", "assigned", "arrived"].includes(st) ? "inline-flex" : "none";
 
-  /* طلب اتلغى أو خلصت مهلته: نوقف المتابعة ونوضح للعميل */
   if (st === "cancelled" || st === "expired") {
     clearInterval(tripPollTimer);
     document.getElementById("bids-card").style.display = "none";
@@ -1694,7 +1670,6 @@ async function pollOrderState() {
     return;
   }
 
-  /* طلب مباشر: بنوضح للعميل السواق اللي الطلب عنده دلوقتي */
   const isDirectWaiting = order.Mode === "direct" && st === "pending_offers";
   const directCard = document.getElementById("direct-card");
   directCard.style.display = isDirectWaiting ? "block" : "none";
@@ -1708,7 +1683,6 @@ async function pollOrderState() {
     document.getElementById("direct-fare").textContent = `💰 الأجرة: ${order.Price || "—"} (حسب تسعيرة أبوكبير) — السعر النهائي متفق عليه من قبل ما السواق يتحرك.`;
   }
 
-  /* شاشة انتظار العروض */
   const rawBids = Array.isArray(order.Bids) ? [...order.Bids] : [];
   const allDrvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
 
@@ -1776,13 +1750,11 @@ async function pollOrderState() {
   if (isCompleted && order.Rating) { try { localStorage.removeItem(CUR_KEY); } catch (e) {} }
   document.getElementById("manual-rate-btn").style.display = (isCompleted && !order.Rating) ? "inline-flex" : "none";
 
-  /* نافذة نهاية الرحلة التلقائية مع تقييم وملاحظة */
   if (isCompleted && !order.Rating && ratingPromptedForOrder !== String(order.ID)) {
     ratingPromptedForOrder = String(order.ID);
     openRatingModalAutomatic(order);
   }
 
-  /* الشات (بنعيد الرسم بس لو فيه رسالة جديدة، عشان الصوت ميتقطعش) */
   if (Array.isArray(order.Chat) && order.Chat.length) {
     const box = document.getElementById("chat-box");
     if (box.dataset.n !== String(order.Chat.length)) {
@@ -1875,7 +1847,7 @@ function updateStageVisuals(st, order) {
   if (window.__lastStatus !== s) {
     const first = window.__lastStatus === undefined;
     window.__lastStatus = s;
-    if (!first) speakStage(s);   /* العميل يسمع كل تغيّر في الرحلة من غير ما يقرا */
+    if (!first) speakStage(s);
   }
 
   if (isAssigned) { pct = 30; pinLeft = 34; }
@@ -2056,6 +2028,32 @@ initAds();
 renderDrivers();
 renderRadarPins();
 renderDirectory();
+
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const installBtn = document.getElementById("pwaInstallBtn");
+  if (installBtn) installBtn.style.display = "inline-flex";
+});
+
+async function installPwaApp() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  const installBtn = document.getElementById("pwaInstallBtn");
+  if (installBtn) installBtn.style.display = "none";
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((err) => {
+      console.error("SW registration failed:", err);
+    });
+  });
+}
 </script>
 </body>
 </html>
