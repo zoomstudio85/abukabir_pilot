@@ -136,6 +136,18 @@
 
   .push-btn { width: 100%; background: #f59e0b; color: #0f172a; border: 3px solid #fbbf24; border-radius: 18px; padding: 16px; font-size: 1.1rem; font-weight: 900; cursor: pointer; margin-bottom: 12px; font-family: inherit; }
   .push-btn:disabled { background: #334155; color: #cbd5e1; border-color: #475569; }
+
+  @keyframes drvpulse { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,.65); } 50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255,255,255,0); } }
+  .stage-ico-btn { background: #0f172a !important; border: 3px solid #334155 !important; color: #94a3b8 !important; transition: .25s; position: relative; }
+  .stage-ico-btn.done { opacity: .55; filter: saturate(.5); }
+  .stage-ico-btn.done::after { content: "✓"; position: absolute; top: 6px; left: 10px; font-size: 1.3rem; font-weight: 900; color: #86efac; }
+  .stage-ico-btn.locked { opacity: .28; filter: grayscale(1); pointer-events: none; }
+  .stage-ico-btn.next { opacity: 1; filter: none; animation: drvpulse 1.1s infinite; color: #fff !important; }
+  .stage-ico-btn.next.blue { background: #0369a1 !important; border-color: #38bdf8 !important; }
+  .stage-ico-btn.next.amber { background: #b45309 !important; border-color: #fbbf24 !important; }
+  .stage-ico-btn.next.red { background: #b91c1c !important; border-color: #f87171 !important; }
+  .stage-ico-btn.next.green { background: #047857 !important; border-color: #34d399 !important; }
+  .stage-ico-btn .big-ico { font-size: 2.4rem !important; }
 </style>
 </head>
 <body>
@@ -701,7 +713,7 @@ async function fetchOrders(manual) {
   if (!currentDriver || !driverToken) return;
 
   let data;
-  try { data = await apiPost("read_driver_orders", { token: driverToken }); } catch (e) { return; }
+  try { data = await apiPost("read_driver_orders", { token: driverToken, online: isOnline }); } catch (e) { return; }
   if (!data.ok) {
     if (data.code === "auth" || data.code === "frozen") forceLogout(data.error || "انتهت الجلسة — سجّل دخول تاني.");
     return;
@@ -889,10 +901,15 @@ function renderActiveTrip(o) {
   `;
 
   const st = String(o.Status || "");
-  document.getElementById("ico-accept").classList.toggle("active-stage", st === "assigned");
-  document.getElementById("ico-arrived").classList.toggle("active-stage", st === "arrived");
-  document.getElementById("ico-moving").classList.toggle("active-stage", st === "in_progress");
-  document.getElementById("ico-finish").classList.toggle("active-stage", st === "completed");
+  /* أربع بطاقات: اللي خلصت ✓ باهتة، واللي ليها الدور بتنبض وتتضغط، والباقي مقفول */
+  const rank = { assigned: 1, arrived: 2, in_progress: 3, completed: 4 }[String(o.Status)] || 1;
+  ["ico-accept", "ico-arrived", "ico-moving", "ico-finish"].forEach((id, i) => {
+    const b = document.getElementById(id), n = i + 1;
+    b.classList.toggle("done", n <= rank);
+    b.classList.toggle("next", n === rank + 1);
+    b.classList.toggle("locked", n > rank + 1);
+    b.disabled = n !== rank + 1;
+  });
 
   if (Array.isArray(o.Chat) && o.Chat.length) {
     const box = document.getElementById("driver-chat-box");

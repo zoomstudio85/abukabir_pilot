@@ -166,7 +166,7 @@
       <div class="stat-sub">اضغط لعرض المكتملة</div>
     </button>
     <button type="button" class="stat-card" id="kpi-card-all" onclick="quickFilterOrders('all')">
-      <div style="color:var(--muted);font-size:.8rem;">🛺 السائقين المتاحين</div>
+      <div style="color:var(--muted);font-size:.8rem;">🟢 سواقين متصلين الآن</div>
       <div class="stat-val" style="color:#e2e8f0;" id="st-active-drv">0</div>
       <div class="stat-sub">إجمالي الطلبات: <span id="st-orders">0</span> (عرض الكل)</div>
     </button>
@@ -506,6 +506,8 @@
     <input type="text" id="dir-new-place" placeholder="مثال: شارع البحر - أبوكبير" />
     <label>رقم التليفون</label>
     <input type="text" id="dir-new-phone" placeholder="مثال: 01012345678" />
+        <label>رقم واتساب النشاط (اختياري)</label>
+        <input type="text" id="dir-new-wa" placeholder="مثال: 01012345678" />
     <label>العرض أو الخدمة</label>
     <input type="text" id="dir-new-offer" placeholder="مثال: خصم 10% للعملاء" />
     <button class="btn" onclick="addDirectoryItem()">➕ إضافة للدليل</button>
@@ -753,14 +755,14 @@ function renderAdminDirectory() {
     <div style="background:#0f172a;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <div>
         <div style="font-weight:800;color:var(--brand);">${esc(d.name)} <span style="font-size:.74rem;color:var(--muted);">(${esc(d.cat)})</span></div>
-        <div style="font-size:.78rem;color:#cbd5e1;">📍 ${esc(d.place)} • 📞 ${esc(d.phone)} • ${esc(d.offer)}</div>
+        <div style="font-size:.78rem;color:#cbd5e1;">📍 ${esc(d.place)} • 📞 ${esc(d.phone)}${d.whatsapp ? " • 💬 " + esc(d.whatsapp) : ""} • ${esc(d.offer)}</div>
       </div>
       <button class="btn btn-sm btn-warn" onclick="deleteDirectoryItem(${i})">حذف</button>
     </div>`).join("") : `<div style="color:var(--muted);font-size:.84rem;">لا توجد أنشطة بعد — أضف أول نشاط من النموذج.</div>`;
 }
 async function addDirectoryItem() {
   const g = id => document.getElementById(id).value.trim();
-  const item = { name: g("dir-new-name"), cat: g("dir-new-cat") || "أخرى", place: g("dir-new-place"), phone: g("dir-new-phone"), offer: g("dir-new-offer") };
+  const item = { name: g("dir-new-name"), cat: g("dir-new-cat") || "أخرى", place: g("dir-new-place"), phone: g("dir-new-phone"), whatsapp: g("dir-new-wa"), offer: g("dir-new-offer") };
   const msg = document.getElementById("dir-admin-msg");
   msg.style.color = "var(--ok)";
   if (!item.name || !item.place) { alert("اكتب اسم النشاط وعنوانه على الأقل."); return; }
@@ -771,7 +773,7 @@ async function addDirectoryItem() {
   if (e) { msg.style.color = "#f87171"; msg.textContent = "⚠ " + e; return; }
   saveStore(DIR_KEY, items);
   renderAdminDirectory();
-  ["dir-new-name", "dir-new-cat", "dir-new-place", "dir-new-phone", "dir-new-offer"].forEach(id => { document.getElementById(id).value = ""; });
+  ["dir-new-name", "dir-new-cat", "dir-new-place", "dir-new-phone", "dir-new-wa", "dir-new-offer"].forEach(id => { document.getElementById(id).value = ""; });
   msg.textContent = "✅ تمت الإضافة وهتظهر عند العملاء خلال دقيقة.";
 }
 async function deleteDirectoryItem(idx) {
@@ -867,7 +869,8 @@ function isOrderDone(o) {
 
 function updateStats() {
   const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
-  document.getElementById("st-active-drv").textContent = drvs.filter(d => d.status === "نشط").length;
+  const regCount = drvs.filter(d => d.status === "نشط").length;
+  document.getElementById("st-active-drv").innerHTML = `${window.__onlineNow === undefined ? "—" : window.__onlineNow} <span style="font-size:.7rem;color:var(--muted);font-weight:600;">من ${regCount} مسجل</span>`;
 
   let pending = 0, active = 0, done = 0;
   allOrdersCache.forEach(o => {
@@ -1405,16 +1408,16 @@ function copyAdReport(i) {
 let promptCtl = null;
 let promptDraft = { dest: "", pickup: "" };
 const PROMPT_DEFS = [
-  { k: "welcome", t: "👋 الشرح (زر «اسمع الشرح» وأول مرة يفتح العميل)", s: "اضغط على المركبة اللي عايزها. وبعدين اضغط على الميكروفون الأخضر وقول إنت فين. واضغط على الميكروفون الأحمر وقول رايح فين." },
-  { k: "pickup", t: "🟢 لو العميل مختارش مكانه", s: "حدد مكانك. اكتبه، أو اضغط على علامة الموقع، أو سجّل صوتك." },
-  { k: "dest", t: "🏁 لو العميل سابك «رايح فين» فاضية", s: "لو قلت عايز تروح فين هيجيلك عروض كتير." },
-  { k: "direct_sent", t: "📨 بعد إرسال الطلب المباشر", s: "تم إرسال طلبك لأقرب سواق. استنى رده." },
-  { k: "bids_arrived", t: "💰 لما أول عرض سعر يوصل", s: "وصلك عرض سعر. اختار السواق اللي يناسبك." },
-  { k: "waiting", t: "⏳ زر «اسمع حالة الرحلة» قبل ما السواق يقبل", s: "طلبك لسه مستني رد السواقين. استنى شوية." },
-  { k: "st_assigned", t: "🟢 السواق وافق على الرحلة", s: "السواق وافق على رحلتك." },
-  { k: "st_arrived", t: "📍 السواق وصل عند العميل", s: "السواق وصل عندك." },
-  { k: "st_moving", t: "🚀 الرحلة بدأت", s: "رحلتك بدأت وإنت في الطريق." },
-  { k: "st_done", t: "🏁 الرحلة خلصت", s: "وصلت بالسلامة. شكراً ليك." },
+  { k: "welcome", t: "👋 الشرح (زر «اسمع الشرح» وأول مرة يفتح العميل)", s: "اضغط على المركبة. اضغط الميكروفون الأخضر وقول إنت فين. والأحمر وقول رايح فين." },
+  { k: "pickup", t: "🟢 لو العميل مختارش مكانه", s: "حدد مكانك." },
+  { k: "dest", t: "🏁 لو العميل سابك «رايح فين» فاضية", s: "لو قلت رايح فين هيجيلك عروض كتير." },
+  { k: "direct_sent", t: "📨 بعد إرسال الطلب المباشر", s: "تم إرسال طلبك. استنى رد السواق." },
+  { k: "bids_arrived", t: "💰 لما أول عرض سعر يوصل", s: "وصلك عرض سعر." },
+  { k: "waiting", t: "⏳ زر «اسمع حالة الرحلة» قبل ما السواق يقبل", s: "طلبك لسه مستني." },
+  { k: "st_assigned", t: "🟢 السواق وافق على الرحلة", s: "السواق وافق." },
+  { k: "st_arrived", t: "📍 السواق وصل عند العميل", s: "السواق وصل." },
+  { k: "st_moving", t: "🚀 الرحلة بدأت", s: "بدأت رحلتك." },
+  { k: "st_done", t: "🏁 الرحلة خلصت", s: "وصلت. شكراً." },
   { k: "veh_toktok", t: "🛺 اسم التوكتوك (قول الاسم بس، والسعر بيتقرا لوحده)", s: "توكتوك" },
   { k: "veh_motorcycle", t: "🏍️ اسم الموتوسيكل", s: "موتوسيكل" },
   { k: "veh_tuktukCargo", t: "🛵 اسم التروسيكل", s: "تروسيكل" },
@@ -1489,6 +1492,10 @@ async function savePrompt(key) {
 
 async function refreshAll() {
   if (!ADMIN_KEY) return;
+  try {
+    const on = await adminApi("admin_online", {});
+    if (on.ok) { window.__onlineNow = on.total; window.__onlineBy = on.byVehicle; window.__onlineUsers = on.users; }
+  } catch (e) {}
   try {
     const data = await adminApi("admin_orders", {});
     if (!data.ok) return;
