@@ -2,7 +2,7 @@
   "name": "أبوكبير أسهل بكتير",
   "short_name": "أبوكبير",
   "description": "طلب مشاوير وتكاتك في أبوكبير بسهولة بالصوت أو الموقع",
-  "start_url": "./index_2.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
