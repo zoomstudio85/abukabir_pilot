@@ -133,6 +133,9 @@
   .offer-accept { background: #16a34a; } .offer-reject { background: #b91c1c; }
 
   .vn-btn { background: #fbbf24 !important; color: #0f172a !important; border: 3px solid #f59e0b !important; font-size: 1.05rem !important; padding: 12px 22px !important; box-shadow: 0 3px 0 #b45309; }
+
+  .push-btn { width: 100%; background: #f59e0b; color: #0f172a; border: 3px solid #fbbf24; border-radius: 18px; padding: 16px; font-size: 1.1rem; font-weight: 900; cursor: pointer; margin-bottom: 12px; font-family: inherit; }
+  .push-btn:disabled { background: #334155; color: #cbd5e1; border-color: #475569; }
 </style>
 </head>
 <body>
@@ -167,6 +170,8 @@
   </div>
 
   <div id="work-area" style="display:none;">
+
+    <button type="button" id="push-btn" class="push-btn" style="display:none;" onclick="initPush(true)">🔔 فعّل تنبيه الطلبات</button>
 
     <div id="admin-dispatch-box" class="dispatch-alert" style="display:none;">
       <div style="font-weight:900;color:#fde68a;margin-bottom:6px;">📢 توجيه مباشر من الإدارة ليك:</div>
@@ -240,6 +245,9 @@
   🎤
 </button>
 
+<script src="push-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmmwN_SLsfR1rsmoA1K6qsPF7YyhSiOJrJBgL-TmuDhF5CuLPgK_P_B7nh0ofD5KmYRA/exec";
 const STORAGE_KEYS = {
@@ -465,6 +473,8 @@ function startDriverSession(found) {
   document.getElementById("my-vehicle-type").textContent = found.vehicle;
   setOnlineState(true);
   initMap();
+  initPush(false);
+  requestWake();
   fetchOrders(true);
   clearInterval(pollTimer);
   pollTimer = setInterval(() => fetchOrders(false), 4000);
@@ -561,8 +571,117 @@ function placeHtml(txt, audio, lat, lng, isDest) {
   if (!parts.length) return isDest ? "👈 يتفق عليها مع العميل" : "—";
   return parts.join(" ");
 }
-function speakOrderObj(o) {
-  speakArabic(`طلب جديد لمركبة ${o.Vehicle}. من ${placeSpeak(o.Pickup, o.PickupVoiceAudio, o.PickupLat)}. إلى ${placeSpeak(o.Dropoff, o.DropoffVoiceAudio, "", true)}. الأجرة ${o.Price}.`);
+/* ===== تنبيه الطلبات (v10): نغمة + إعلان مختصر + إشعارات Push ===== */
+const STAGE_SPEAK = { assigned: "تم القبول", arrived: "وصلت", in_progress: "في الطريق", completed: "تم الوصول" };
+let _actx = null, _announcing = false, _pushMsg = null, _pushBound = false, _wake = null;
+
+function playAlarm() {
+  try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
+  return new Promise(res => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      _actx = _actx || new AC();
+      if (_actx.state === "suspended") _actx.resume();
+      const t0 = _actx.currentTime;
+      [0, 0.35, 0.7].forEach(off => {
+        const o = _actx.createOscillator(), g = _actx.createGain();
+        o.type = "square"; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, t0 + off);
+        g.gain.exponentialRampToValueAtTime(0.5, t0 + off + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.28);
+        o.connect(g); g.connect(_actx.destination); o.start(t0 + off); o.stop(t0 + off + 0.3);
+      });
+      setTimeout(res, 1100);
+    } catch (e) { res(); }
+  });
+}
+function speakAsync(text) {
+  return new Promise(res => {
+    try {
+      if (!window.speechSynthesis) return res();
+      const u = new SpeechSynthesisUtterance(text); u.lang = "ar-EG"; u.rate = 0.95;
+      u.onend = res; u.onerror = res;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(res, 9000);
+    } catch (e) { res(); }
+  });
+}
+async function playClip(url) {
+  try {
+    const a = await playVoiceUrl(url);
+    if (!a) return;
+    await new Promise(res => { a.onended = res; a.onerror = res; setTimeout(res, 45000); });
+  } catch (e) {}
+}
+/* الإعلان المختصر: «طلب جديد» ثم «من» (كتابة أو فويس العميل) ثم «إلى» (كتابة أو فويس العميل) */
+async function announceOrder(o, force) {
+  if (_announcing && !force) return;
+  _announcing = true;
+  try {
+    await speakAsync("طلب جديد");
+    if (o.PickupVoiceAudio) { await speakAsync("من"); await playClip(o.PickupVoiceAudio); }
+    else if (o.Pickup) await speakAsync("من " + o.Pickup);
+    else if (o.PickupLat) await speakAsync("من موقع العميل");
+    if (o.DropoffVoiceAudio) { await speakAsync("إلى"); await playClip(o.DropoffVoiceAudio); }
+    else if (o.Dropoff) await speakAsync("إلى " + o.Dropoff);
+  } finally { _announcing = false; }
+}
+async function notifyNewOrder(o) { await playAlarm(); await announceOrder(o); }
+function speakOrderObj(o) { announceOrder(o, true); }
+
+async function requestWake() {
+  try {
+    if ("wakeLock" in navigator && !_wake) {
+      _wake = await navigator.wakeLock.request("screen");
+      _wake.addEventListener("release", () => { _wake = null; });
+    }
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && currentDriver) { requestWake(); fetchOrders(false); }   /* السواق رجع للصفحة: نحدّث فوراً */
+});
+
+function isIOSTab() { return /iPad|iPhone|iPod/.test(navigator.userAgent) && !(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)); }
+async function initPush(fromClick) {
+  const btn = document.getElementById("push-btn");
+  if (!btn) return;
+  if (!window.PUSH_CONFIG || !PUSH_CONFIG.apiKey || !PUSH_CONFIG.vapidKey) { btn.style.display = "none"; return; }   /* لسه الإدارة مفعّلتش الإشعارات */
+  if (!window.firebase || !("serviceWorker" in navigator) || !("Notification" in window)) {
+    btn.style.display = "block"; btn.disabled = true;
+    btn.textContent = isIOSTab() ? "📲 على الآيفون: أضف الصفحة للشاشة الرئيسية الأول ثم افتحها من الأيقونة" : "⚠ المتصفح ده مش بيدعم التنبيهات — استخدم Chrome";
+    return;
+  }
+  if (Notification.permission === "denied") {
+    btn.style.display = "block"; btn.disabled = true;
+    btn.textContent = "🔕 التنبيهات مقفولة — افتح إعدادات الموقع واسمح بالإشعارات";
+    return;
+  }
+  if (Notification.permission !== "granted" && !fromClick) {
+    btn.style.display = "block"; btn.disabled = false;
+    btn.textContent = "🔔 اضغط هنا عشان توصلك تنبيهات الطلبات";
+    return;
+  }
+  try {
+    btn.disabled = true; btn.textContent = "⏳ جاري التفعيل...";
+    if (Notification.permission !== "granted") {
+      const p = await Notification.requestPermission();
+      if (p !== "granted") { btn.disabled = false; btn.textContent = "🔔 لازم تسمح بالإشعارات — اضغط تاني"; return; }
+    }
+    const reg = await navigator.serviceWorker.register("firebase-messaging-sw.js");
+    await navigator.serviceWorker.ready;
+    if (!firebase.apps.length) firebase.initializeApp(PUSH_CONFIG);
+    _pushMsg = _pushMsg || firebase.messaging();
+    const tok = await _pushMsg.getToken({ vapidKey: PUSH_CONFIG.vapidKey, serviceWorkerRegistration: reg });
+    if (!tok) throw new Error("no token");
+    const data = await apiPost("register_push", { token: driverToken, fcmToken: tok });
+    if (!data.ok) throw new Error(data.error || "register");
+    if (!_pushBound) { _pushBound = true; _pushMsg.onMessage(() => { fetchOrders(false); }); }
+    btn.style.display = "none";
+    if (fromClick) alert("تمام ✅ التنبيهات اتفعّلت على الموبايل ده.");
+  } catch (e) {
+    btn.style.display = "block"; btn.disabled = false;
+    btn.textContent = "⚠ تعذر تفعيل التنبيهات — اضغط تاني";
+  }
 }
 
 function speakCurrentOrder() {
@@ -644,8 +763,7 @@ async function fetchOrders(manual) {
   const newest = list[0];
   if (newest && String(newest.ID) !== lastSpokenOrderId) {
     lastSpokenOrderId = String(newest.ID);
-    if (newest.Mode === "direct") speakArabic(`طلب مباشر ليك. من ${placeSpeak(newest.Pickup, newest.PickupVoiceAudio, newest.PickupLat)}. الأجرة ${newest.Price}. اضغط قبول أو رفض`);
-    else speakOrderObj(newest);
+    notifyNewOrder(newest);   /* نغمة + «طلب جديد» + من/إلى زي ما العميل قالهم */
   }
 
   /* منعيدش رسم القايمة لو مفيش تغيير، عشان اللي السائق بيكتبه في خانة السعر ميتمسحش */
@@ -704,7 +822,7 @@ async function acceptDirect(orderId) {
       alert(data.error || "تعذر قبول الطلب");
       if (data.code === "auth" || data.code === "frozen") { forceLogout(data.error); return; }
     } else {
-      speakArabic("تم قبول الطلب. اتحرك لمكان العميل");
+      speakArabic("تم القبول");
     }
   } catch (e) { alert(netMsg(e)); return; }
   lastOpenSig = "";
@@ -753,7 +871,7 @@ async function submitDriverBid(orderId) {
   } catch (e) { alert(netMsg(e)); return; }
 
   lastOpenSig = "";
-  speakArabic(`تم إرسال عرض سعرك بقيمة ${offerPrice} جنيه للعميل`);
+  speakArabic("تم الإرسال");
   fetchOrders(false);
 }
 
@@ -816,7 +934,7 @@ async function updateTripStage(stageCode) {
   } catch (e) { alert(netMsg(e)); return; }
 
   refreshMyLocation(translateStatusAr(stageCode));
-  speakArabic(translateStatusAr(stageCode));
+  speakArabic(STAGE_SPEAK[stageCode] || "");
   fetchOrders(false);
 }
 
@@ -844,7 +962,7 @@ async function toggleDriverFabMic() {
         if (!res.ok) { if (fb) fb.textContent = "⚠ " + (res.error || "تعذر إرسال الفويس نوت"); return; }
       } catch (e) { if (fb) fb.textContent = "⚠ " + netMsg(e); return; }
       if (fb) fb.textContent = "✅ تم إرسال الفويس نوت للعميل فوراً!";
-      speakArabic("تم إرسال رسالتك الصوتية");
+      speakArabic("تم الإرسال");
       fetchOrders(false);
     });
   } catch (e) {

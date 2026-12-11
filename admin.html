@@ -721,7 +721,7 @@ function mapAdminDriver(d) {
     name: d.Name, user: d.DriverUser, phone: d.Phone, vehicle: d.VehicleType, plate: String(d.PlateNumber || ""),
     status: d.Status || "نشط", trusted: String(d.Trusted).toUpperCase() === "TRUE", exp: d.Exp || "5 سنوات",
     rating: String(d.Rating || "4.9"), trips: Number(d.Trips || 0), bio: d.Bio || "",
-    driverPhoto: d.DriverPhoto || "", vehiclePhoto: d.VehiclePhoto || "", hasPassword: !!d.HasPassword
+    driverPhoto: d.DriverPhoto || "", vehiclePhoto: d.VehiclePhoto || "", hasPassword: !!d.HasPassword, devices: Number(d.Devices || 0)
   };
 }
 async function reloadDrivers() {
@@ -1127,6 +1127,17 @@ async function toggleFreezeDriver(idx) {
   await reloadDrivers();
 }
 
+async function testPush(idx) {
+  const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
+  if (!drvs[idx]) return;
+  try {
+    const data = await adminApi("admin_test_push", { driverUser: drvs[idx].user });
+    alert(data.ok
+      ? (data.sent > 0 ? `اتبعت إشعار اختبار لـ ${data.sent} جهاز. لو وصل للسواق يبقى التنبيهات شغالة ✅` : "السيرفر حاول يبعت بس مفيش جهاز استلم. السواق يفعّل التنبيهات من موبايله تاني.")
+      : (data.error || "تعذر الاختبار"));
+  } catch (e) { alert(netMsg(e)); }
+  await reloadDrivers();
+}
 async function resetDriverPassword(idx) {
   const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
   if (!drvs[idx]) return;
@@ -1173,13 +1184,14 @@ function renderDriversTable() {
             <span>${esc(d.vehicle)}</span>
           </div>
         </td>
-        <td style="color:var(--info);font-weight:700;">${esc(d.user)}${d.hasPassword ? '' : '<div style="color:#f87171;font-size:.7rem;">⚠ بدون كلمة سر</div>'}</td>
+        <td style="color:var(--info);font-weight:700;">${esc(d.user)}<div style="font-size:.7rem;color:var(--muted);font-weight:400;">${d.devices ? "🔔 " + d.devices + " جهاز" : "🔕 مفيش تنبيهات"}</div>${d.hasPassword ? '' : '<div style="color:#f87171;font-size:.7rem;">⚠ بدون كلمة سر</div>'}</td>
         <td>⭐ ${esc(d.rating || '4.9')} (${esc(d.trips || 0)})</td>
         <td>${esc(d.plate)}</td>
         <td><span class="badge ${badgeClass}">${esc(d.status)}</span></td>
         <td>
           <button class="btn btn-sm btn-ghost" onclick="editDriver(${i})">تعديل</button>
           <button class="btn btn-sm btn-ghost" onclick="resetDriverPassword(${i})">🔑 كلمة السر</button>
+          <button class="btn btn-sm btn-ghost" onclick="testPush(${i})">🔔 اختبار</button>
           <button class="btn btn-sm ${d.status === 'مجمد' ? 'btn-ok' : 'btn-warn'}" onclick="toggleFreezeDriver(${i})">
             ${d.status === 'مجمد' ? 'فك التجميد' : 'تجميد'}
           </button>
