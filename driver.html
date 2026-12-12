@@ -12,150 +12,153 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="سائق أبوكبير" />
   <title>أبوكبير أسهل بكتير — تطبيق السائق</title>
-</head>
-<style>
-  :root {
-    --bg: #0f172a; --card: #1e293b; --ink: #f8fafc; --muted: #94a3b8;
-    --brand: #f59e0b; --ok: #10b981; --warn: #ef4444; --info: #38bdf8; --border: #334155;
-  }
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 110px; }
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --ink: #f8fafc; --muted: #94a3b8;
+      --brand: #f59e0b; --ok: #10b981; --warn: #ef4444; --info: #38bdf8; --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 110px; }
 
-  .news-ticker-bar {
-    background: #090d16; color: #fff; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 8px; padding: 6px 12px; overflow: hidden;
-  }
-  .ticker-label {
-    background: var(--brand); color: #0f172a; font-weight: 900; font-size: .72rem;
-    padding: 2px 8px; border-radius: 999px; white-space: nowrap;
-  }
-  .ticker-track { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-size: .78rem; }
-  .ticker-track::-webkit-scrollbar { display: none; }
-  .t-chip { padding: 2px 9px; border-radius: 999px; font-weight: 700; }
-  .t-chip.alert, .t-chip.traffic { background: rgba(239,68,68,.2); color: #fecaca; border: 1px solid #ef4444; }
-  .t-chip.news { background: rgba(56,189,248,.2); color: #bae6fd; border: 1px solid #38bdf8; }
-  .t-chip.ad { background: rgba(245,158,11,.22); color: #fde68a; border: 1px solid #f59e0b; }
+    .news-ticker-bar {
+      background: #090d16; color: #fff; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px; padding: 6px 12px; overflow: hidden;
+    }
+    .ticker-label {
+      background: var(--brand); color: #0f172a; font-weight: 900; font-size: .72rem;
+      padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .ticker-track { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-size: .78rem; }
+    .ticker-track::-webkit-scrollbar { display: none; }
+    .t-chip { padding: 2px 9px; border-radius: 999px; font-weight: 700; }
+    .t-chip.alert, .t-chip.traffic { background: rgba(239,68,68,.2); color: #fecaca; border: 1px solid #ef4444; }
+    .t-chip.news { background: rgba(56,189,248,.2); color: #bae6fd; border: 1px solid #38bdf8; }
+    .t-chip.ad { background: rgba(245,158,11,.22); color: #fde68a; border: 1px solid #f59e0b; }
 
-  header {
-    background: #111827; padding: 12px 16px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 600;
-  }
-  .status-pill-btn {
-    border: none; border-radius: 999px; padding: 10px 18px; font-weight: 900; font-size: .95rem;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: .2s;
-  }
-  .status-pill-btn.online { background: var(--ok); color: #052e16; box-shadow: 0 0 18px rgba(16,185,129,.45); }
-  .status-pill-btn.offline { background: #334155; color: #f8fafc; }
+    header {
+      background: #111827; padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 600;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-hdr {
+      border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px;
+      font-weight: 800; font-size: .85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .status-pill-btn {
+      border: none; border-radius: 999px; padding: 10px 18px; font-weight: 900; font-size: .95rem;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: .2s;
+    }
+    .status-pill-btn.online { background: var(--ok); color: #052e16; box-shadow: 0 0 18px rgba(16,185,129,.45); }
+    .status-pill-btn.offline { background: #334155; color: #f8fafc; }
 
-  .container { max-width: 580px; margin: 0 auto; padding: 14px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .container { max-width: 580px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
 
-  input {
-    width: 100%; padding: 12px; border-radius: 14px; border: 1.5px solid var(--border);
-    background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 10px;
-  }
-  .btn {
-    width: 100%; border: none; border-radius: 14px; padding: 13px; font-weight: 900;
-    font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-  }
-  .btn-brand { background: var(--brand); color: #0f172a; }
-  .btn-ok { background: var(--ok); color: #052e16; }
-  .btn-info { background: var(--info); color: #082f49; }
-  .btn-warn { background: var(--warn); color: #fff; }
+    input {
+      width: 100%; padding: 12px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 10px;
+    }
+    .btn {
+      width: 100%; border: none; border-radius: 14px; padding: 13px; font-weight: 900;
+      font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-brand { background: var(--brand); color: #0f172a; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-info { background: var(--info); color: #082f49; }
+    .btn-warn { background: var(--warn); color: #fff; }
 
-  .order-rect {
-    background: #0f172a; border: 2px solid var(--brand); border-radius: 16px; padding: 14px; margin-bottom: 12px;
-  }
-  .order-rect-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .order-route { font-size: 1.02rem; font-weight: 900; color: #fef3c7; line-height: 1.5; margin-bottom: 8px; }
-  .speak-btn {
-    background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 10px;
-    padding: 7px 12px; font-size: .84rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-  }
+    .order-rect {
+      background: #0f172a; border: 2px solid var(--brand); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .order-rect-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .order-route { font-size: 1.02rem; font-weight: 900; color: #fef3c7; line-height: 1.5; margin-bottom: 8px; }
+    .speak-btn {
+      background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 10px;
+      padding: 7px 12px; font-size: .84rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
 
-  .bid-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  .bid-row input[type="number"] { margin: 0; width: 115px; padding: 10px; font-size: 1rem; text-align: center; font-weight: 900; }
-  .bid-row input[type="text"] { margin: 0; flex: 1; min-width: 140px; padding: 10px; font-size: .88rem; }
-  .bid-row button { width: 100%; padding: 11px 16px; }
+    .bid-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .bid-row input[type="number"] { margin: 0; width: 115px; padding: 10px; font-size: 1rem; text-align: center; font-weight: 900; }
+    .bid-row input[type="text"] { margin: 0; flex: 1; min-width: 140px; padding: 10px; font-size: .88rem; }
+    .bid-row button { width: 100%; padding: 11px 16px; }
 
-  /* رادار مراحل الرحلة بالأيقونات المميزة في وضع التركيز */
-  .radar-icons-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;
-  }
-  .stage-ico-btn {
-    border: 2px solid var(--border); background: #0f172a; color: #e2e8f0; border-radius: 16px;
-    padding: 14px 10px; cursor: pointer; text-align: center; transition: .2s;
-  }
-  .stage-ico-btn .big-ico { font-size: 2rem; display: block; margin-bottom: 6px; }
-  .stage-ico-btn .lbl { font-size: .92rem; font-weight: 900; display: block; }
-  .stage-ico-btn.green { border-color: #10b981; background: rgba(16,185,129,.14); color: #a7f3d0; }
-  .stage-ico-btn.blue { border-color: #38bdf8; background: rgba(56,189,248,.14); color: #bae6fd; }
-  .stage-ico-btn.amber { border-color: #f59e0b; background: rgba(245,158,11,.14); color: #fde68a; }
-  .stage-ico-btn.red { border-color: #ef4444; background: rgba(239,68,68,.22); color: #fecaca; }
-  .stage-ico-btn.active-stage { transform: scale(1.02); box-shadow: 0 0 0 3px #fff; }
+    .radar-icons-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;
+    }
+    .stage-ico-btn {
+      border: 2px solid var(--border); background: #0f172a; color: #e2e8f0; border-radius: 16px;
+      padding: 14px 10px; cursor: pointer; text-align: center; transition: .2s;
+    }
+    .stage-ico-btn .big-ico { font-size: 2rem; display: block; margin-bottom: 6px; }
+    .stage-ico-btn .lbl { font-size: .92rem; font-weight: 900; display: block; }
+    .stage-ico-btn.green { border-color: #10b981; background: rgba(16,185,129,.14); color: #a7f3d0; }
+    .stage-ico-btn.blue { border-color: #38bdf8; background: rgba(56,189,248,.14); color: #bae6fd; }
+    .stage-ico-btn.amber { border-color: #f59e0b; background: rgba(245,158,11,.14); color: #fde68a; }
+    .stage-ico-btn.red { border-color: #ef4444; background: rgba(239,68,68,.22); color: #fecaca; }
+    .stage-ico-btn.active-stage { transform: scale(1.02); box-shadow: 0 0 0 3px #fff; }
 
-  #driver-map { height: 210px; width: 100%; border-radius: 14px; border: 1px solid var(--border); margin-top: 12px; }
+    #driver-map { height: 210px; width: 100%; border-radius: 14px; border: 1px solid var(--border); margin-top: 12px; }
 
-  /* شات السائق المباشر (نص + فويس نوت) في وضع التركيز */
-  .chat-box {
-    max-height: 250px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border);
-    border-radius: 12px; padding: 10px; margin: 12px 0 8px;
-  }
-  .msg { padding: 8px 11px; border-radius: 12px; margin-bottom: 6px; font-size: .86rem; max-width: 88%; }
-  .msg-drv { background: #065f46; color: #ecfdf5; margin-right: auto; border: 1px solid #10b981; }
-  .msg-cli { background: #334155; color: #f8fafc; margin-left: auto; }
+    .chat-box {
+      max-height: 250px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin: 12px 0 8px;
+    }
+    .msg { padding: 8px 11px; border-radius: 12px; margin-bottom: 6px; font-size: .86rem; max-width: 88%; }
+    .msg-drv { background: #065f46; color: #ecfdf5; margin-right: auto; border: 1px solid #10b981; }
+    .msg-cli { background: #334155; color: #f8fafc; margin-left: auto; }
 
-  .fab-mic {
-    position: fixed; bottom: 20px; left: 20px; width: 72px; height: 72px; border-radius: 50%;
-    background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: 3px solid #fff;
-    font-size: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer;
-    z-index: 900; box-shadow: 0 10px 25px rgba(239,68,68,.55);
-    animation: micPulse 1.8s infinite;
-  }
-  .fab-mic.recording {
-    background: #10b981; color: #052e16; animation: micPulseFast .7s infinite;
-  }
-  @keyframes micPulse {
-    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); transform: scale(1); }
-    70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); transform: scale(1.05); }
-    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); }
-  }
-  @keyframes micPulseFast { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    .fab-mic {
+      position: fixed; bottom: 20px; left: 20px; width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: 3px solid #fff;
+      font-size: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer;
+      z-index: 900; box-shadow: 0 10px 25px rgba(239,68,68,.55);
+      animation: micPulse 1.8s infinite;
+    }
+    .fab-mic.recording {
+      background: #10b981; color: #052e16; animation: micPulseFast .7s infinite;
+    }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); transform: scale(1); }
+      70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); transform: scale(1.05); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); }
+    }
+    @keyframes micPulseFast { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
-  .dispatch-alert {
-    background: linear-gradient(135deg, #78350f, #92400e); border: 2px solid #f59e0b;
-    border-radius: 16px; padding: 14px; margin-bottom: 14px;
-  }
+    .dispatch-alert {
+      background: linear-gradient(135deg, #78350f, #92400e); border: 2px solid #f59e0b;
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
+    }
 
-  .vn-btn { background: #16a34a; color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font-size: .9rem; font-weight: 800; cursor: pointer; margin-top: 4px; font-family: inherit; }
-  .vn-btn:active { transform: scale(.97); }
+    .vn-btn { background: #16a34a; color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font-size: .9rem; font-weight: 800; cursor: pointer; margin-top: 4px; font-family: inherit; }
+    .vn-btn:active { transform: scale(.97); }
 
-  .map-link { display: inline-block; background: #2563eb; color: #fff; text-decoration: none; border-radius: 999px; padding: 8px 14px; font-size: .86rem; font-weight: 800; margin-top: 4px; }
-  .offer-card { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
-  .offer-top { font-size: 1.15rem; font-weight: 900; color: #86efac; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .offer-timer { background: #16a34a; color: #fff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; }
-  .offer-fare { font-size: 1.6rem; font-weight: 900; color: #6ee7b7; margin: 6px 0; }
-  .offer-actions { display: flex; gap: 10px; margin-top: 10px; }
-  .offer-actions button { flex: 1; border: 0; border-radius: 14px; padding: 16px 8px; font-size: 1.1rem; font-weight: 900; cursor: pointer; font-family: inherit; color: #fff; }
-  .offer-accept { background: #16a34a; } .offer-reject { background: #b91c1c; }
+    .map-link { display: inline-block; background: #2563eb; color: #fff; text-decoration: none; border-radius: 999px; padding: 8px 14px; font-size: .86rem; font-weight: 800; margin-top: 4px; }
+    .offer-card { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
+    .offer-top { font-size: 1.15rem; font-weight: 900; color: #86efac; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .offer-timer { background: #16a34a; color: #fff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; }
+    .offer-fare { font-size: 1.6rem; font-weight: 900; color: #6ee7b7; margin: 6px 0; }
+    .offer-actions { display: flex; gap: 10px; margin-top: 10px; }
+    .offer-actions button { flex: 1; border: 0; border-radius: 14px; padding: 16px 8px; font-size: 1.1rem; font-weight: 900; cursor: pointer; font-family: inherit; color: #fff; }
+    .offer-accept { background: #16a34a; } .offer-reject { background: #b91c1c; }
 
-  .vn-btn { background: #fbbf24 !important; color: #0f172a !important; border: 3px solid #f59e0b !important; font-size: 1.05rem !important; padding: 12px 22px !important; box-shadow: 0 3px 0 #b45309; }
+    .vn-btn { background: #fbbf24 !important; color: #0f172a !important; border: 3px solid #f59e0b !important; font-size: 1.05rem !important; padding: 12px 22px !important; box-shadow: 0 3px 0 #b45309; }
 
-  .push-btn { width: 100%; background: #f59e0b; color: #0f172a; border: 3px solid #fbbf24; border-radius: 18px; padding: 16px; font-size: 1.1rem; font-weight: 900; cursor: pointer; margin-bottom: 12px; font-family: inherit; }
-  .push-btn:disabled { background: #334155; color: #cbd5e1; border-color: #475569; }
+    .push-btn { width: 100%; background: #f59e0b; color: #0f172a; border: 3px solid #fbbf24; border-radius: 18px; padding: 16px; font-size: 1.1rem; font-weight: 900; cursor: pointer; margin-bottom: 12px; font-family: inherit; }
+    .push-btn:disabled { background: #334155; color: #cbd5e1; border-color: #475569; }
 
-  @keyframes drvpulse { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,.65); } 50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255,255,255,0); } }
-  .stage-ico-btn { background: #0f172a !important; border: 3px solid #334155 !important; color: #94a3b8 !important; transition: .25s; position: relative; }
-  .stage-ico-btn.done { opacity: .55; filter: saturate(.5); }
-  .stage-ico-btn.done::after { content: "✓"; position: absolute; top: 6px; left: 10px; font-size: 1.3rem; font-weight: 900; color: #86efac; }
-  .stage-ico-btn.locked { opacity: .28; filter: grayscale(1); pointer-events: none; }
-  .stage-ico-btn.next { opacity: 1; filter: none; animation: drvpulse 1.1s infinite; color: #fff !important; }
-  .stage-ico-btn.next.blue { background: #0369a1 !important; border-color: #38bdf8 !important; }
-  .stage-ico-btn.next.amber { background: #b45309 !important; border-color: #fbbf24 !important; }
-  .stage-ico-btn.next.red { background: #b91c1c !important; border-color: #f87171 !important; }
-  .stage-ico-btn.next.green { background: #047857 !important; border-color: #34d399 !important; }
-  .stage-ico-btn .big-ico { font-size: 2.4rem !important; }
-</style>
+    @keyframes drvpulse { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,.65); } 50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255,255,255,0); } }
+    .stage-ico-btn { background: #0f172a !important; border: 3px solid #334155 !important; color: #94a3b8 !important; transition: .25s; position: relative; }
+    .stage-ico-btn.done { opacity: .55; filter: saturate(.5); }
+    .stage-ico-btn.done::after { content: "✓"; position: absolute; top: 6px; left: 10px; font-size: 1.3rem; font-weight: 900; color: #86efac; }
+    .stage-ico-btn.locked { opacity: .28; filter: grayscale(1); pointer-events: none; }
+    .stage-ico-btn.next { opacity: 1; filter: none; animation: drvpulse 1.1s infinite; color: #fff !important; }
+    .stage-ico-btn.next.blue { background: #0369a1 !important; border-color: #38bdf8 !important; }
+    .stage-ico-btn.next.amber { background: #b45309 !important; border-color: #fbbf24 !important; }
+    .stage-ico-btn.next.red { background: #b91c1c !important; border-color: #f87171 !important; }
+    .stage-ico-btn.next.green { background: #047857 !important; border-color: #34d399 !important; }
+    .stage-ico-btn .big-ico { font-size: 2.4rem !important; }
+  </style>
 </head>
 <body>
 
@@ -172,10 +175,12 @@
     <div id="drv-badge-info" style="font-size:.76rem;color:var(--muted);">شاشة السائق</div>
     <button type="button" id="logout-btn" style="display:none;background:none;border:0;color:#fca5a5;font-size:.74rem;padding:0;cursor:pointer;" onclick="logoutDriver()">تسجيل الخروج</button>
   </div>
-  <button type="button" id="top-status-btn" class="status-pill-btn offline" onclick="toggleOnline()">
-    ⚪ غير نشط
-  <button type="button" class="btn-hdr" id="driverPwaInstallBtn" style="display:none;background:#f59e0b;color:#0f172a;border-color:#f59e0b;" onclick="installDriverPwa()">📲 تثبيت</button>
-  </button>
+  <div class="header-actions">
+    <button type="button" id="top-status-btn" class="status-pill-btn offline" onclick="toggleOnline()">
+      ⚪ غير نشط
+    </button>
+    <button type="button" class="btn-hdr" id="driverPwaInstallBtn" style="display:none;background:#f59e0b;color:#0f172a;border-color:#f59e0b;" onclick="installDriverPwa()">📲 تثبيت</button>
+  </div>
 </header>
 
 <div class="container">
@@ -199,7 +204,6 @@
       <div id="admin-dispatch-voice"></div>
     </div>
 
-    <!-- 1. وضع الانتظار: يعرض الطلبات المفتوحة فقط لتقديم سعر عليها -->
     <div class="card" id="incoming-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <span style="font-weight:900;color:var(--brand);font-size:1.02rem;">📥 الطلبات المفتوحة لـ (<span id="my-vehicle-type">توكتوك</span>)</span>
@@ -210,7 +214,6 @@
       </div>
     </div>
 
-    <!-- 2. وضع الرحلة النشطة (وضع التركيز): بمجرد قبول العميل لعرضه تختفي كل الطلبات التانية تماماً وتظهر شاشة الرحلة الحالية فقط -->
     <div class="card" id="active-trip-card" style="display:none;border:2px solid #10b981;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
         <span style="font-weight:900;color:var(--ok);font-size:1.04rem;">🎯 وضع التركيز — رحلتك النشطة الآن</span>
@@ -224,7 +227,6 @@
         <a id="call-client-btn" class="speak-btn" style="text-decoration:none;border-color:#10b981;color:#6ee7b7;" href="tel:">📞 اتصال بالعميل</a>
       </div>
 
-      <!-- الشات المباشر نص/فويس مع العميل -->
       <div style="font-weight:900;color:#38bdf8;font-size:.9rem;margin-top:10px;">💬 الشات المباشر مع العميل (كتابة + فويس نوت)</div>
       <div class="chat-box" id="driver-chat-box">
         <div class="msg msg-cli">أهلاً يا أسطى، يمكنك إرسال رسالة نصية أو الضغط على زر المايك لإرسال فويس نوت للعميل.</div>
@@ -234,7 +236,6 @@
         <button type="button" class="btn btn-info" style="width:auto;padding:11px 15px;font-size:.88rem;" onclick="sendDriverTextChat()">إرسال</button>
       </div>
 
-      <!-- أزرار مراحل الرحلة + إنهاء الرحلة الفوري -->
       <div class="radar-icons-grid">
         <button type="button" id="ico-accept" class="stage-ico-btn green" onclick="updateTripStage('assigned')">
           <span class="big-ico">🟢</span>
@@ -265,6 +266,7 @@
   🎤
 </button>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="push-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
@@ -312,12 +314,11 @@ function blobToBase64(blob) {
   });
 }
 
-/* ===== أدوات الأمان والاتصال (v7) ===== */
 const SESSION_KEY = "abukabir_driver_session_v7";
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function safeUrl(u) { u = String(u || ""); return /^(https:\/\/|blob:)/.test(u) ? u : ""; }
 function safeTel(p) { return String(p || "").replace(/[^0-9+]/g, ""); }
-/* ===== الصوت (v8): تسجيل WAV يشتغل على كل الموبايلات + تشغيل عبر السيرفر ===== */
+
 const VOICE_MAX_MS = 40000;
 function pcmToWavBlob(pcm, rate) {
   const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
@@ -347,7 +348,7 @@ async function recordedBlobToWavDataUrl(blob) {
       if (p && p.then) p.then(res, rej); else off.oncomplete = e => res(e.renderedBuffer);
     });
     return await blobToDataUrl(pcmToWavBlob(rendered.getChannelData(0), rate));
-  } catch (e) { return await blobToDataUrl(blob); }   /* لو التحويل فشل نبعت الأصلي */
+  } catch (e) { return await blobToDataUrl(blob); }
 }
 async function startVoiceRecording() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -406,7 +407,6 @@ async function playVoice(btn) {
     btn.textContent = "⏸ إيقاف";
     a.onended = () => { btn.textContent = idle; };
   } catch (e) {
-    /* الآيفون بيمنع التشغيل بعد التحميل — الضغطة التانية بتشتغل فوراً لأن الملف اتحمّل */
     btn.textContent = (e && e.name === "NotAllowedError") ? "🔊 اضغط تاني" : "⚠ تعذر التشغيل";
     if (!(e && e.name === "NotAllowedError")) setTimeout(() => { btn.textContent = idle; }, 2500);
   }
@@ -550,7 +550,7 @@ function setOnlineState(state) {
 }
 
 function initMap() {
-  if (map) return;
+  if (map || !window.L) return;
   map = L.map("driver-map").setView([30.7258, 31.6660], 14);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "© OpenStreetMap"
@@ -591,7 +591,7 @@ function placeHtml(txt, audio, lat, lng, isDest) {
   if (!parts.length) return isDest ? "👈 يتفق عليها مع العميل" : "—";
   return parts.join(" ");
 }
-/* ===== تنبيه الطلبات (v10): نغمة + إعلان مختصر + إشعارات Push ===== */
+
 const STAGE_SPEAK = { assigned: "تم القبول", arrived: "وصلت", in_progress: "في الطريق", completed: "تم الوصول" };
 let _actx = null, _announcing = false, _pushMsg = null, _pushBound = false, _wake = null;
 
@@ -633,7 +633,6 @@ async function playClip(url) {
     await new Promise(res => { a.onended = res; a.onerror = res; setTimeout(res, 45000); });
   } catch (e) {}
 }
-/* الإعلان المختصر: «طلب جديد» ثم «من» (كتابة أو فويس العميل) ثم «إلى» (كتابة أو فويس العميل) */
 async function announceOrder(o, force) {
   if (_announcing && !force) return;
   _announcing = true;
@@ -658,14 +657,14 @@ async function requestWake() {
   } catch (e) {}
 }
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && currentDriver) { requestWake(); fetchOrders(false); }   /* السواق رجع للصفحة: نحدّث فوراً */
+  if (!document.hidden && currentDriver) { requestWake(); fetchOrders(false); }
 });
 
 function isIOSTab() { return /iPad|iPhone|iPod/.test(navigator.userAgent) && !(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)); }
 async function initPush(fromClick) {
   const btn = document.getElementById("push-btn");
   if (!btn) return;
-  if (!window.PUSH_CONFIG || !PUSH_CONFIG.apiKey || !PUSH_CONFIG.vapidKey) { btn.style.display = "none"; return; }   /* لسه الإدارة مفعّلتش الإشعارات */
+  if (!window.PUSH_CONFIG || !PUSH_CONFIG.apiKey || !PUSH_CONFIG.vapidKey) { btn.style.display = "none"; return; }
   if (!window.firebase || !("serviceWorker" in navigator) || !("Notification" in window)) {
     btn.style.display = "block"; btn.disabled = true;
     btn.textContent = isIOSTab() ? "📲 على الآيفون: أضف الصفحة للشاشة الرئيسية الأول ثم افتحها من الأيقونة" : "⚠ المتصفح ده مش بيدعم التنبيهات — استخدم Chrome";
@@ -727,7 +726,6 @@ async function fetchOrders(manual) {
     return;
   }
 
-  /* توجيه الإدارة (نص + فويس) */
   const dBox = document.getElementById("admin-dispatch-box");
   if (data.dispatch) {
     dBox.style.display = "block";
@@ -746,7 +744,6 @@ async function fetchOrders(manual) {
   orders.forEach(o => { window.__ordersById[o.ID] = o; });
   const me = currentDriver.user.toLowerCase();
 
-  /* وضع الرحلة النشطة: بمجرد قبول الطلب تختفي باقي الطلبات */
   const ongoing = orders.find(o => String(o.DriverUser).toLowerCase() === me && ["assigned", "arrived", "in_progress"].includes(o.Status));
   if (ongoing) {
     if (lastActiveId !== ongoing.ID) { const cb = document.getElementById("driver-chat-box"); cb.dataset.n = ""; cb.innerHTML = ""; }
@@ -783,10 +780,9 @@ async function fetchOrders(manual) {
   const newest = list[0];
   if (newest && String(newest.ID) !== lastSpokenOrderId) {
     lastSpokenOrderId = String(newest.ID);
-    notifyNewOrder(newest);   /* نغمة + «طلب جديد» + من/إلى زي ما العميل قالهم */
+    notifyNewOrder(newest);
   }
 
-  /* منعيدش رسم القايمة لو مفيش تغيير، عشان اللي السائق بيكتبه في خانة السعر ميتمسحش */
   const sig = JSON.stringify(list.map(o => [o.ID, o.Mode, o.OfferUser ? 1 : 0, o.Bids[0] ? o.Bids[0].offerPrice : "", o.Bids[0] ? o.Bids[0].note : ""]));
   if (sig === lastOpenSig) return;
   lastOpenSig = sig;
@@ -908,8 +904,6 @@ function renderActiveTrip(o) {
     <div style="color:#fde68a;margin-top:4px;"><strong>المرحلة الحالية:</strong> ${esc(translateStatusAr(o.Status))}</div>
   `;
 
-  const st = String(o.Status || "");
-  /* أربع بطاقات: اللي خلصت ✓ باهتة، واللي ليها الدور بتنبض وتتضغط، والباقي مقفول */
   const rank = { assigned: 1, arrived: 2, in_progress: 3, completed: 4 }[String(o.Status)] || 1;
   ["ico-accept", "ico-arrived", "ico-moving", "ico-finish"].forEach((id, i) => {
     const b = document.getElementById(id), n = i + 1;
@@ -921,7 +915,7 @@ function renderActiveTrip(o) {
 
   if (Array.isArray(o.Chat) && o.Chat.length) {
     const box = document.getElementById("driver-chat-box");
-    if (box.dataset.n !== String(o.Chat.length)) {   /* إعادة الرسم بس لو فيه رسالة جديدة */
+    if (box.dataset.n !== String(o.Chat.length)) {
       box.dataset.n = String(o.Chat.length);
       box.innerHTML = o.Chat.map(m => `
         <div class="msg ${m.from === 'driver' ? 'msg-drv' : 'msg-cli'}">
@@ -1001,6 +995,8 @@ async function toggleDriverFabMic() {
 loadDriverNewsTicker();
 setInterval(loadDriverNewsTicker, 30000);
 tryRestoreSession();
+</script>
+
 <script>
   let deferredDriverPrompt = null;
 
