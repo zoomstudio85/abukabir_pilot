@@ -1,11 +1,18 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>أبوكبير أسهل بكتير — شاشة السائق</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f59e0b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="سائق أبوكبير" />
+  <title>أبوكبير أسهل بكتير — تطبيق السائق</title>
+</head>
 <style>
   :root {
     --bg: #0f172a; --card: #1e293b; --ink: #f8fafc; --muted: #94a3b8;
@@ -167,6 +174,7 @@
   </div>
   <button type="button" id="top-status-btn" class="status-pill-btn offline" onclick="toggleOnline()">
     ⚪ غير نشط
+  <button type="button" class="btn-hdr" id="driverPwaInstallBtn" style="display:none;background:#f59e0b;color:#0f172a;border-color:#f59e0b;" onclick="installDriverPwa()">📲 تثبيت</button>
   </button>
 </header>
 
@@ -993,6 +1001,32 @@ async function toggleDriverFabMic() {
 loadDriverNewsTicker();
 setInterval(loadDriverNewsTicker, 30000);
 tryRestoreSession();
+<script>
+  let deferredDriverPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredDriverPrompt = e;
+    const btn = document.getElementById("driverPwaInstallBtn");
+    if (btn) btn.style.display = "inline-flex";
+  });
+
+  async function installDriverPwa() {
+    if (!deferredDriverPrompt) return;
+    deferredDriverPrompt.prompt();
+    await deferredDriverPrompt.userChoice;
+    deferredDriverPrompt = null;
+    const btn = document.getElementById("driverPwaInstallBtn");
+    if (btn) btn.style.display = "none";
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch((err) => {
+        console.error("Driver SW registration failed:", err);
+      });
+    });
+  }
 </script>
 </body>
 </html>
