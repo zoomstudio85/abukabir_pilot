@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="أبوكبير" />
 <title>أبوكبير أسهل بكتير — تطبيق العميل</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root {
     --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
@@ -143,6 +145,7 @@
   .pill-warn { background: #fef3c7; color: #92400e; }
   .pill-info { background: #e0f2fe; color: #0369a1; }
 
+  /* بطاقة عرض السعر في شاشة انتظار العروض */
   .bid-card {
     border: 2px solid #f59e0b; background: #fffbeb; border-radius: 16px; padding: 13px; margin-bottom: 11px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -234,6 +237,7 @@
   .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
   .pkg-card { border: 1px solid #fde68a; background: #fffbeb; border-radius: 12px; padding: 10px; font-size: .8rem; }
 
+  /* نوافذ Modal الكبيرة (CV السائق + رحلاتي السابقة + التقييم الفوري) */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(15,23,42,.82); z-index: 950;
     display: none; align-items: center; justify-content: center; padding: 14px;
@@ -344,6 +348,21 @@
   .vcard.locked { opacity: .3; filter: grayscale(1); pointer-events: none; }
   .presence { text-align: center; font-weight: 800; font-size: .92rem; margin: 8px 0; color: #065f46; }
   .presence.none { color: #92400e; }
+
+  .real-map { height: 240px; border-radius: 16px; border: 2px solid #cbd5e1; margin: 10px 0; position: relative; z-index: 0; isolation: isolate; }
+  .mk { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .map-mode { display: flex; gap: 8px; margin: 6px 0; }
+  .map-mode .mm { flex: 1; border: 3px solid #e2e8f0; background: #fff; border-radius: 16px; padding: 12px; font-size: 1.05rem; font-weight: 900; cursor: pointer; font-family: inherit; }
+  .map-mode .mm.active { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 0 0 3px rgba(245,158,11,.3); }
+  .map-hint2 { text-align: center; font-size: .8rem; color: #64748b; margin-bottom: 6px; }
+  .trip-eta { text-align: center; font-weight: 900; font-size: 1.05rem; margin: 6px 0; color: #065f46; }
+  .route-warn { background: #fee2e2; border: 3px solid #ef4444; color: #991b1b; font-weight: 900; border-radius: 16px; padding: 12px; text-align: center; margin: 8px 0; }
+  .big-ask { width: 100%; background: #fbbf24; color: #0f172a; border: 3px solid #f59e0b; border-radius: 18px; padding: 14px; font-size: 1.1rem; font-weight: 900; cursor: pointer; margin-bottom: 10px; font-family: inherit; box-shadow: 0 4px 0 #b45309; }
+  .big-ask:disabled { background: #d1fae5; border-color: #34d399; box-shadow: none; color: #065f46; }
+
+  .legal-note { text-align: center; font-size: .74rem; color: #64748b; margin-top: 8px; }
+  .legal-note a, .legal-foot a { color: #475569; }
+  .legal-foot { text-align: center; font-size: .78rem; padding: 6px 0 90px; }
 </style>
 </head>
 <body>
@@ -352,11 +371,12 @@
   <div class="brand-title"><span>🛺 أبوكبير</span></div>
   <div class="hdr-ticker" aria-label="أخبار أبوكبير"><div class="hdr-ticker-track" id="client-news-ticker"><span class="t-chip news">أهلاً بك في أبوكبير أسهل بكتير</span></div></div>
   <div class="header-btns">
-    <button type="button" class="btn-hdr" id="pwaInstallBtn" style="display:none;background:#f59e0b;color:#0f172a;border-color:#f59e0b;" onclick="installPwaApp()">📲 تثبيت</button>
+    <button type="button" class="btn-hdr" id="pwaInstallBtn" style="display:none;background:#f59e0b;color:#0f172a;border-color:#f59e0b;" title="تثبيت التطبيق" onclick="installPwaApp()">📲</button>
     <button type="button" class="btn-hdr" title="رحلاتي السابقة" onclick="openHistoryModal()">📜</button>
     <button type="button" class="btn-hdr" title="حسابي" onclick="openProfileModal()">👤</button>
   </div>
 </header>
+
 <div class="container">
 
   <section id="tab-order" class="tab-panel active">
@@ -441,21 +461,13 @@
       <label>رقم موبايل العميل (للتأكيد وحفظ سجل رحلاتك)</label>
       <input type="tel" id="phone-input" placeholder="010xxxxxxxx" />
 
-      <div class="section-title" style="margin-top:6px;">
-        <span>🗺️ رادار أبوكبير التفاعلي</span>
-        <span style="font-size:.75rem;color:var(--muted);">انقر لتحديد الانطلاق</span>
+      <div class="section-title" style="margin-top:6px;"><span>🗺️ الخريطة</span></div>
+      <div class="map-mode">
+        <button type="button" class="mm active" id="mm-pick" onclick="setMapMode('pickup')">🟢 مكاني</button>
+        <button type="button" class="mm" id="mm-drop" onclick="setMapMode('drop')">🏁 الوجهة</button>
       </div>
-      <div class="map-canvas" id="radar-canvas" onclick="pickRadarSpot(event)">
-        <div class="map-grid"></div>
-        <div class="road-h"></div>
-        <div class="road-v"></div>
-        <span class="road-label" style="top:8px;right:10px;">شارع المحطة</span>
-        <span class="road-label" style="top:8px;left:10px;">الطريق الدائري</span>
-        <span class="road-label" style="bottom:36px;right:10px;">موقف أبوكبير</span>
-        <div class="pin-spot pin-pickup" id="pickup-pin">📍 نقطة الانطلاق</div>
-        <div id="radar-pins-layer"></div>
-        <div class="map-hint" id="radar-info-text">أبوكبير • اضغط في أي مكان لتحديث نقطة الانطلاق</div>
-      </div>
+      <div class="real-map" id="order-map"></div>
+      <div class="map-hint2" id="radar-info-text">اضغط على الخريطة لتحديد المكان — الدبوس الأخضر مكانك</div>
     </div>
 
     <div class="card">
@@ -467,12 +479,14 @@
       <div id="presence-line" class="presence"></div>
       <button type="button" class="btn-primary" id="confirm-btn" onclick="submitOrder()">🚀 اطلب دلوقتي</button>
       <div id="order-feedback" style="margin-top:10px;font-size:.86rem;font-weight:700;text-align:center;"></div>
+      <div class="legal-note">بالضغط على «اطلب دلوقتي» إنت موافق على <a href="privacy.html" target="_blank" rel="noopener">الخصوصية وشروط الاستخدام</a></div>
     </div>
   </section>
 
   <section id="tab-trip" class="tab-panel">
     <div id="trip-ad-slot"></div>
 
+    <!-- شاشة انتظار العروض المفتوحة: عداد السائقين + فرز + كروت العروض + زر عرض CV السائق -->
     <div class="card" id="direct-card" style="display:none;">
       <div class="section-title"><span>🛺 طلب مباشر</span><span class="pill pill-warn" id="direct-count">جاري الإرسال</span></div>
       <div id="direct-text" style="font-size:.95rem;font-weight:700;line-height:1.8;"></div>
@@ -509,15 +523,11 @@
       <button type="button" class="help-voice" onclick="speakTripStatus()">🔊 اسمع حالة الرحلة</button>
       <button type="button" class="big-new" id="new-trip-btn" style="display:none;" onclick="newTrip()">🛺 رحلة جديدة</button>
 
-      <div class="map-canvas" id="trip-canvas">
-        <div class="map-grid"></div>
-        <div class="road-h"></div>
-        <div class="road-v"></div>
-        <span class="road-label" style="top:8px;right:10px;">نقطة البداية</span>
-        <span class="road-label" style="top:8px;left:10px;">الوجهة المطلوبة</span>
-        <div class="pin-spot pin-driver" id="trip-vehicle-pin" style="top:52%;left:20%;">🛺 المركبة</div>
-        <div class="map-hint" id="trip-map-caption">بانتظار بدء الرحلة لتتبع حركة المركبة داخل أبوكبير</div>
-      </div>
+      <div class="real-map" id="trip-map" style="display:none;"></div>
+      <div class="trip-eta" id="trip-eta" style="display:none;"></div>
+      <div class="route-warn" id="route-warn" style="display:none;">⚠ السواق خرج عن الطريق المتوقع</div>
+      <button type="button" class="big-ask" id="route-ask-btn" style="display:none;" onclick="askRouteChange()">🧭 السواق غيّر الطريق؟</button>
+      <span id="trip-vehicle-pin" style="display:none;"></span><span id="trip-map-caption" style="display:none;"></span>
 
       <div style="font-weight:800;font-size:.9rem;" id="trip-route-label">أرسل طلبك من تبويب "الطلب" لاستقبال عروض الأسعار</div>
       <div style="font-size:.8rem;color:#475569;margin-top:3px;" id="trip-driver-info">المسار: أبوكبير — الشرقية</div>
@@ -529,12 +539,13 @@
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;margin-bottom:12px;">
-        <button type="button" class="btn-secondary" id="share-parent-btn" style="display:none;" onclick="shareOnWhatsApp()">📲 ابعت لولي الأمر</button>
+        <button type="button" class="btn-secondary" id="share-parent-btn" style="display:none;" onclick="shareOnWhatsApp()">📲 شارك الرحلة مع أهلك</button>
         <button type="button" class="btn-secondary" id="route-change-btn" onclick="requestRouteChange()">🔀 عايز أغيّر الوجهة (+10 ج)</button>
         <button type="button" class="btn-secondary" id="manual-rate-btn" style="display:none;background:#fef3c7;border-color:#f59e0b;" onclick="openRatingModalManual()">⭐ تقييم الرحلة الآن</button>
         <button type="button" class="btn-secondary" id="cancel-order-btn" style="display:none;background:#fee2e2;border-color:#f87171;" onclick="cancelCurrentOrder()">✖ إلغاء الطلب</button>
       </div>
 
+      <!-- الشات المباشر (كتابة + فويس نوت) يفتح بمجرد اختيار سائق -->
       <div id="trip-chat-wrapper">
         <div class="section-title">💬 الشات المباشر مع السائق (كتابة + فويس نوت)</div>
         <div class="chat-box" id="chat-box">
@@ -597,6 +608,11 @@
     <div class="card">
       <div class="section-title">احجز مساحة إعلانية لنشاطك</div>
       <input type="text" id="ad-biz-name" placeholder="اسم النشاط التجاري (مطعم / صيدلية / سنتر / معرض...)" />
+      <select id="ad-biz-cat">
+        <option value="مطاعم">مطاعم</option><option value="صيدليات">صيدليات</option><option value="عيادات">عيادات</option>
+        <option value="تعليم / سناتر">تعليم / سناتر</option><option value="محلات">محلات</option><option value="معارض / سيارات">معارض / سيارات</option>
+        <option value="خدمات">خدمات</option><option value="أخرى">أخرى</option>
+      </select>
       <input type="tel" id="ad-biz-phone" placeholder="رقم الموبايل / واتساب" />
       <select id="ad-biz-pkg">
         <option value="باقة البداية">باقة البداية</option>
@@ -611,6 +627,7 @@
 
 </div>
 
+<!-- نافذة منبثقة كبيرة (Large Modal) لـ CV وصورة السائق والمركبة قبل الاختيار -->
 <div class="modal-overlay" id="cv-modal" onclick="if(event.target===this)closeModal('cv-modal')">
   <div class="modal-box cv-modal-large">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -656,6 +673,7 @@
   </div>
 </div>
 
+<!-- Modal: ملف العميل الاختياري -->
 <div class="modal-overlay" id="profile-modal" onclick="if(event.target===this)closeModal('profile-modal')">
   <div class="modal-box">
     <h3 style="margin:0 0 6px;">👤 ملف العميل (اختياري)</h3>
@@ -672,6 +690,7 @@
   </div>
 </div>
 
+<!-- Modal: سجل رحلاتي السابقة -->
 <div class="modal-overlay" id="history-modal" onclick="if(event.target===this)closeModal('history-modal')">
   <div class="modal-box">
     <div class="section-title">
@@ -686,6 +705,7 @@
   </div>
 </div>
 
+<!-- نافذة نهاية الرحلة الفورية التلقائية عند العميل مع تقييم وملاحظة -->
 <div class="modal-overlay" id="rating-modal">
   <div class="modal-box" style="border:2px solid #10b981;">
     <h3 style="margin:0 0 6px;text-align:center;color:#065f46;">🎉 الحمد لله على السلامة — انتهت رحلتك!</h3>
@@ -706,6 +726,8 @@
     </div>
   </div>
 </div>
+
+<div class="legal-foot"><a href="privacy.html" target="_blank" rel="noopener">الخصوصية وشروط الاستخدام</a></div>
 
 <nav class="bottom-nav">
   <button type="button" class="nav-btn active" data-tab="tab-order" onclick="switchTab('tab-order')">
@@ -744,7 +766,7 @@ const DEFAULT_NEWS = [
   { id: "NW-3", type: "ad", text: "⭐ إعلان: خصم 15% في مطعم ومشويات السلطان بشارع المحطة لعملاء التطبيق", active: true }
 ];
 
-const DEFAULT_DRIVERS = [];
+const DEFAULT_DRIVERS = []; /* السائقين بييجوا من الشيت فقط */
 
 const DEFAULT_PRICING = {
   toktok: 15, motorcycle: 12, tuktukCargo: 35, van: 120, car: 40,
@@ -760,7 +782,7 @@ const DEFAULT_SPONSOR = {
   place: "مطعم السلطان - شارع المحطة"
 };
 
-const DIRECTORY = [];
+const DIRECTORY = []; /* الدليل بييجي من لوحة الأدمن */
 const DIR_KEY = "abukabir_directory_v7";
 
 function loadStore(key, fallback) {
@@ -787,13 +809,14 @@ function blobToBase64(blob) {
   });
 }
 
+/* ===== أدوات الأمان والاتصال (v7) ===== */
 const TOKENS_KEY = "abukabir_order_tokens_v7";
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function safeUrl(u) { u = String(u || ""); return /^(https:\/\/|blob:)/.test(u) ? u : ""; }
 function safeTel(p) { return String(p || "").replace(/[^0-9+]/g, ""); }
 function numOr(v, d) { const n = Number(v); return Number.isFinite(n) ? n : d; }
 function normalizeDigits(s) { return String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, ""); }
-
+/* ===== الصوت (v8): تسجيل WAV يشتغل على كل الموبايلات + تشغيل عبر السيرفر ===== */
 const VOICE_MAX_MS = 40000;
 function pcmToWavBlob(pcm, rate) {
   const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
@@ -823,7 +846,7 @@ async function recordedBlobToWavDataUrl(blob) {
       if (p && p.then) p.then(res, rej); else off.oncomplete = e => res(e.renderedBuffer);
     });
     return await blobToDataUrl(pcmToWavBlob(rendered.getChannelData(0), rate));
-  } catch (e) { return await blobToDataUrl(blob); }
+  } catch (e) { return await blobToDataUrl(blob); }   /* لو التحويل فشل نبعت الأصلي */
 }
 async function startVoiceRecording() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -882,6 +905,7 @@ async function playVoice(btn) {
     btn.textContent = "⏸ إيقاف";
     a.onended = () => { btn.textContent = idle; };
   } catch (e) {
+    /* الآيفون بيمنع التشغيل بعد التحميل — الضغطة التانية بتشتغل فوراً لأن الملف اتحمّل */
     btn.textContent = (e && e.name === "NotAllowedError") ? "🔊 اضغط تاني" : "⚠ تعذر التشغيل";
     if (!(e && e.name === "NotAllowedError")) setTimeout(() => { btn.textContent = idle; }, 2500);
   }
@@ -927,6 +951,7 @@ let selectedModalStars = 5;
 let ratingPromptedForOrder = "";
 let bidsSortBy = "price";
 
+/* مزامنة قائمة السائقين من الشيت إذا وجدت */
 async function syncDriversFromRemote() {
   try {
     const remote = await apiGet("drivers");
@@ -938,7 +963,7 @@ async function syncDriversFromRemote() {
       rating: String(rd.Rating || "4.9"), trips: Number(rd.Trips || 0),
       bio: rd.Bio || "سائق ملتزم ومعتمد داخل أبوكبير.", driverPhoto: rd.DriverPhoto || "", vehiclePhoto: rd.VehiclePhoto || ""
     })).filter(d => d.user);
-    saveStore(STORAGE_KEYS.drivers, mapped);
+    saveStore(STORAGE_KEYS.drivers, mapped);   /* مصدر الحقيقة هو السيرفر */
     renderDrivers();
     renderRadarPins();
   } catch (e) {}
@@ -960,9 +985,10 @@ async function loadSettings() {
   } catch (e) {}
 }
 
+/* شريط الأخبار المتحرك */
 function setTicker(html) {
   const wrap = document.getElementById("client-news-ticker");
-  wrap.innerHTML = html + html;
+  wrap.innerHTML = html + html;   /* نسختين عشان اللفة تبقى سلسة من غير قفزة */
   const len = wrap.textContent.length / 2;
   wrap.style.animationDuration = Math.max(16, Math.round(len * 0.3)) + "s";
 }
@@ -989,6 +1015,7 @@ async function loadNewsTicker() {
   }).join(""));
 }
 
+/* ملف العميل الاختياري + رحلاتي السابقة */
 function initClientProfile() {
   const prof = loadStore(STORAGE_KEYS.clientProfile, { name: "", phone: "" });
   if (prof.name) {
@@ -1078,7 +1105,7 @@ async function resumeActiveTrip() {
     const o = data.order;
     if (["cancelled", "expired"].includes(o.Status) || (o.Status === "completed" && o.Rating)) { localStorage.removeItem(CUR_KEY); return; }
     currentOrderId = id;
-    switchTab("tab-trip");
+    switchTab("tab-trip");   /* العميل يرجع على رحلته مباشرة، تحت الراعي */
     startTripMonitor(placeText(o.Pickup, o.PickupVoiceAudio, o.PickupLat), placeText(o.Dropoff, o.DropoffVoiceAudio, "", true), "");
   } catch (e) {}
 }
@@ -1120,14 +1147,19 @@ function applyPricingLabels() {
   document.getElementById("opt-monthly").textContent = `اشتراك شهري ثابت (خصم ${pricing.monthlyDisc}%)`;
 }
 
+
+
+
+
 function useRealGPS() {
   const info = document.getElementById("radar-info-text");
   if (!navigator.geolocation) { info.textContent = "المتصفح لا يدعم تحديد الموقع التلقائي."; return; }
   info.textContent = "جاري تحديد موقعك بدقة عبر GPS...";
   getPositionOnce(8000).then(pos => {
     if (!pos) { info.textContent = "تعذر الحصول على الموقع — فعّل GPS أو اكتب مكانك أو سجّل صوتك."; return; }
-    pickupGPS = pos;
+    pickupGPS = pos;                      /* الخانة تفضل فاضية — الإحداثيات هي نقطة الانطلاق */
     renderFieldStatus("pickup");
+    ensureOrderMap(); if (orderMap) orderMap.setView([Number(pos.lat), Number(pos.lng)], 16); syncOrderMarkers(); loadNearDrivers();
     info.textContent = "تم تحديد موقعك الفعلي.";
     updateEstimatedPrice();
   });
@@ -1143,7 +1175,7 @@ function getPlaceLabel(field) {
   const txt = document.getElementById(field + "-input").value.trim();
   if (txt) return txt;
   if (field === "pickup") return pickupVoiceData ? "🎤 صوتي" : (pickupGPS ? "📍 موقعي" : "البداية");
-  return dropoffVoiceData ? "🎤 صوتي" : "الوجهة";
+  return dropoffVoiceData ? "🎤 صوتي" : (dropGPS ? "🏁 على الخريطة" : "الوجهة");
 }
 function renderFieldStatus(field) {
   const el = document.getElementById(field + "-voice-preview");
@@ -1151,6 +1183,7 @@ function renderFieldStatus(field) {
   let h = "";
   if (voice) h += `<div class="fld-chip">🎤 تم تسجيل صوتك <audio controls src="${voice}"></audio> <button type="button" class="fld-x" onclick="clearFieldVoice('${field}')">🗑</button></div>`;
   if (field === "pickup" && pickupGPS) h += `<div class="fld-chip">📍 تم تحديد موقعك <button type="button" class="fld-x" onclick="clearGPS()">✖</button></div>`;
+  if (field === "dropoff" && dropGPS) h += `<div class="fld-chip">🏁 تم تحديد الوجهة على الخريطة <button type="button" class="fld-x" onclick="clearDropGPS()">✖</button></div>`;
   el.innerHTML = h;
 }
 function clearFieldVoice(field) {
@@ -1158,7 +1191,7 @@ function clearFieldVoice(field) {
   renderFieldStatus(field);
   updateEstimatedPrice();
 }
-function clearGPS() { pickupGPS = null; renderFieldStatus("pickup"); updateEstimatedPrice(); }
+
 function hideDestPrompt() { document.getElementById("dest-prompt").style.display = "none"; }
 function onPlaceTyped(field) {
   if (field === "pickup") { if (pickupVoiceData) clearFieldVoice("pickup"); }
@@ -1198,30 +1231,177 @@ async function recordFieldVoice(field) {
   }
 }
 
-function pickRadarSpot(ev) {
-  const rect = ev.currentTarget.getBoundingClientRect();
-  const px = Math.max(12, Math.min(88, ((ev.clientX - rect.left) / rect.width) * 100));
-  const py = Math.max(15, Math.min(78, ((ev.clientY - rect.top) / rect.height) * 100));
-  const pin = document.getElementById("pickup-pin");
-  pin.style.left = px + "%";
-  pin.style.top = py + "%";
-  const spotName = py < 40 ? "شارع المحطة - أبوكبير" : (px > 55 ? "الطريق الدائري - أبوكبير" : "وسط أبوكبير");
-  document.getElementById("pickup-input").value = spotName;
-  pickupVoiceData = ""; renderFieldStatus("pickup");
-  document.getElementById("radar-info-text").textContent = `تم تحديد الانطلاق (${spotName})`;
-  updateEstimatedPrice();
+/* ===== الخريطة الحقيقية (v11): OpenStreetMap + موقع السواق الحي ===== */
+const TOWN = [30.7258, 31.6660];
+const VEH_EMOJI = { toktok: "🛺", motorcycle: "🏍️", tuktukCargo: "🛵", van: "🚚", car: "🚗" };
+let dropGPS = null, orderMap = null, pickMk = null, dropMk = null, nearLayer = null, mapMode = "pickup";
+let tripMap = null, tripDrvMk = null, tripPickMk = null, tripDropMk = null, tripTrail = null, tripPlanLine = null, tripFitted = "";
+let _planFor = "", _planPts = null, _offCount = 0, _warned = false, _lastRR = null;
+
+function hasMaps() { return !!window.L; }
+function dotIcon(emoji, bg) { return L.divIcon({ className: "", html: `<div class="mk" style="background:${bg}">${emoji}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }); }
+function makeMap(id) {
+  const m = L.map(id).setView(TOWN, 14);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m);
+  return m;
+}
+function ensureOrderMap() {
+  if (!hasMaps()) return;
+  if (orderMap) { setTimeout(() => orderMap.invalidateSize(), 150); return; }
+  orderMap = makeMap("order-map");
+  nearLayer = L.layerGroup().addTo(orderMap);
+  orderMap.on("click", e => setMapPoint(e.latlng.lat, e.latlng.lng));
+  syncOrderMarkers();
+  loadNearDrivers();
+}
+function setMapMode(m) {
+  mapMode = m;
+  document.getElementById("mm-pick").classList.toggle("active", m === "pickup");
+  document.getElementById("mm-drop").classList.toggle("active", m === "drop");
+}
+function setMapPoint(lat, lng) {
+  const p = { lat: Number(lat).toFixed(5), lng: Number(lng).toFixed(5) };
+  if (mapMode === "pickup") { pickupGPS = p; renderFieldStatus("pickup"); }
+  else { dropGPS = p; dropoffVoiceData = ""; destSkipped = false; hideDestPrompt(); renderFieldStatus("dropoff"); }
+  syncOrderMarkers(); updateEstimatedPrice(); loadNearDrivers();
+  document.getElementById("radar-info-text").textContent = mapMode === "pickup" ? "تم تحديد مكانك على الخريطة ✔" : "تم تحديد الوجهة على الخريطة ✔";
+}
+function syncOrderMarkers() {
+  if (!orderMap) return;
+  if (pickMk) { orderMap.removeLayer(pickMk); pickMk = null; }
+  if (dropMk) { orderMap.removeLayer(dropMk); dropMk = null; }
+  if (pickupGPS) pickMk = L.marker([Number(pickupGPS.lat), Number(pickupGPS.lng)], { icon: dotIcon("🟢", "#16a34a") }).addTo(orderMap);
+  if (dropGPS) dropMk = L.marker([Number(dropGPS.lat), Number(dropGPS.lng)], { icon: dotIcon("🏁", "#dc2626") }).addTo(orderMap);
+}
+async function loadNearDrivers() {
+  if (!orderMap || !nearLayer) return;
+  const c = pickupGPS ? [Number(pickupGPS.lat), Number(pickupGPS.lng)] : [orderMap.getCenter().lat, orderMap.getCenter().lng];
+  try {
+    const list = await (await fetch(`${SCRIPT_URL}?action=near&lat=${c[0]}&lng=${c[1]}`)).json();
+    nearLayer.clearLayers();
+    (Array.isArray(list) ? list : []).filter(d => d.v === selectedVehicle).forEach(d => {
+      L.marker([d.lat, d.lng], { icon: dotIcon(VEH_EMOJI[selectedVehicleKey] || "🛺", "#f59e0b") }).addTo(nearLayer);
+    });
+  } catch (e) {}
+}
+function renderRadarPins() { loadNearDrivers(); }
+function clearGPS() { pickupGPS = null; renderFieldStatus("pickup"); syncOrderMarkers(); updateEstimatedPrice(); }
+function clearDropGPS() { dropGPS = null; renderFieldStatus("dropoff"); syncOrderMarkers(); updateEstimatedPrice(); }
+
+/* ---- متابعة الرحلة على الخريطة ---- */
+function distM(la1, ln1, la2, ln2) {
+  const R = 6371000, rad = Math.PI / 180, dLa = (la2 - la1) * rad, dLn = (ln2 - ln1) * rad;
+  const x = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLn / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+function fmtDist(m) { return m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)} م` : `${(m / 1000).toFixed(1)} كم`; }
+function minDistToPlan(la, ln) {
+  if (!_planPts || _planPts.length < 2) return Infinity;
+  const kx = 111320 * Math.cos(la * Math.PI / 180), ky = 110540;
+  let best = Infinity;
+  for (let i = 0; i < _planPts.length - 1; i++) {
+    const ax = (_planPts[i][1] - ln) * kx, ay = (_planPts[i][0] - la) * ky;
+    const bx = (_planPts[i + 1][1] - ln) * kx, by = (_planPts[i + 1][0] - la) * ky;
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    let u = L2 ? -(ax * dx + ay * dy) / L2 : 0; u = Math.max(0, Math.min(1, u));
+    best = Math.min(best, Math.hypot(ax + u * dx, ay + u * dy));
+  }
+  return best;
+}
+async function fetchPlan(o) {
+  const key = o.ID + ":" + o.PickupLat + o.PickupLng + o.DropLat + o.DropLng;
+  if (_planFor === key) return;
+  _planFor = key; _planPts = null;
+  if (!(o.PickupLat && o.PickupLng && o.DropLat && o.DropLng)) return;
+  try {
+    const j = await (await fetch(`https://router.project-osrm.org/route/v1/driving/${o.PickupLng},${o.PickupLat};${o.DropLng},${o.DropLat}?overview=full&geometries=geojson`)).json();
+    if (j.routes && j.routes[0]) _planPts = j.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+  } catch (e) {}
+  if (_planPts && tripMap) {
+    if (tripPlanLine) tripMap.removeLayer(tripPlanLine);
+    tripPlanLine = L.polyline(_planPts, { color: "#2563eb", weight: 4, opacity: .65, dashArray: "8 8" }).addTo(tripMap);
+  }
+}
+function resetTripMap() {
+  _planFor = ""; _planPts = null; _offCount = 0; _warned = false; _lastRR = null; tripFitted = "";
+  if (!tripMap) return;
+  [tripDrvMk, tripPickMk, tripDropMk, tripTrail, tripPlanLine].forEach(l => { if (l) tripMap.removeLayer(l); });
+  tripDrvMk = tripPickMk = tripDropMk = tripTrail = tripPlanLine = null;
+}
+function updateTripMap(order) {
+  const st = String(order.Status || "");
+  const live = ["assigned", "arrived", "in_progress"].includes(st);
+  const mapEl = document.getElementById("trip-map"), eta = document.getElementById("trip-eta");
+  const ask = document.getElementById("route-ask-btn"), warn = document.getElementById("route-warn");
+  mapEl.style.display = live && hasMaps() ? "block" : "none";
+  eta.style.display = live ? "block" : "none";
+  ask.style.display = live ? "block" : "none";
+  if (!live) { warn.style.display = "none"; return; }
+  if (!hasMaps()) return;
+  if (!tripMap) tripMap = makeMap("trip-map");
+  setTimeout(() => tripMap.invalidateSize(), 100);
+
+  const pk = order.PickupLat && order.PickupLng ? [Number(order.PickupLat), Number(order.PickupLng)] : null;
+  const dp = order.DropLat && order.DropLng ? [Number(order.DropLat), Number(order.DropLng)] : null;
+  const loc = order.Loc ? [Number(order.Loc.lat), Number(order.Loc.lng)] : null;
+  if (pk && !tripPickMk) tripPickMk = L.marker(pk, { icon: dotIcon("🟢", "#16a34a") }).addTo(tripMap);
+  if (dp && !tripDropMk) tripDropMk = L.marker(dp, { icon: dotIcon("🏁", "#dc2626") }).addTo(tripMap);
+  if (loc) {
+    if (!tripDrvMk) tripDrvMk = L.marker(loc, { icon: dotIcon("🛺", "#f59e0b"), zIndexOffset: 1000 }).addTo(tripMap);
+    else tripDrvMk.setLatLng(loc);
+  }
+  if (Array.isArray(order.Trail) && order.Trail.length > 1) {
+    if (tripTrail) tripTrail.setLatLngs(order.Trail);
+    else tripTrail = L.polyline(order.Trail, { color: "#f59e0b", weight: 5, opacity: .9 }).addTo(tripMap);
+  }
+  fetchPlan(order);
+  const pts = [pk, dp, loc].filter(Boolean);
+  if (pts.length && tripFitted !== order.ID) { tripFitted = order.ID; tripMap.fitBounds(L.latLngBounds(pts), { padding: [34, 34], maxZoom: 17 }); }
+  else if (loc && !tripMap.getBounds().contains(loc)) tripMap.panTo(loc);
+
+  /* المسافة والوقت التقريبي */
+  let txt = "⏳ بانتظار موقع السواق";
+  if (loc) {
+    const stale = Date.now() - Number(order.Loc.t || 0) > 90000;
+    if (st === "arrived") txt = "📍 السواق وصل عندك";
+    else if (st === "assigned" && pk) { const d = distM(loc[0], loc[1], pk[0], pk[1]); txt = `🛺 السواق على بعد ${fmtDist(d)} — حوالي ${Math.max(1, Math.round(d / 1000 / 20 * 60))} دقيقة`; }
+    else if (st === "in_progress" && dp) { const d = distM(loc[0], loc[1], dp[0], dp[1]); txt = `🏁 باقي ${fmtDist(d)} على الوجهة — حوالي ${Math.max(1, Math.round(d / 1000 / 20 * 60))} دقيقة`; }
+    else txt = "🛺 الرحلة شغالة";
+    if (stale) txt += " (آخر موقع من أكتر من دقيقة)";
+  }
+  eta.textContent = txt;
+
+  /* تنبيه الانحراف التلقائي (لو العميل حدد الوجهة بدبوس) */
+  if (st === "in_progress" && loc && _planPts) {
+    const off = minDistToPlan(loc[0], loc[1]);
+    if (off > 250) _offCount++; else if (off < 150) { _offCount = 0; _warned = false; warn.style.display = "none"; }
+    if (_offCount >= 3 && !_warned) {
+      _warned = true; warn.style.display = "block";
+      speakFallback("السواق غيّر الطريق");
+      try { if (navigator.vibrate) navigator.vibrate([300, 120, 300]); } catch (e) {}
+    }
+  }
+}
+async function askRouteChange() {
+  const btn = document.getElementById("route-ask-btn");
+  try {
+    const data = await apiPost("route_query", { orderId: currentOrderId, orderToken: tokenFor(currentOrderId) });
+    if (!data.ok) { alert(data.error || "تعذر إرسال السؤال"); return; }
+  } catch (e) { alert(netMsg(e)); return; }
+  btn.disabled = true; btn.textContent = "✔ تم تنبيه السواق — استنى رده";
+  setTimeout(() => { btn.disabled = false; btn.textContent = "🧭 السواق غيّر الطريق؟"; }, 60000);
+}
+function checkRouteReply(order) {
+  const rr = (order.Chat || []).filter(c => c.k === "rr").pop();
+  if (_lastRR === null) { _lastRR = rr ? rr.ts : 0; return; }
+  if (rr && rr.ts !== _lastRR) {
+    _lastRR = rr.ts;
+    speakFallback(String(rr.text || "").replace("السواق:", ""));
+    try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {}
+  }
 }
 
-function renderRadarPins() {
-  const layer = document.getElementById("radar-pins-layer");
-  const lessonsOnly = document.getElementById("lessons-only").checked;
-  const list = getActiveDrivers().filter(d => d.vehicle === selectedVehicle && (!lessonsOnly || d.trusted));
-  layer.innerHTML = list.map(d => `
-    <button type="button" class="pin-spot pin-driver" style="left:${numOr(d.x, 50)}%;top:${numOr(d.y, 50)}%;" data-user="${esc(d.user)}" onclick="event.stopPropagation(); openDriverPreviewByUser(this.dataset.user)">
-      🛺 ${esc(d.dist)}
-    </button>
-  `).join("");
-}
+
 
 function switchTab(tabId) {
   document.querySelectorAll(".tab-panel").forEach(el => el.classList.remove("active"));
@@ -1229,8 +1409,13 @@ function switchTab(tabId) {
   document.getElementById(tabId).classList.add("active");
   const navBtn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
   if (navBtn) navBtn.classList.add("active");
+  if (tabId === "tab-order") { ensureOrderMap(); loadNearDrivers(); }
+  if (tabId === "tab-trip" && tripMap) setTimeout(() => tripMap.invalidateSize(), 150);
 }
 
+
+
+/* ===== الإعلانات (v8): بانر الرئيسية + راعي الرحلة ===== */
 const PROMPTS_KEY = "abukabir_prompts_v8";
 const CUR_KEY = "abk_current_order_v10";
 let adQueue = {};
@@ -1349,6 +1534,10 @@ async function playPrompt(key, fallbackText) {
   speakFallback(fallbackText);
 }
 
+
+
+
+
 function selectVehicle(btn) {
   if (btn.classList.contains("locked")) return;
   document.querySelectorAll(".vcard").forEach(b => b.classList.remove("active"));
@@ -1361,6 +1550,7 @@ function selectVehicle(btn) {
   updateEstimatedPrice();
 }
 
+/* ===== التوجيه الصوتي (v9): تسجيلات الأدمن لو موجودة، وإلا صوت الموبايل ===== */
 const PROMPT_TEXT = {
   welcome: "اضغط على المركبة. اضغط الميكروفون الأخضر وقول إنت فين. والأحمر وقول رايح فين.",
   pickup: "حدد مكانك",
@@ -1371,7 +1561,8 @@ const PROMPT_TEXT = {
   st_assigned: "السواق وافق",
   st_arrived: "السواق وصل",
   st_moving: "بدأت رحلتك",
-  st_done: "وصلت. شكراً"
+  st_done: "وصلت. شكراً",
+  driver_released: "السواق اعتذر. بندوّرلك على سواق تاني"
 };
 const VEH_LABEL = { toktok: "توكتوك", motorcycle: "موتوسيكل", tuktukCargo: "تروسيكل", van: "عربية نقل", car: "ملاكي" };
 const STAGE_PROMPT = { assigned: "st_assigned", arrived: "st_arrived", in_progress: "st_moving", completed: "st_done" };
@@ -1408,6 +1599,7 @@ function newTrip() {
   window.__lastStatus = undefined;
   ["new-trip-btn", "bids-card", "direct-card", "cancel-order-btn", "manual-rate-btn"].forEach(id => { document.getElementById(id).style.display = "none"; });
   updateStageVisuals("pending_offers", {});
+  updateTripMap({ Status: "" }); resetTripMap();
   document.getElementById("order-feedback").textContent = "";
   switchTab("tab-order");
   window.scrollTo(0, 0);
@@ -1528,6 +1720,7 @@ function copyWallet() {
   alert("تم نسخ الرقم: " + num);
 }
 
+/* 1. نظام العروض المفتوحة: إرسال الطلب بحالة pending_offers */
 async function submitOrder() {
   const cName = document.getElementById("name-input").value.trim();
   const phone = normalizeDigits(document.getElementById("phone-input").value);
@@ -1539,6 +1732,7 @@ async function submitOrder() {
   if (!phone) { alert("اكتب رقم الموبايل عشان السواق يقدر يكلمك."); return; }
   if (!/^01[0125][0-9]{8}$/.test(phone)) { alert("رقم الموبايل غير صحيح — مثال: 01012345678"); return; }
 
+  /* 1) نقطة الانطلاق: كتابة أو صوت أو GPS — ولو مفيش حاجة بنحاول نحدد الموقع تلقائي */
   if (!pickupTxt && !pickupVoiceData && !pickupGPS) {
     fb.style.color = "#0369a1"; fb.textContent = "⏳ بحدد موقعك...";
     const pos = await getPositionOnce(7000);
@@ -1551,7 +1745,8 @@ async function submitOrder() {
     }
   }
 
-  const hasDest = !!(dropTxt || dropoffVoiceData);
+  /* 2) الوجهة: لو فاضية بنشغّل التنبيه الصوتي، ولو العميل تخطّاه الطلب يروح مباشر لسواق */
+  const hasDest = !!(dropTxt || dropoffVoiceData || dropGPS);
   if (!hasDest && !destSkipped) {
     document.getElementById("dest-prompt").style.display = "block";
     document.getElementById("dest-prompt").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1577,6 +1772,7 @@ async function submitOrder() {
     preferredDriver: selectedDriver ? selectedDriver.user : "",
     pickup: pickupTxt, dropoff: dropTxt,
     pickupLat: pickupGPS ? pickupGPS.lat : "", pickupLng: pickupGPS ? pickupGPS.lng : "",
+    dropoffLat: dropGPS ? dropGPS.lat : "", dropoffLng: dropGPS ? dropGPS.lng : "",
     pickupAudio: pickupVoiceData, dropoffAudio: dropoffVoiceData,
     payment: getSelectedPayment(), price: price + " ج"
   };
@@ -1591,7 +1787,7 @@ async function submitOrder() {
     fb.textContent = mode === "direct"
       ? `✅ تم إرسال طلبك رقم ${currentOrderId} — الأجرة ${data.price}. استنى رد السواق.`
       : `✅ تم فتح الطلب رقم ${currentOrderId} — العروض بتوصلك خلال ${data.expiresMin || 30} دقيقة.`;
-    pickupVoiceData = ""; dropoffVoiceData = ""; destSkipped = false;
+    pickupVoiceData = ""; dropoffVoiceData = ""; destSkipped = false; dropGPS = null; syncOrderMarkers();
     renderFieldStatus("pickup"); renderFieldStatus("dropoff");
     hideDestPrompt();
     if (mode === "direct") speakGuide("direct_sent");
@@ -1617,6 +1813,7 @@ function startTripMonitor(pickup, dropoff, price) {
   clearInterval(tripPollTimer);
   const cb = document.getElementById("chat-box"); if (cb) { cb.dataset.n = ""; cb.innerHTML = ""; }
   window.__lastStatus = undefined; window.__lastBidCount = 0;
+  resetTripMap();
   const nb = document.getElementById("new-trip-btn"); if (nb) nb.style.display = "none";
   document.getElementById("trip-status-pill").className = "pill pill-warn";
   document.getElementById("trip-status-pill").textContent = "بانتظار عروض السائقين";
@@ -1658,10 +1855,12 @@ async function pollOrderState() {
   const cancelBtn = document.getElementById("cancel-order-btn");
   cancelBtn.style.display = ["pending_offers", "assigned", "arrived"].includes(st) ? "inline-flex" : "none";
 
+  /* طلب اتلغى أو خلصت مهلته: نوقف المتابعة ونوضح للعميل */
   if (st === "cancelled" || st === "expired") {
     clearInterval(tripPollTimer);
     document.getElementById("bids-card").style.display = "none";
     document.getElementById("direct-card").style.display = "none";
+    updateTripMap({ Status: "" });
     document.getElementById("new-trip-btn").style.display = "block";
     try { localStorage.removeItem(CUR_KEY); } catch (e) {}
     document.getElementById("trip-status-pill").className = "pill pill-warn";
@@ -1672,6 +1871,7 @@ async function pollOrderState() {
     return;
   }
 
+  /* طلب مباشر: بنوضح للعميل السواق اللي الطلب عنده دلوقتي */
   const isDirectWaiting = order.Mode === "direct" && st === "pending_offers";
   const directCard = document.getElementById("direct-card");
   directCard.style.display = isDirectWaiting ? "block" : "none";
@@ -1685,6 +1885,7 @@ async function pollOrderState() {
     document.getElementById("direct-fare").textContent = `💰 الأجرة: ${order.Price || "—"} (حسب تسعيرة أبوكبير) — السعر النهائي متفق عليه من قبل ما السواق يتحرك.`;
   }
 
+  /* شاشة انتظار العروض */
   const rawBids = Array.isArray(order.Bids) ? [...order.Bids] : [];
   const allDrvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
 
@@ -1744,19 +1945,27 @@ async function pollOrderState() {
     bidsCard.style.display = "none";
   }
 
+  if (["assigned", "arrived"].includes(window.__lastStatus) && st === "pending_offers") {   /* السواق اعتذر: الطلب رجع للسواقين */
+    speakGuide("driver_released"); resetTripMap();
+    try { if (navigator.vibrate) navigator.vibrate([300, 120, 300]); } catch (e) {}
+  }
   updateStageVisuals(st, order);
+  updateTripMap(order);
+  checkRouteReply(order);
 
   const isCompleted = st === "completed";
   document.getElementById("new-trip-btn").style.display = isCompleted ? "block" : "none";
-  document.getElementById("share-parent-btn").style.display = (order.Lessons === "نعم" && ["assigned", "arrived", "in_progress"].includes(st)) ? "inline-flex" : "none";
+  document.getElementById("share-parent-btn").style.display = ["assigned", "arrived", "in_progress"].includes(st) ? "inline-flex" : "none";
   if (isCompleted && order.Rating) { try { localStorage.removeItem(CUR_KEY); } catch (e) {} }
   document.getElementById("manual-rate-btn").style.display = (isCompleted && !order.Rating) ? "inline-flex" : "none";
 
+  /* نافذة نهاية الرحلة التلقائية مع تقييم وملاحظة */
   if (isCompleted && !order.Rating && ratingPromptedForOrder !== String(order.ID)) {
     ratingPromptedForOrder = String(order.ID);
     openRatingModalAutomatic(order);
   }
 
+  /* الشات (بنعيد الرسم بس لو فيه رسالة جديدة، عشان الصوت ميتقطعش) */
   if (Array.isArray(order.Chat) && order.Chat.length) {
     const box = document.getElementById("chat-box");
     if (box.dataset.n !== String(order.Chat.length)) {
@@ -1849,7 +2058,7 @@ function updateStageVisuals(st, order) {
   if (window.__lastStatus !== s) {
     const first = window.__lastStatus === undefined;
     window.__lastStatus = s;
-    if (!first) speakStage(s);
+    if (!first) speakStage(s);   /* العميل يسمع كل تغيّر في الرحلة من غير ما يقرا */
   }
 
   if (isAssigned) { pct = 30; pinLeft = 34; }
@@ -1906,18 +2115,21 @@ async function submitTripRatingModal() {
   syncDriversFromRemote();
 }
 
-function shareOnWhatsApp() {
+async function shareOnWhatsApp() {
   const o = window.__lastOrder || {};
+  if (!o.ShareKey) { alert("استنى لحظة لحد ما الرحلة تتحمّل وجرّب تاني."); return; }
   const dv = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS).find(d => d.user.toLowerCase() === String(o.DriverUser || "").toLowerCase()) || {};
+  const link = new URL("track.html", location.href).href.split("?")[0] + `?o=${encodeURIComponent(o.ID || currentOrderId)}&k=${encodeURIComponent(o.ShareKey)}`;
   const lines = [
-    "🎒 رحلة دروس — أبوكبير أسهل بكتير",
-    `السواق: ${dv.name || o.DriverUser || "—"}${dv.plate ? " (لوحة " + dv.plate + ")" : ""}`,
+    "🛺 تابع رحلتي مباشرة — أبوكبير أسهل بكتير",
+    `السواق: ${dv.name || "—"}${dv.plate ? " (لوحة " + dv.plate + ")" : ""}`,
     `من: ${placeText(o.Pickup, o.PickupVoiceAudio, o.PickupLat)}`,
-    `إلى: ${placeText(o.Dropoff, o.DropoffVoiceAudio, "", true)}`,
-    `رقم الرحلة: ${o.ID || currentOrderId}`
+    `إلى: ${placeText(o.Dropoff, o.DropoffVoiceAudio, o.DropLat, true)}`,
+    `📍 اضغط تشوف مكان السواق على الخريطة: ${link}`
   ];
-  if (o.PickupLat && o.PickupLng) lines.push(`موقع الانطلاق: https://www.google.com/maps?q=${o.PickupLat},${o.PickupLng}`);
-  window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+  const text = lines.join("\n");
+  try { if (navigator.share) { await navigator.share({ title: "تابع رحلتي", text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
 }
 
 function requestRouteChange() {
@@ -1997,18 +2209,25 @@ function goToPlace(place) {
   switchTab("tab-order");
 }
 
-function submitAdRequest() {
+async function submitAdRequest() {
   const biz = document.getElementById("ad-biz-name").value.trim();
-  const ph = document.getElementById("ad-biz-phone").value.trim();
+  const ph = normalizeDigits(document.getElementById("ad-biz-phone").value);
+  const cat = document.getElementById("ad-biz-cat").value;
   const pkg = document.getElementById("ad-biz-pkg").value;
-  if (!biz || !ph) {
-    alert("من فضلك اكتب اسم النشاط ورقم للتواصل.");
-    return;
+  const notes = document.getElementById("ad-biz-offer").value.trim();
+  const msg = document.getElementById("ad-req-msg");
+  if (!biz || !ph) { alert("من فضلك اكتب اسم النشاط ورقم للتواصل."); return; }
+  if (!/^01[0125][0-9]{8}$/.test(ph)) { alert("رقم الموبايل غير صحيح — مثال: 01012345678"); return; }
+  msg.style.color = "var(--muted)"; msg.textContent = "جاري إرسال طلبك...";
+  try {
+    const data = await apiPost("submit_ad_request", { business: biz, phone: ph, category: cat, package: pkg, notes });
+    if (!data.ok) throw new Error(data.error || "تعذر إرسال الطلب");
+    msg.style.color = "var(--ok)";
+    msg.textContent = `✅ وصل طلبك يا "${biz}" (رقم ${data.id}) — هنتواصل معاك على الموبايل قريب.`;
+    ["ad-biz-name", "ad-biz-phone", "ad-biz-offer"].forEach(id => { document.getElementById(id).value = ""; });
+  } catch (e) {
+    msg.style.color = "#b91c1c"; msg.textContent = "⚠ " + netMsg(e) + " — جرّب تاني.";
   }
-  document.getElementById("ad-req-msg").textContent = `تم تسجيل اهتمام "${biz}" بـ (${pkg}) — هنتواصل معاك فوراً.`;
-  document.getElementById("ad-biz-name").value = "";
-  document.getElementById("ad-biz-phone").value = "";
-  document.getElementById("ad-biz-offer").value = "";
 }
 
 loadNewsTicker();
@@ -2020,6 +2239,8 @@ setInterval(syncDriversFromRemote, 60000);
 setInterval(adFlush, 15000);
 loadPresence();
 setInterval(loadPresence, 30000);
+ensureOrderMap();
+setInterval(() => { if (document.getElementById("tab-order").classList.contains("active")) loadNearDrivers(); }, 20000);
 resumeActiveTrip();
 document.addEventListener("visibilitychange", () => { if (document.hidden) adFlush(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && currentOrderId) pollOrderState(); });
@@ -2031,15 +2252,14 @@ renderDrivers();
 renderRadarPins();
 renderDirectory();
 
+/* ===== تثبيت التطبيق (PWA) ===== */
 let deferredInstallPrompt = null;
-
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
   const installBtn = document.getElementById("pwaInstallBtn");
   if (installBtn) installBtn.style.display = "inline-flex";
 });
-
 async function installPwaApp() {
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
@@ -2048,12 +2268,9 @@ async function installPwaApp() {
   const installBtn = document.getElementById("pwaInstallBtn");
   if (installBtn) installBtn.style.display = "none";
 }
-
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((err) => {
-      console.error("SW registration failed:", err);
-    });
+    navigator.serviceWorker.register("./sw.js").catch((err) => { console.error("SW registration failed:", err); });
   });
 }
 </script>

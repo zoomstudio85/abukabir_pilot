@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f59e0b" />
+<title>تتبع الرحلة — أبوكبير أسهل بكتير</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #f8fafc; color: #0f172a; }
+  header { background: #0f172a; color: #fff; padding: 12px 14px; font-weight: 900; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+  header span { color: #fbbf24; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 12px; }
+  .banner { border-radius: 16px; padding: 14px; text-align: center; font-weight: 900; font-size: 1.1rem; margin-bottom: 10px; }
+  .banner.wait { background: #fef3c7; color: #92400e; } .banner.live { background: #d1fae5; color: #065f46; }
+  .banner.done { background: #dbeafe; color: #1e3a8a; } .banner.bad { background: #fee2e2; color: #991b1b; }
+  .stg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0; }
+  .stg { border: 3px solid; border-radius: 20px; padding: 14px 6px; text-align: center; opacity: .35; filter: grayscale(.7); transition: .3s; }
+  .stg .ico { font-size: 2.4rem; display: block; } .stg .lbl { font-weight: 900; font-size: 1rem; }
+  .stg.green { border-color: #10b981; background: #d1fae5; color: #065f46; } .stg.blue { border-color: #3b82f6; background: #dbeafe; color: #1e3a8a; }
+  .stg.amber { border-color: #f59e0b; background: #fef3c7; color: #92400e; } .stg.red { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+  .stg.done { opacity: 1; filter: none; }
+  .stg.active { opacity: 1; filter: none; box-shadow: 0 0 0 5px rgba(245,158,11,.5); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  #map { height: 300px; border-radius: 16px; border: 2px solid #cbd5e1; position: relative; z-index: 0; isolation: isolate; }
+  .mk { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .eta { text-align: center; font-weight: 900; font-size: 1.1rem; margin: 10px 0; color: #065f46; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px 14px; margin-top: 10px; line-height: 1.9; font-size: .95rem; }
+  .muted { color: #64748b; font-size: .78rem; text-align: center; margin-top: 10px; }
+  footer { text-align: center; padding: 14px; font-size: .8rem; } footer a { color: #475569; }
+</style>
+</head>
+<body>
+<header>🛺 <span>تتبع الرحلة</span> — أبوكبير أسهل بكتير</header>
+<div class="wrap">
+  <div class="banner wait" id="banner">⏳ جاري التحميل...</div>
+  <div class="stg-grid" id="stages">
+    <div class="stg green" id="s1"><span class="ico">🟢</span><span class="lbl">تم قبول الرحلة</span></div>
+    <div class="stg blue" id="s2"><span class="ico">📍</span><span class="lbl">السواق وصل</span></div>
+    <div class="stg amber" id="s3"><span class="ico">🚀</span><span class="lbl">في الطريق</span></div>
+    <div class="stg red" id="s4"><span class="ico">🏁</span><span class="lbl">تم الوصول</span></div>
+  </div>
+  <div class="eta" id="eta"></div>
+  <div id="map" style="display:none;"></div>
+  <div class="card" id="info" style="display:none;"></div>
+  <div class="muted" id="upd"></div>
+</div>
+<footer><a href="privacy.html">الخصوصية وشروط الاستخدام</a></footer>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmmwN_SLsfR1rsmoA1K6qsPF7YyhSiOJrJBgL-TmuDhF5CuLPgK_P_B7nh0ofD5KmYRA/exec";
+const qs = new URLSearchParams(location.search);
+const ID = qs.get("o") || "", KEY = qs.get("k") || "";
+let map = null, drvMk = null, pkMk = null, dpMk = null, trailLine = null, fitted = false, timer = null;
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function dotIcon(e, bg) { return L.divIcon({ className: "", html: `<div class="mk" style="background:${bg}">${e}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }); }
+function distM(a, b, c, d) { const R = 6371000, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+function fmt(m) { return m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)} م` : `${(m / 1000).toFixed(1)} كم`; }
+function setBanner(cls, txt) { const b = document.getElementById("banner"); b.className = "banner " + cls; b.textContent = txt; }
+function setStage(n) { [1, 2, 3, 4].forEach(i => { const e = document.getElementById("s" + i); e.classList.toggle("done", i <= n); e.classList.toggle("active", i === n); }); }
+
+async function load() {
+  if (!ID || !KEY) { setBanner("bad", "⚠ الرابط ناقص — اطلب من صاحب الرحلة يبعته تاني"); stop(); return; }
+  let d;
+  try { d = await (await fetch(`${SCRIPT_URL}?action=track&id=${encodeURIComponent(ID)}&k=${encodeURIComponent(KEY)}`)).json(); }
+  catch (e) { document.getElementById("upd").textContent = "⚠ مفيش اتصال — بنحاول تاني..."; return; }
+  if (!d.ok) { setBanner("bad", "⚠ " + (d.error || "الرابط غير صالح")); stop(); return; }
+  const st = d.status;
+  document.getElementById("upd").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+  if (st === "ended") { setBanner("done", "✅ الرحلة انتهت"); setStage(0); document.getElementById("map").style.display = "none"; stop(); return; }
+  if (st === "cancelled" || st === "expired") { setBanner("bad", st === "cancelled" ? "❌ الرحلة اتلغت" : "⌛ الطلب انتهت مهلته"); setStage(0); stop(); return; }
+  if (st === "pending_offers") { setBanner("wait", "⏳ الرحلة لسه مستنية سواق"); setStage(0); return; }
+  const n = { assigned: 1, arrived: 2, in_progress: 3, completed: 4 }[st] || 0;
+  setStage(n);
+  setBanner(st === "completed" ? "done" : "live", { assigned: "🟢 السواق قبل الرحلة وجاي", arrived: "📍 السواق وصل لمكان الانطلاق", in_progress: "🚀 الرحلة شغالة دلوقتي", completed: "🏁 وصلوا بالسلامة — الرحلة خلصت" }[st] || "");
+  const info = document.getElementById("info");
+  info.style.display = "block";
+  info.innerHTML = (d.driver ? `🧑‍✈️ السواق: <b>${esc(d.driver.name)}</b> • ${esc(d.driver.vehicle)} • لوحة <b>${esc(d.driver.plate || "—")}</b><br>` : "")
+    + `🟢 من: ${esc(d.pickupText || (d.pickup ? "موقع على الخريطة" : "—"))}<br>🏁 إلى: ${esc(d.dropText || (d.drop ? "مكان محدد على الخريطة" : "يتحدد مع السواق"))}`;
+  if (["assigned", "arrived", "in_progress"].includes(st) && window.L) draw(d, st);
+}
+function draw(d, st) {
+  const mapEl = document.getElementById("map");
+  mapEl.style.display = "block";
+  if (!map) {
+    map = L.map("map").setView([30.7258, 31.6660], 14);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+  }
+  setTimeout(() => map.invalidateSize(), 100);
+  const loc = d.loc ? [d.loc.lat, d.loc.lng] : null;
+  if (d.pickup && !pkMk) pkMk = L.marker(d.pickup, { icon: dotIcon("🟢", "#16a34a") }).addTo(map);
+  if (d.drop && !dpMk) dpMk = L.marker(d.drop, { icon: dotIcon("🏁", "#dc2626") }).addTo(map);
+  if (loc) { if (!drvMk) drvMk = L.marker(loc, { icon: dotIcon("🛺", "#f59e0b"), zIndexOffset: 1000 }).addTo(map); else drvMk.setLatLng(loc); }
+  if (Array.isArray(d.trail) && d.trail.length > 1) { if (trailLine) trailLine.setLatLngs(d.trail); else trailLine = L.polyline(d.trail, { color: "#f59e0b", weight: 5 }).addTo(map); }
+  const pts = [d.pickup, d.drop, loc].filter(Boolean);
+  if (pts.length && !fitted) { fitted = true; map.fitBounds(L.latLngBounds(pts), { padding: [34, 34], maxZoom: 17 }); }
+  else if (loc && !map.getBounds().contains(loc)) map.panTo(loc);
+  let t = "⏳ بانتظار موقع السواق";
+  if (loc) {
+    if (st === "arrived") t = "📍 السواق وصل";
+    else if (st === "assigned" && d.pickup) { const m = distM(loc[0], loc[1], d.pickup[0], d.pickup[1]); t = `🛺 السواق على بعد ${fmt(m)} — حوالي ${Math.max(1, Math.round(m / 1000 / 20 * 60))} دقيقة`; }
+    else if (st === "in_progress" && d.drop) { const m = distM(loc[0], loc[1], d.drop[0], d.drop[1]); t = `🏁 باقي ${fmt(m)} على الوجهة — حوالي ${Math.max(1, Math.round(m / 1000 / 20 * 60))} دقيقة`; }
+    else t = "🛺 الرحلة شغالة";
+    if (Date.now() - Number(d.loc.t || 0) > 90000) t += " (آخر موقع من أكتر من دقيقة)";
+  }
+  document.getElementById("eta").textContent = t;
+}
+function stop() { clearInterval(timer); }
+load(); timer = setInterval(() => { if (!document.hidden) load(); }, 5000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>

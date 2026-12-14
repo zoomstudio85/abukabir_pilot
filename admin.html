@@ -123,6 +123,29 @@
   .prm-box .hint { font-size: .8rem; color: var(--muted); margin: 4px 0 8px; }
 
   .vn-btn { background: #fbbf24 !important; color: #0f172a !important; border: 3px solid #f59e0b !important; font-size: 1.05rem !important; padding: 12px 22px !important; box-shadow: 0 3px 0 #b45309; }
+
+  .adreq-badge { background: #ef4444; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: .72rem; font-weight: 900; margin-right: 6px; }
+  .adreq-card { background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+  .adreq-card.pending { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,.25); }
+  .adreq-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .adreq-pill { font-size: .72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: #1e293b; border: 1px solid var(--border); }
+  .adreq-pill.pkg { background: rgba(245,158,11,.2); border-color: #f59e0b; color: #fde68a; }
+  .adreq-note { width: 100%; background: #1e293b; border: 1px solid var(--border); color: #fff; border-radius: 10px; padding: 8px; font-family: inherit; font-size: .85rem; }
+
+  .rt-card { background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+  .rt-card.flag-freeze { border-color: #ef4444; box-shadow: 0 0 0 2px rgba(239,68,68,.25); }
+  .rt-card.flag-warn, .rt-card.flag-unbadge { border-color: #f59e0b; }
+  .rt-card.flag-badge { border-color: #22c55e; }
+  .rt-sug { border-radius: 10px; padding: 9px 11px; margin-top: 8px; font-size: .86rem; font-weight: 700; }
+  .rt-sug.freeze { background: rgba(239,68,68,.18); border: 1px solid #ef4444; }
+  .rt-sug.warn, .rt-sug.unbadge { background: rgba(245,158,11,.16); border: 1px solid #f59e0b; }
+  .rt-sug.badge { background: rgba(34,197,94,.16); border: 1px solid #22c55e; }
+  .rt-bars { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 8px; align-items: center; font-size: .72rem; margin-top: 8px; color: var(--muted); }
+  .rt-bar { height: 8px; border-radius: 4px; background: #334155; overflow: hidden; }
+  .rt-bar > i { display: block; height: 100%; background: #f59e0b; }
+  .rt-rev { border-top: 1px solid var(--border); padding: 6px 0; font-size: .82rem; }
+  .rt-rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .rt-rules-grid label { font-size: .74rem; color: var(--muted); display: block; margin-bottom: 2px; }
 </style>
 </head>
 <body>
@@ -179,6 +202,9 @@
     <button class="tab-btn" onclick="openPanel('p-pricing', this)">💰 التحكم في التسعيرة</button>
     <button class="tab-btn" onclick="openPanel('p-orders', this)">📋 الطلبات الواردة والعروض</button>
     <button class="tab-btn" onclick="openPanel('p-ads', this)">📢 البانر الإعلاني والراعي</button>
+    <button class="tab-btn" onclick="openPanel('p-maint', this); loadMaint()">🛠 الصيانة</button>
+    <button class="tab-btn" onclick="openPanel('p-ratings', this); loadRatings()">⭐ تقييمات السائقين</button>
+    <button class="tab-btn" onclick="openPanel('p-adreq', this)">📥 طلبات الإعلان <span id="adreq-badge" class="adreq-badge" style="display:none;"></span></button>
   </div>
 
   <!-- تبويب الرادار التفاعلي والتوجيه الصوتي لسائق محدد -->
@@ -437,6 +463,71 @@
   </div>
 
   <!-- إدارة البانر الإعلاني والراعي -->
+  <div id="p-maint" class="panel">
+    <h3 style="margin:0 0 10px;color:var(--brand);">🛠 الصيانة والنسخ الاحتياطي</h3>
+    <div class="rt-card">
+      <strong>💾 النسخة الاحتياطية للبيانات (الشيت كله)</strong>
+      <div style="font-size:.82rem;color:var(--muted);margin:4px 0 8px;">بتتعمل تلقائي كل سبت الساعة ٣ الفجر، وبيتحفظ آخر ٨ نسخ في فولدر <b>AbuKabir_Backups</b> على Drive.</div>
+      <div id="mt-backup" style="font-size:.88rem;"></div>
+      <button class="btn btn-sm" style="margin-top:8px;" onclick="runBackup()">💾 اعمل نسخة احتياطية دلوقتي</button>
+    </div>
+    <div class="rt-card">
+      <strong>🧹 مسح التسجيلات الصوتية القديمة</strong>
+      <div style="font-size:.82rem;color:var(--muted);margin:4px 0 8px;">بيتمسح يومياً أي تسجيل صوتي أقدم من ٣٠ يوم. التسجيلات اللي إنت نشرتها كتوجيهات صوتية والصور (الإعلانات وصور السواقين) محمية ومبتتمسحش.</div>
+      <div id="mt-media" style="font-size:.88rem;"></div>
+      <button class="btn btn-sm btn-ghost" style="margin-top:8px;" onclick="runCleanup()">🧹 امسح القديم دلوقتي</button>
+    </div>
+    <div class="rt-card">
+      <strong>⏱ المهام التلقائية</strong>
+      <div id="mt-jobs" style="font-size:.86rem;margin-top:6px;"></div>
+    </div>
+    <div class="rt-card">
+      <strong>📞 بيانات التواصل (بتظهر في صفحة الخصوصية)</strong>
+      <div class="rt-rules-grid" style="margin-top:8px;">
+        <div><label>اسم الجهة</label><input type="text" id="ct-name" placeholder="مثال: فريق أبوكبير أسهل بكتير" /></div>
+        <div><label>واتساب</label><input type="text" id="ct-wa" placeholder="01012345678" /></div>
+        <div><label>إيميل (اختياري)</label><input type="text" id="ct-email" placeholder="name@example.com" /></div>
+      </div>
+      <button class="btn btn-sm" style="margin-top:8px;" onclick="saveContact()">💾 حفظ</button>
+      <span id="ct-msg" style="font-size:.8rem;margin-right:8px;color:var(--ok);"></span>
+    </div>
+  </div>
+
+  <div id="p-ratings" class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <h3 style="margin:0;color:var(--brand);">⭐ سجل تقييمات السائقين</h3>
+      <button class="btn btn-sm btn-ghost" onclick="loadRatings()">🔄 تحديث</button>
+    </div>
+    <div class="adreq-row" id="rt-summary"></div>
+    <details style="margin:10px 0;background:#0f172a;border:1px solid var(--border);border-radius:12px;padding:10px;">
+      <summary style="cursor:pointer;font-weight:800;">⚙️ قواعد الاقتراحات (إنت اللي بتحدد الحدود، والقرار الأخير ليك دايماً)</summary>
+      <div class="rt-rules-grid" style="margin-top:10px;">
+        <div><label>أقل عدد تقييمات قبل أي اقتراح</label><input type="number" id="rt-minRatings" /></div>
+        <div><label>عدد آخر التقييمات اللي بتتحسب (النافذة)</label><input type="number" id="rt-windowLast" /></div>
+        <div><label>شارة: أقل عدد رحلات</label><input type="number" id="rt-badgeMinTrips" /></div>
+        <div><label>شارة: أقل عدد تقييمات</label><input type="number" id="rt-badgeMinRatings" /></div>
+        <div><label>شارة: أقل متوسط</label><input type="number" step="0.1" id="rt-badgeMinAvg" /></div>
+        <div><label>إنذار: لو المتوسط أقل من</label><input type="number" step="0.1" id="rt-warnAvg" /></div>
+        <div><label>تجميد: لو المتوسط أقل من</label><input type="number" step="0.1" id="rt-freezeAvg" /></div>
+      </div>
+      <button class="btn btn-sm" style="margin-top:10px;" onclick="saveRatingRules()">💾 حفظ القواعد</button>
+      <span id="rt-rules-msg" style="font-size:.8rem;margin-right:8px;color:var(--ok);"></span>
+    </details>
+    <div class="adreq-row" id="rt-filters"></div>
+    <div id="rt-list" style="margin-top:12px;"></div>
+    <h4 style="margin:18px 0 8px;">🔻 آخر التقييمات المنخفضة (١–٢ نجمة) من كل السواقين</h4>
+    <div id="rt-low"></div>
+  </div>
+
+  <div id="p-adreq" class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <h3 style="margin:0;color:var(--brand);">📥 طلبات الإعلان الجديدة</h3>
+      <button class="btn btn-sm btn-ghost" onclick="loadAdRequests()">🔄 تحديث</button>
+    </div>
+    <div class="adreq-row" id="adreq-filters"></div>
+    <div id="adreq-list" style="margin-top:12px;"></div>
+  </div>
+
   <div id="p-ads" class="panel">
     <div class="grid-2">
       <div>
@@ -824,6 +915,9 @@ async function unlock() {
   refreshAll();
   clearInterval(refreshTimer);
   refreshTimer = setInterval(refreshAll, 8000);
+  loadAdRequests();
+  clearInterval(window.__adReqT);
+  window.__adReqT = setInterval(loadAdRequests, 30000);
 }
 
 function openPanel(id, btn) {
@@ -1130,6 +1224,245 @@ async function toggleFreezeDriver(idx) {
   await reloadDrivers();
 }
 
+
+/* ===== طلبات الإعلان (من نموذج «احجز مساحة إعلانية» عند العملاء) ===== */
+let adReqs = [], adReqFilter = "all", _adReqPending = -1;
+const AR_LABEL = { pending: "🆕 جديد", contacted: "📞 تم التواصل", approved: "✅ موافق", rejected: "❌ مرفوض" };
+function beep() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext, c = new AC(), o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = 880; g.gain.value = 0.2; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25);
+  } catch (e) {}
+}
+async function loadAdRequests() {
+  if (!ADMIN_KEY) return;
+  try {
+    const d = await adminApi("admin_ad_requests", {});
+    if (!d.ok) return;
+    adReqs = d.requests;
+    renderAdRequests();
+  } catch (e) {}
+}
+function setAdReqFilter(f) { adReqFilter = f; renderAdRequests(); }
+function renderAdRequests() {
+  const counts = { all: adReqs.length };
+  Object.keys(AR_LABEL).forEach(k => { counts[k] = adReqs.filter(r => r.Status === k).length; });
+  const badge = document.getElementById("adreq-badge");
+  badge.style.display = counts.pending ? "inline" : "none";
+  badge.textContent = counts.pending;
+  document.title = (counts.pending ? `(${counts.pending}) ` : "") + "لوحة التحكم — أبوكبير";
+  if (_adReqPending >= 0 && counts.pending > _adReqPending) beep();   /* طلب جديد وصل */
+  _adReqPending = counts.pending;
+
+  document.getElementById("adreq-filters").innerHTML = [["all", "الكل"], ...Object.entries(AR_LABEL)].map(([k, l]) =>
+    `<button class="btn btn-sm ${adReqFilter === k ? "" : "btn-ghost"}" data-f="${k}" onclick="setAdReqFilter(this.dataset.f)">${esc(l)} (${counts[k] || 0})</button>`).join("");
+
+  const list = adReqs.filter(r => adReqFilter === "all" || r.Status === adReqFilter);
+  document.getElementById("adreq-list").innerHTML = list.length ? list.map(r => {
+    const wa = (() => { let d = String(r.Phone || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "20" + d.slice(1); return d; })();
+    const waText = encodeURIComponent(`أهلاً ${r.Business}، معاك فريق «أبوكبير أسهل بكتير» بخصوص طلب الإعلان (${r.Package}).`);
+    return `
+    <div class="adreq-card ${r.Status}">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:1.02rem;">${esc(r.Business)}</strong>
+        <span class="adreq-pill">${esc(AR_LABEL[r.Status] || r.Status)}</span>
+      </div>
+      <div style="font-size:.76rem;color:var(--muted);margin-top:2px;">رقم الطلب ${esc(r.ID)} • ${esc(r.Date)}</div>
+      <div class="adreq-row">
+        <span class="adreq-pill">🏷 ${esc(r.Category)}</span>
+        <span class="adreq-pill pkg">📦 ${esc(r.Package)}</span>
+        <span class="adreq-pill">📱 ${esc(r.Phone)}</span>
+      </div>
+      <div class="adreq-row">
+        <a class="btn btn-sm" href="tel:${esc(String(r.Phone).replace(/[^0-9+]/g, ""))}" style="text-decoration:none;">📞 اتصال</a>
+        <a class="btn btn-sm btn-ok" href="https://wa.me/${wa}?text=${waText}" target="_blank" rel="noopener" style="text-decoration:none;" data-id="${esc(r.ID)}" onclick="adReqContacted(this.dataset.id)">💬 واتساب</a>
+      </div>
+      ${r.Notes ? `<div style="margin-top:8px;font-size:.85rem;background:#1e293b;border-radius:10px;padding:8px;">📝 ${esc(r.Notes)}</div>` : ""}
+      <textarea class="adreq-note" id="adr-note-${esc(r.ID)}" rows="2" placeholder="ملاحظاتك الداخلية (مش بتظهر للمعلن)">${esc(r.AdminNote)}</textarea>
+      <div class="adreq-row">
+        <button class="btn btn-sm btn-ghost" data-id="${esc(r.ID)}" onclick="saveAdReqNote(this.dataset.id)">💾 حفظ الملاحظة</button>
+        ${Object.keys(AR_LABEL).map(k => `<button class="btn btn-sm ${k === "approved" ? "btn-ok" : (k === "rejected" ? "btn-warn" : "btn-ghost")}" data-id="${esc(r.ID)}" data-st="${k}" ${r.Status === k ? "disabled" : ""} onclick="setAdReqStatus(this.dataset.id, this.dataset.st)">${esc(AR_LABEL[k])}</button>`).join("")}
+      </div>
+      <div class="adreq-row">
+        <button class="btn btn-sm" data-id="${esc(r.ID)}" onclick="adReqToAd(this.dataset.id)">➕ حوّله لإعلان</button>
+        <button class="btn btn-sm btn-warn" data-id="${esc(r.ID)}" onclick="deleteAdReq(this.dataset.id)">🗑 حذف</button>
+      </div>
+    </div>`;
+  }).join("") : `<div style="color:var(--muted);text-align:center;padding:18px;">مفيش طلبات في القسم ده.</div>`;
+}
+async function setAdReqStatus(id, status) {
+  try {
+    const d = await adminApi("update_ad_request", { id, status });
+    if (!d.ok) { alert(d.error || "تعذر تحديث الحالة"); return; }
+  } catch (e) { alert(netMsg(e)); return; }
+  await loadAdRequests();
+}
+async function adReqContacted(id) {   /* لما تدوس واتساب والطلب لسه جديد، بنعلّمه «تم التواصل» */
+  const r = adReqs.find(x => x.ID === id);
+  if (r && r.Status === "pending") setTimeout(() => setAdReqStatus(id, "contacted"), 800);
+}
+async function saveAdReqNote(id) {
+  const note = document.getElementById("adr-note-" + id).value;
+  try {
+    const d = await adminApi("update_ad_request", { id, adminNote: note });
+    if (!d.ok) { alert(d.error || "تعذر الحفظ"); return; }
+    const r = adReqs.find(x => x.ID === id); if (r) r.AdminNote = d.request.AdminNote;
+    alert("تم حفظ الملاحظة ✅");
+  } catch (e) { alert(netMsg(e)); }
+}
+async function deleteAdReq(id) {
+  if (!confirm("حذف الطلب ده نهائياً؟")) return;
+  try {
+    const d = await adminApi("delete_ad_request", { id });
+    if (!d.ok) { alert(d.error || "تعذر الحذف"); return; }
+  } catch (e) { alert(netMsg(e)); return; }
+  await loadAdRequests();
+}
+function adReqToAd(id) {
+  const r = adReqs.find(x => x.ID === id);
+  if (!r) return;
+  openPanel("p-ads", document.querySelector('.tab-btn[onclick*="p-ads"]'));
+  resetAdForm();
+  document.getElementById("adf-title").value = r.Business;
+  document.getElementById("adf-desc").value = r.Notes;
+  document.getElementById("adf-cat").value = r.Category;
+  document.getElementById("adf-phone").value = r.Phone;
+  document.getElementById("adf-wa").value = r.Phone;
+  document.getElementById("adf-placement").value = /راعي/.test(r.Package) ? "trip" : "home";
+  document.getElementById("adf-head").textContent = `➕ إعلان جديد من طلب ${r.ID} (${r.Package})`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+/* ===== سجل تقييمات السائقين ===== */
+let ratingsData = null, rtFilter = "all", rtOpen = {};
+const EV_LABEL = { release: "🚫 تراجع عن رحلة", badge: "🏅 منح شارة", unbadge: "↩ سحب شارة", warn: "⚠ إنذار", freeze: "❄ تجميد", unfreeze: "▶ فك تجميد" };
+function stars(n) { n = Math.round(Number(n) || 0); return "★".repeat(n) + "☆".repeat(5 - n); }
+async function loadRatings() {
+  if (!ADMIN_KEY) return;
+  try {
+    const d = await adminApi("admin_ratings", {});
+    if (!d.ok) return;
+    ratingsData = d;
+    Object.keys(d.rules).forEach(k => { const el = document.getElementById("rt-" + k); if (el) el.value = d.rules[k]; });
+    renderRatings();
+  } catch (e) { /* بنسيب آخر بيانات */ }
+}
+async function saveRatingRules() {
+  const keys = ["minRatings", "windowLast", "badgeMinTrips", "badgeMinRatings", "badgeMinAvg", "warnAvg", "freezeAvg"];
+  const v = {}; keys.forEach(k => { v[k] = Number(document.getElementById("rt-" + k).value); });
+  const msg = document.getElementById("rt-rules-msg");
+  const e = await saveSettingRemote("rating_rules", v);
+  msg.style.color = e ? "#f87171" : "var(--ok)";
+  msg.textContent = e ? "⚠ " + e : "✅ اتحفظت";
+  if (!e) loadRatings();
+}
+function setRtFilter(f) { rtFilter = f; renderRatings(); }
+function toggleRtOpen(u) { rtOpen[u] = !rtOpen[u]; renderRatings(); }
+function trendArrow(last, prev) {
+  if (last === null || prev === null) return "";
+  if (last > prev + 0.2) return ' <span style="color:#4ade80;">▲ بتتحسن</span>';
+  if (last < prev - 0.2) return ' <span style="color:#f87171;">▼ بتنزل</span>';
+  return "";
+}
+function renderRatings() {
+  const d = ratingsData; if (!d) return;
+  const drvs = d.drivers.slice();
+  const flagged = drvs.filter(x => x.suggestion).length;
+  document.getElementById("rt-summary").innerHTML =
+    `<span class="adreq-pill">📊 ${d.overall.count} تقييم</span>
+     <span class="adreq-pill">⭐ المتوسط العام ${d.overall.avg === null ? "—" : d.overall.avg}</span>
+     <span class="adreq-pill ${flagged ? "pkg" : ""}">💡 ${flagged} سواق عليهم اقتراح إجراء</span>
+     <span class="adreq-pill">🏅 ${drvs.filter(x => x.trusted).length} أسطى معتمد</span>`;
+  const F = [["all", "الكل"], ["flag", "💡 عليهم اقتراح"], ["trusted", "🏅 معتمدين"], ["frozen", "❄ مجمدين"], ["low", "⭐ أقل من 4"]];
+  document.getElementById("rt-filters").innerHTML = F.map(([k, l]) => `<button class="btn btn-sm ${rtFilter === k ? "" : "btn-ghost"}" data-f="${k}" onclick="setRtFilter(this.dataset.f)">${esc(l)}</button>`).join("");
+  let list = drvs.filter(x => rtFilter === "all" || (rtFilter === "flag" && x.suggestion) || (rtFilter === "trusted" && x.trusted) || (rtFilter === "frozen" && x.status === "مجمد") || (rtFilter === "low" && x.avg !== null && x.avg < 4));
+  const rank = x => x.suggestion ? (x.suggestion.type === "freeze" ? 0 : (x.suggestion.type === "badge" ? 3 : 1)) : 4;
+  list.sort((a, b) => rank(a) - rank(b) || ((a.lastAvg === null ? 9 : a.lastAvg) - (b.lastAvg === null ? 9 : b.lastAvg)));
+  document.getElementById("rt-list").innerHTML = list.length ? list.map(x => {
+    const mx = Math.max(1, ...x.dist);
+    const bars = [5, 4, 3, 2, 1].map(n => `<span>${n}★</span><div class="rt-bar"><i style="width:${Math.round(x.dist[n - 1] / mx * 100)}%"></i></div><span>${x.dist[n - 1]}</span>`).join("");
+    const s = x.suggestion, u = esc(x.user);
+    const btn = (t, label, cls) => `<button class="btn btn-sm ${cls || "btn-ghost"}" data-user="${u}" data-t="${t}" onclick="driverAction(this.dataset.user, this.dataset.t)">${label}</button>`;
+    const sugBtns = !s ? "" : ({ badge: btn("badge", "🏅 امنح الشارة", "btn-ok"), warn: btn("warn", "⚠ أرسل إنذار", ""),
+      unbadge: btn("unbadge", "↩ اسحب الشارة", "") + btn("warn", "⚠ أرسل إنذار", ""), freeze: btn("freeze", "❄ جمّد الحساب", "btn-warn") + btn("warn", "⚠ أرسل إنذار", "") }[s.type] || "");
+    const reviews = rtOpen[x.user] ? `<div style="margin-top:8px;">
+        ${x.reviews.length ? x.reviews.map(r => `<div class="rt-rev"><span style="color:#fbbf24;">${stars(r.rating)}</span> <span style="color:var(--muted);font-size:.74rem;">${esc(r.date)} • ${esc(r.id)}</span>${r.note ? `<div>📝 ${esc(r.note)}</div>` : ""}</div>`).join("") : '<div style="color:var(--muted);">مفيش تقييمات لسه.</div>'}
+        ${x.events.length ? `<div style="margin-top:8px;font-weight:800;">📜 سجل الإجراءات</div>` + x.events.map(e => `<div class="rt-rev">${esc(EV_LABEL[e.type] || e.type)} <span style="color:var(--muted);font-size:.74rem;">${esc(e.date)}</span>${e.note ? `<div>${esc(e.note)}</div>` : ""}</div>`).join("") : ""}
+      </div>` : "";
+    return `
+    <div class="rt-card ${s ? "flag-" + s.type : ""}">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:1.02rem;">${esc(x.name)} <span style="color:var(--muted);font-size:.78rem;">${u} • ${esc(x.vehicle)}</span></strong>
+        <span>${x.trusted ? '<span class="adreq-pill pkg">🏅 أسطى معتمد</span>' : '<span class="adreq-pill">عادي</span>'} ${x.status === "مجمد" ? '<span class="adreq-pill" style="border-color:#ef4444;color:#fecaca;">❄ مجمد</span>' : ""}</span>
+      </div>
+      <div class="adreq-row">
+        <span class="adreq-pill">⭐ ${x.avg === null ? "—" : x.avg} (${x.count} تقييم)</span>
+        <span class="adreq-pill">آخر ${d.rules.windowLast}: <b>${x.lastAvg === null ? "—" : x.lastAvg}</b></span>${trendArrow(x.lastAvg, x.prevAvg)}
+        <span class="adreq-pill">🚖 ${esc(x.trips)} رحلة</span>
+        <span class="adreq-pill">🔻 ${x.lowPct}% منخفض</span>
+        ${x.releases30 ? `<span class="adreq-pill" style="border-color:#f59e0b;">🚫 تراجع ${x.releases30} (٣٠ يوم)</span>` : ""}
+      </div>
+      <div class="rt-bars">${bars}</div>
+      ${s ? `<div class="rt-sug ${s.type}">💡 ${esc(s.text)}<div class="adreq-row">${sugBtns}</div></div>` : ""}
+      <div class="adreq-row">
+        <button class="btn btn-sm btn-ghost" data-user="${u}" onclick="toggleRtOpen(this.dataset.user)">${rtOpen[x.user] ? "إخفاء" : "📜 آخر التقييمات والسجل"}</button>
+        ${btn(x.trusted ? "unbadge" : "badge", x.trusted ? "↩ سحب الشارة" : "🏅 منح الشارة")}
+        ${btn("warn", "⚠ إنذار")}
+        ${x.status === "مجمد" ? btn("unfreeze", "▶ فك التجميد", "btn-ok") : btn("freeze", "❄ تجميد", "btn-warn")}
+      </div>
+      ${reviews}
+    </div>`;
+  }).join("") : '<div style="color:var(--muted);text-align:center;padding:18px;">مفيش سواقين في القسم ده.</div>';
+
+  document.getElementById("rt-low").innerHTML = d.lowRecent.length ? d.lowRecent.map(r => `<div class="rt-rev"><span style="color:#f87171;">${stars(r.rating)}</span> <b>${esc(r.driver)}</b> <span style="color:var(--muted);font-size:.74rem;">${esc(r.date)} • ${esc(r.id)}</span>${r.note ? `<div>📝 ${esc(r.note)}</div>` : ""}</div>`).join("") : '<div style="color:var(--muted);">مفيش تقييمات منخفضة 👌</div>';
+}
+async function driverAction(user, type) {
+  let note = "";
+  if (type === "warn") { note = prompt("اكتب نص الإنذار (هيوصل للسواق كإشعار وبنر في صفحته):", ""); if (note === null) return; if (!note.trim()) { alert("اكتب نص الإنذار."); return; } }
+  else if (type === "freeze") { note = prompt("سبب التجميد (اختياري، بيتسجل عندك):", "تقييم منخفض"); if (note === null) return; if (!confirm("تجميد الحساب هيمنع السواق من الدخول فوراً. متأكد؟")) return; }
+  else if (!confirm(({ badge: "منح شارة «أسطى معتمد» للسواق ده؟", unbadge: "سحب الشارة من السواق ده؟", unfreeze: "فك التجميد؟" })[type] || "تأكيد؟")) return;
+  try {
+    const d = await adminApi("admin_driver_action", { driverUser: user, type, note });
+    if (!d.ok) { alert(d.error || "تعذر تنفيذ الإجراء"); return; }
+  } catch (e) { alert(netMsg(e)); return; }
+  await reloadDrivers();
+  await loadRatings();
+}
+
+
+/* ===== الصيانة ===== */
+const JOB_LABEL = { pushSweep: "🔔 متابعة إشعارات السواقين (كل دقيقة)", backupSheets: "💾 نسخة احتياطية أسبوعية (السبت ٣ الفجر)", cleanupMedia: "🧹 مسح الصوت القديم (يومياً ٤ الفجر)" };
+async function loadMaint() {
+  if (!ADMIN_KEY) return;
+  try {
+    const d = await adminApi("admin_maint_info", {});
+    if (d.ok) {
+      document.getElementById("mt-backup").innerHTML = `آخر نسخة: <b>${esc(d.lastBackup || "لسه مفيش")}</b> • النسخ المحفوظة: <b>${d.backups}</b>`;
+      document.getElementById("mt-media").innerHTML = `التسجيلات الصوتية المخزنة: <b>${d.audio}</b> (${d.audioMB} ميجا) • الصور: <b>${d.images}</b><br>آخر مسح: <b>${esc(d.lastClean || "لسه")}</b>${d.lastClean ? ` (اتمسح ${d.lastDeleted})` : ""}`;
+      document.getElementById("mt-jobs").innerHTML = Object.keys(JOB_LABEL).map(k => `<div>${d.triggers.includes(k) ? "✅" : "⚠"} ${esc(JOB_LABEL[k])}${d.triggers.includes(k) ? "" : " — <b>مش شغالة: شغّل setup() في Apps Script تاني</b>"}</div>`).join("");
+    }
+  } catch (e) {}
+  try {
+    const s = await apiGet("settings");
+    if (s && s.contact) { document.getElementById("ct-name").value = s.contact.name || ""; document.getElementById("ct-wa").value = s.contact.whatsapp || ""; document.getElementById("ct-email").value = s.contact.email || ""; }
+  } catch (e) {}
+}
+async function runBackup() {
+  try { const d = await adminApi("admin_backup", {}); alert(d.ok ? `تمام ✅ اتعملت نسخة: ${d.name}` : (d.error || "تعذر عمل النسخة")); } catch (e) { alert(netMsg(e)); }
+  loadMaint();
+}
+async function runCleanup() {
+  if (!confirm("مسح كل التسجيلات الصوتية الأقدم من ٣٠ يوم؟ (التوجيهات الصوتية المنشورة محمية)")) return;
+  try { const d = await adminApi("admin_cleanup", {}); alert(d.ok ? `تم. اتمسح ${d.deleted} ملف.` : (d.error || "تعذر المسح")); } catch (e) { alert(netMsg(e)); }
+  loadMaint();
+}
+async function saveContact() {
+  const msg = document.getElementById("ct-msg");
+  const e = await saveSettingRemote("contact", { name: document.getElementById("ct-name").value.trim(), whatsapp: document.getElementById("ct-wa").value.trim(), email: document.getElementById("ct-email").value.trim() });
+  msg.style.color = e ? "#f87171" : "var(--ok)"; msg.textContent = e ? "⚠ " + e : "✅ اتحفظت";
+}
+
 async function testPush(idx) {
   const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
   if (!drvs[idx]) return;
@@ -1418,6 +1751,7 @@ const PROMPT_DEFS = [
   { k: "st_arrived", t: "📍 السواق وصل عند العميل", s: "السواق وصل." },
   { k: "st_moving", t: "🚀 الرحلة بدأت", s: "بدأت رحلتك." },
   { k: "st_done", t: "🏁 الرحلة خلصت", s: "وصلت. شكراً." },
+  { k: "driver_released", t: "🚫 لو السواق اعتذر عن الرحلة", s: "السواق اعتذر. بندوّرلك على سواق تاني." },
   { k: "veh_toktok", t: "🛺 اسم التوكتوك (قول الاسم بس، والسعر بيتقرا لوحده)", s: "توكتوك" },
   { k: "veh_motorcycle", t: "🏍️ اسم الموتوسيكل", s: "موتوسيكل" },
   { k: "veh_tuktukCargo", t: "🛵 اسم التروسيكل", s: "تروسيكل" },
