@@ -23,24 +23,6 @@
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 94px; }
 
-  .news-ticker-bar {
-    background: #0b1120; color: #fff; border-bottom: 1px solid rgba(255,255,255,.12);
-    display: flex; align-items: center; gap: 8px; padding: 7px 12px; overflow: hidden;
-  }
-  .ticker-label {
-    background: #f59e0b; color: #0f172a; font-weight: 900; font-size: .74rem;
-    padding: 3px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
-  }
-  .ticker-marquee-wrap { overflow: hidden; flex: 1; white-space: nowrap; position: relative; }
-  .ticker-marquee {
-    display: inline-flex; gap: 14px; align-items: center;
-    animation: tickerSlide 28s linear infinite;
-  }
-  .ticker-marquee:hover { animation-play-state: paused; }
-  @keyframes tickerSlide {
-    0% { transform: translateX(-10%); }
-    100% { transform: translateX(65%); }
-  }
   .t-chip {
     display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px;
     border-radius: 999px; font-size: .78rem; font-weight: 800; white-space: nowrap;
@@ -51,16 +33,27 @@
 
   header {
     background: linear-gradient(135deg, #0f172a, #1e293b);
-    color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 500;
+    color: #fff; padding: 8px 12px; position: sticky; top: 0; z-index: 500;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     box-shadow: 0 4px 14px rgba(15,23,42,.15);
   }
-  .brand-title { font-weight: 800; font-size: 1.02rem; display: flex; align-items: center; gap: 8px; }
-  .brand-badge { background: var(--brand); color: #0f172a; font-size: .7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
-  .header-btns { display: flex; align-items: center; gap: 6px; }
+  .brand-title { font-weight: 800; font-size: .95rem; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .hdr-ticker {
+    flex: 1; min-width: 0; overflow: hidden; direction: rtl;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+  .hdr-ticker-track {
+    display: inline-flex; align-items: center; white-space: nowrap; width: max-content;
+    animation: abkTick 30s linear infinite; will-change: transform;
+  }
+  .hdr-ticker-track:hover { animation-play-state: paused; }
+  .hdr-ticker-track .t-chip { margin: 0 5px; }
+  @keyframes abkTick { from { transform: translateX(0); } to { transform: translateX(50%); } }
+  .header-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .btn-hdr {
     background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.22);
-    border-radius: 10px; padding: 6px 10px; font-size: .76rem; font-weight: 800; cursor: pointer;
+    border-radius: 10px; padding: 5px 10px; font-size: 1.25rem; font-weight: 800; cursor: pointer;
   }
 
   .container { max-width: 580px; margin: 0 auto; padding: 14px; }
@@ -74,49 +67,36 @@
     margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
 
-  .ad-banner {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #78350f 100%);
-    color: #fff; border: 2px solid #f59e0b; border-radius: 18px; padding: 16px; margin-bottom: 14px;
-    box-shadow: 0 10px 24px rgba(245, 158, 11, .22); position: relative; overflow: hidden;
+  /* مبدّل نوع الطلب (مشوار راكب vs توصيل محل/مطعم) */
+  .order-mode-switch {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
   }
-  .ad-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-  .ad-tag { font-size: .72rem; background: #f59e0b; color: #0f172a; font-weight: 900; padding: 3px 10px; border-radius: 999px; }
-  .ad-proof { font-size: .72rem; color: #a7f3d0; background: rgba(16,185,129,.2); border: 1px solid rgba(16,185,129,.4); padding: 2px 9px; border-radius: 999px; font-weight: 700; }
-  .ad-offer-pill { display: inline-block; background: #ef4444; color: #fff; font-weight: 900; font-size: .78rem; padding: 3px 10px; border-radius: 8px; margin-bottom: 6px; }
-  .ad-title { font-weight: 900; font-size: 1.12rem; margin: 2px 0 6px; color: #fef3c7; }
-  .ad-desc { font-size: .87rem; color: #e2e8f0; margin: 0 0 12px; line-height: 1.45; }
-  .ad-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btn-ad-cta {
-    background: #f59e0b; color: #0f172a; border: none; border-radius: 11px;
-    padding: 9px 13px; font-size: .83rem; font-weight: 900; cursor: pointer;
+  .mode-tab-btn {
+    border: 2px solid var(--border); background: #fff; color: var(--ink); border-radius: 14px;
+    padding: 11px 10px; font-size: .92rem; font-weight: 900; cursor: pointer; transition: .15s;
   }
-  .btn-ad-sub {
-    background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 11px;
-    padding: 9px 12px; font-size: .8rem; font-weight: 700; cursor: pointer; text-decoration: none;
+  .mode-tab-btn.active {
+    border-color: var(--brand-dark); background: #fffbeb; box-shadow: 0 0 0 3px rgba(245,158,11,.22);
   }
-  .ad-dots { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
-  .ad-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.35); border: none; padding: 0; cursor: pointer; }
-  .ad-dot.active { background: #f59e0b; width: 24px; border-radius: 999px; }
-
-  .sponsor-card {
-    background: linear-gradient(125deg, #fffbeb 0%, #fef3c7 60%, #fde68a 100%);
-    border: 2px solid #f59e0b; border-radius: 16px; padding: 14px; margin-bottom: 14px;
+  .merchant-box {
+    background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; margin-bottom: 12px;
   }
-  .sponsor-kicker { font-size: .74rem; font-weight: 900; color: #92400e; letter-spacing: .3px; }
-  .sponsor-title { font-size: 1rem; font-weight: 900; color: #0f172a; margin: 4px 0; }
-  .sponsor-desc { font-size: .83rem; color: #334155; margin: 0 0 10px; }
+  .merchant-box.advertiser {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #f59e0b;
+  }
+  .merchant-badge-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .cash-collect-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
+  }
 
   .section-title { font-size: .95rem; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
   .lessons-box {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     background: #f0f9ff; border: 1px solid #bae6fd; padding: 12px; border-radius: 14px; margin-bottom: 12px;
   }
-  .vehicles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-  .v-btn {
-    border: 1.5px solid var(--border); background: #fff; border-radius: 12px;
-    padding: 10px; text-align: right; cursor: pointer; font-weight: 700; font-size: .88rem;
-  }
-  .v-btn.active { border-color: var(--brand-dark); background: #fffbeb; box-shadow: 0 0 0 2px rgba(245,158,11,.2); }
+  .vehicles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
 
   label { display: block; font-size: .82rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
   input, select, textarea {
@@ -124,13 +104,11 @@
     border-radius: 12px; font-size: .9rem; margin-bottom: 10px; background: #fff;
   }
   .loc-row { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
-  .loc-row input { margin-bottom: 0; flex: 1; }
+  .loc-row input { margin-bottom: 0; flex: 1; font-size: 1.05rem; padding: 14px 12px; }
   .icon-action {
     border: 1.5px solid var(--border); background: #f8fafc; color: #0f172a; border-radius: 12px;
-    padding: 10px 11px; font-size: .84rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+    padding: 10px 14px; font-size: 1.35rem; font-weight: 800; cursor: pointer; white-space: nowrap;
   }
-  .icon-action.pin { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
-  .icon-action.mic { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
   .icon-action.mic.rec { background: #dc2626; color: #fff; border-color: #dc2626; }
 
   .driver-card {
@@ -145,7 +123,6 @@
   .pill-warn { background: #fef3c7; color: #92400e; }
   .pill-info { background: #e0f2fe; color: #0369a1; }
 
-  /* بطاقة عرض السعر في شاشة انتظار العروض */
   .bid-card {
     border: 2px solid #f59e0b; background: #fffbeb; border-radius: 16px; padding: 13px; margin-bottom: 11px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -154,7 +131,7 @@
   .bid-driver-head { display: flex; align-items: center; gap: 10px; }
   .bid-mini-avatar {
     width: 50px; height: 50px; border-radius: 13px; object-fit: cover;
-    border: 2px solid #f59e0b; background: #e2e8f0; flex-shrink: 0;
+    border: 2px solid #f59e0b; background: #e2e8f0; flex-shrink: 0; cursor: pointer;
   }
   .sort-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
   .sort-pill {
@@ -170,47 +147,26 @@
   .btn-primary:hover { background: var(--brand-dark); color: #fff; }
   .btn-secondary {
     background: #f1f5f9; color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
-    padding: 8px 12px; font-size: .82rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    padding: 8px 12px; font-size: .82rem; font-weight: 700; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px;
   }
   .btn-cv {
     background: #0284c7; color: #fff; border: none; border-radius: 10px;
-    padding: 7px 11px; font-size: .78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    padding: 7px 11px; font-size: .78rem; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
   }
   .btn-voice {
     background: #fef2f2; color: #b91c1c; border: 1.5px solid #fca5a5; border-radius: 10px;
     padding: 8px 12px; font-size: .82rem; font-weight: 800; cursor: pointer;
   }
   .btn-voice.recording { background: #dc2626; color: #fff; border-color: #dc2626; }
-
-  .map-canvas {
-    height: 205px; width: 100%; border-radius: 14px; border: 1.5px solid #cbd5e1;
-    margin-bottom: 10px; position: relative; overflow: hidden;
-    background: linear-gradient(135deg, #ecfeff 0%, #f1f5f9 55%, #fef9c3 100%);
+  .btn-ad-cta {
+    background: #f59e0b; color: #0f172a; border: none; border-radius: 11px;
+    padding: 9px 13px; font-size: .83rem; font-weight: 900; cursor: pointer;
   }
-  .map-grid {
-    position: absolute; inset: 0; opacity: .35;
-    background-image:
-      linear-gradient(to right, #94a3b8 1px, transparent 1px),
-      linear-gradient(to bottom, #94a3b8 1px, transparent 1px);
-    background-size: 32px 32px;
-  }
-  .road-h { position: absolute; left: 0; right: 0; top: 52%; height: 8px; background: #cbd5e1; transform: translateY(-50%); }
-  .road-v { position: absolute; top: 0; bottom: 0; left: 46%; width: 8px; background: #cbd5e1; transform: translateX(-50%); }
-  .road-label { position: absolute; font-size: .7rem; font-weight: 800; color: #334155; background: rgba(255,255,255,.88); padding: 2px 7px; border-radius: 999px; }
-  .pin-spot {
-    position: absolute; transform: translate(-50%, -50%); padding: 4px 8px; border-radius: 999px;
-    font-size: .72rem; font-weight: 800; border: 1.5px solid #0f172a; cursor: pointer; z-index: 5;
-  }
-  .pin-pickup { background: #f59e0b; color: #0f172a; top: 52%; left: 46%; }
-  .pin-driver { background: #10b981; color: #052e16; }
-  .map-hint { position: absolute; bottom: 8px; left: 8px; right: 8px; font-size: .73rem; color: #334155; background: rgba(255,255,255,.92); padding: 5px 8px; border-radius: 8px; }
 
   .route-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0; }
   .route-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #10b981); transition: width .5s ease; }
-
-  .stages-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
-  .st-step { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 7px 4px; text-align: center; font-size: .72rem; font-weight: 800; color: #64748b; }
-  .st-step.done { background: #d1fae5; border-color: #10b981; color: #065f46; }
 
   .chat-box { max-height: 240px; overflow-y: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
   .msg { padding: 8px 11px; border-radius: 12px; margin-bottom: 6px; font-size: .84rem; max-width: 88%; }
@@ -237,7 +193,6 @@
   .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
   .pkg-card { border: 1px solid #fde68a; background: #fffbeb; border-radius: 12px; padding: 10px; font-size: .8rem; }
 
-  /* نوافذ Modal الكبيرة (CV السائق + رحلاتي السابقة + التقييم الفوري) */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(15,23,42,.82); z-index: 950;
     display: none; align-items: center; justify-content: center; padding: 14px;
@@ -258,9 +213,7 @@
     width: 96px; height: 96px; border-radius: 16px; object-fit: cover;
     border: 2px solid #cbd5e1; background: #f8fafc; flex-shrink: 0;
   }
-  .cv-stats-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
-  }
+  .cv-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
   .cv-stat-pill {
     background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 9px; text-align: center;
   }
@@ -268,14 +221,11 @@
   .star-btn { color: #cbd5e1; transition: .15s; }
   .star-btn.on { color: #f59e0b; transform: scale(1.12); }
 
-  .vn-btn { background: #16a34a; color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font-size: .9rem; font-weight: 800; cursor: pointer; margin-top: 4px; font-family: inherit; }
-  .vn-btn:active { transform: scale(.97); }
-
-  .big-label { display: block; font-size: 1.05rem; font-weight: 900; margin: 12px 0 6px; color: #0f172a; }
-  .loc-row input { font-size: 1.05rem; padding: 14px 12px; }
-  .icon-action { font-size: 1.35rem; padding: 10px 14px; }
   .fld-status { margin-bottom: 8px; }
-  .fld-chip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .82rem; font-weight: 800; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 12px; padding: 6px 10px; margin-bottom: 6px; }
+  .fld-chip {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .82rem; font-weight: 800;
+    background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 12px; padding: 6px 10px; margin-bottom: 6px;
+  }
   .fld-chip.rec { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
   .fld-chip audio { height: 30px; max-width: 190px; }
   .fld-x { background: none; border: 0; font-size: 1rem; cursor: pointer; }
@@ -283,6 +233,7 @@
   .dest-prompt .dp-text { font-weight: 900; font-size: 1rem; margin-bottom: 10px; line-height: 1.7; }
   .dest-prompt .dp-actions { display: flex; flex-direction: column; gap: 8px; }
   .dest-prompt .dp-actions button { width: 100%; justify-content: center; padding: 14px; font-size: 1rem; }
+
   .adx { margin-bottom: 14px; border-radius: 18px; overflow: hidden; position: relative; box-shadow: 0 8px 22px rgba(15,23,42,.16); background: #0f172a; }
   .adx-track { display: flex; direction: rtl; transition: transform .5s ease; }
   .adx-slide { flex: 0 0 100%; min-width: 100%; }
@@ -307,11 +258,12 @@
   .adx-trip .adx-kicker { background: #fef3c7; color: #92400e; font-weight: 900; font-size: .78rem; padding: 6px 12px; }
 
   @keyframes abkpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-  .vn-btn { background: #fbbf24 !important; color: #0f172a !important; border: 3px solid #f59e0b !important; font-size: 1.05rem !important; padding: 12px 22px !important; box-shadow: 0 3px 0 #b45309; }
+  .vn-btn { background: #fbbf24; color: #0f172a; border: 3px solid #f59e0b; border-radius: 999px; font-size: 1.05rem; font-weight: 800; padding: 12px 22px; box-shadow: 0 3px 0 #b45309; cursor: pointer; margin-top: 4px; font-family: inherit; }
+  .vn-btn:active { transform: scale(.97); }
   .help-voice { width: 100%; background: #fbbf24; color: #0f172a; border: 3px solid #f59e0b; border-radius: 18px; padding: 14px; font-size: 1.15rem; font-weight: 900; cursor: pointer; margin-bottom: 12px; font-family: inherit; box-shadow: 0 4px 0 #b45309; }
-  .vehicles-grid { gap: 10px !important; }
   .vcard { border: 3px solid #e2e8f0; background: #fff; border-radius: 22px; padding: 14px 8px 12px; text-align: center; cursor: pointer; transition: .15s; }
   .vcard.active { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 0 0 4px rgba(245,158,11,.3); }
+  .vcard.locked { opacity: .3; filter: grayscale(1); pointer-events: none; }
   .vcard .vc-icon { font-size: 3.8rem; line-height: 1.15; }
   .vcard .vc-name { font-size: 1.15rem; font-weight: 900; margin-top: 2px; }
   .vcard .vc-price { font-size: 1.2rem; font-weight: 900; color: #065f46; margin: 2px 0 8px; }
@@ -338,14 +290,6 @@
   .stg-big.active { opacity: 1; filter: none; box-shadow: 0 0 0 5px rgba(245,158,11,.5); animation: abkpulse 1.2s infinite; }
   .big-new { width: 100%; background: #16a34a; color: #fff; border: 0; border-radius: 20px; padding: 18px; font-size: 1.3rem; font-weight: 900; cursor: pointer; margin-bottom: 12px; font-family: inherit; box-shadow: 0 5px 0 #166534; }
 
-  header { padding: 8px 12px !important; gap: 8px !important; }
-  .brand-title { font-size: .95rem !important; flex-shrink: 0; }
-  .hdr-ticker { flex: 1; min-width: 0; overflow: hidden; direction: rtl; -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
-  .hdr-ticker-track { display: inline-flex; align-items: center; white-space: nowrap; width: max-content; animation: abkTick 30s linear infinite; will-change: transform; }
-  .hdr-ticker-track .t-chip { margin: 0 5px; }
-  @keyframes abkTick { from { transform: translateX(0); } to { transform: translateX(50%); } }
-  .btn-hdr { font-size: 1.3rem !important; padding: 5px 10px !important; }
-  .vcard.locked { opacity: .3; filter: grayscale(1); pointer-events: none; }
   .presence { text-align: center; font-weight: 800; font-size: .92rem; margin: 8px 0; color: #065f46; }
   .presence.none { color: #92400e; }
 
@@ -363,6 +307,9 @@
   .legal-note { text-align: center; font-size: .74rem; color: #64748b; margin-top: 8px; }
   .legal-note a, .legal-foot a { color: #475569; }
   .legal-foot { text-align: center; font-size: .78rem; padding: 6px 0 90px; }
+
+  .loy-card { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 2px solid #f59e0b; border-radius: 18px; padding: 14px; margin-bottom: 12px; line-height: 2; }
+  .loy-card .btn-share { width: 100%; margin-top: 8px; background: #16a34a; color: #fff; border: 0; border-radius: 14px; padding: 14px; font-size: 1.05rem; font-weight: 900; cursor: pointer; font-family: inherit; }
 </style>
 </head>
 <body>
@@ -396,7 +343,44 @@
     <button type="button" class="help-voice" onclick="speakGuide('welcome')">🔊 اسمع الشرح</button>
 
     <div class="card">
-      <div class="lessons-box">
+      <!-- مبدّل الخدمة: مشوار راكب vs توصيل محل/مطعم -->
+      <div class="order-mode-switch">
+        <button type="button" class="mode-tab-btn active" id="mode-ride-btn" onclick="setOrderServiceType('ride')">🛺 مشوار راكب</button>
+        <button type="button" class="mode-tab-btn" id="mode-delivery-btn" onclick="setOrderServiceType('delivery')">🍽️ توصيل محل / مطعم</button>
+      </div>
+
+      <!-- قسم توصيل المحلات والمطاعم وفرق التاجر المعلن -->
+      <div id="delivery-merchant-section" class="merchant-box" style="display:none;">
+        <div class="merchant-badge-row">
+          <strong style="font-size:.92rem;">🏪 بيانات المحل أو المطعم</strong>
+          <span id="merchant-advertiser-badge" class="pill pill-info">محل عادي</span>
+        </div>
+
+        <label>اسم المحل أو المطعم</label>
+        <input type="text" id="merchant-name-input" placeholder="مثال: مطعم السلطان / صيدلية النور / محل ..." oninput="evaluateMerchantStatus()" />
+
+        <label>وضع المحل مع الدليفرى</label>
+        <select id="merchant-mode-select" onchange="updateEstimatedPrice()">
+          <option value="no_courier">محل/مطعم بدون دليفرى — إرسال لسواقين المنصة</option>
+          <option value="peak_backup">محل/مطعم عنده دليفرى — طلب سواق إضافي وقت الذروة</option>
+          <option value="own_fleet_track">محل/مطعم عنده دليفرى — توجيه/متابعة طياري المحل</option>
+        </select>
+
+        <div id="merchant-adv-perks" style="display:none;background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:8px 10px;font-size:.78rem;color:#78350f;margin-bottom:10px;font-weight:700;">
+          ⭐ تم التعرّف على نشاط معلن/شريك — أولوية ظهور، حفظ تلقائي لعنوان المحل، وتسهيل أوردرات التاجر اليومية.
+        </div>
+
+        <label>تحصيل فلوس من الزبون؟</label>
+        <div class="cash-collect-row">
+          <select id="collect-cash-select" onchange="toggleCollectAmountField()" style="margin-bottom:0;">
+            <option value="no">لا — مدفوع مسبقاً</option>
+            <option value="yes">نعم — تحصيل كاش من الزبون</option>
+          </select>
+          <input type="number" id="collect-amount-input" min="0" placeholder="قيمة الأوردر (ج)" style="margin-bottom:0;display:none;" />
+        </div>
+      </div>
+
+      <div id="lessons-box-wrap" class="lessons-box">
         <div>
           <div style="font-weight:800;font-size:.92rem;">🎒 توصيل الأولاد للدروس</div>
           <div style="font-size:.78rem;color:#0369a1;">توكتوك بس — وسواقين «أسطى معتمد» بس</div>
@@ -428,11 +412,11 @@
         </div>
       </div>
 
-      <label>اسم العميل (اختياري)</label>
+      <label id="client-name-label">اسم العميل (اختياري)</label>
       <input type="text" id="name-input" placeholder="مثال: أحمد / ولي أمر" />
 
       <div class="big-point pickup">
-        <div class="bp-head">🟢 <span>من فين؟</span></div>
+        <div class="bp-head">🟢 <span id="pickup-label-text">من فين؟</span></div>
         <button type="button" class="big-mic" id="mic-pickup-btn" onclick="recordFieldVoice('pickup')"><span class="bm-ic">🎤</span><span class="bm-tx">اضغط وقول</span></button>
         <div class="bp-row">
           <button type="button" class="big-gps" id="gps-btn" onclick="useRealGPS()">📍 موقعي</button>
@@ -442,7 +426,7 @@
       </div>
 
       <div class="big-point dropoff">
-        <div class="bp-head">🏁 <span>رايح فين؟</span></div>
+        <div class="bp-head">🏁 <span id="dropoff-label-text">رايح فين؟</span></div>
         <button type="button" class="big-mic" id="mic-dropoff-btn" onclick="recordFieldVoice('dropoff')"><span class="bm-ic">🎤</span><span class="bm-tx">اضغط وقول</span></button>
         <div class="bp-row">
           <input type="text" id="dropoff-input" placeholder="أو اكتب" oninput="onPlaceTyped('dropoff')" />
@@ -458,16 +442,16 @@
         </div>
       </div>
 
-      <label>رقم موبايل العميل (للتأكيد وحفظ سجل رحلاتك)</label>
+      <label>رقم موبايل العميل / المحل (للتأكيد وحفظ سجل الطلبات)</label>
       <input type="tel" id="phone-input" placeholder="010xxxxxxxx" />
 
       <div class="section-title" style="margin-top:6px;"><span>🗺️ الخريطة</span></div>
       <div class="map-mode">
-        <button type="button" class="mm active" id="mm-pick" onclick="setMapMode('pickup')">🟢 مكاني</button>
-        <button type="button" class="mm" id="mm-drop" onclick="setMapMode('drop')">🏁 الوجهة</button>
+        <button type="button" class="mm active" id="mm-pick" onclick="setMapMode('pickup')">🟢 مكان الاستلام</button>
+        <button type="button" class="mm" id="mm-drop" onclick="setMapMode('drop')">🏁 مكان التسليم</button>
       </div>
       <div class="real-map" id="order-map"></div>
-      <div class="map-hint2" id="radar-info-text">اضغط على الخريطة لتحديد المكان — الدبوس الأخضر مكانك</div>
+      <div class="map-hint2" id="radar-info-text">اضغط على الخريطة لتحديد المكان — الدبوس الأخضر مكان الاستلام</div>
     </div>
 
     <div class="card">
@@ -476,6 +460,7 @@
         <span id="price-preview" style="color:var(--brand-dark);font-weight:800;">الأجرة الاسترشادية: 20 ج</span>
       </div>
       <div id="drivers-list"></div>
+      <div id="credit-line" class="presence" style="display:none;"></div>
       <div id="presence-line" class="presence"></div>
       <button type="button" class="btn-primary" id="confirm-btn" onclick="submitOrder()">🚀 اطلب دلوقتي</button>
       <div id="order-feedback" style="margin-top:10px;font-size:.86rem;font-weight:700;text-align:center;"></div>
@@ -486,7 +471,6 @@
   <section id="tab-trip" class="tab-panel">
     <div id="trip-ad-slot"></div>
 
-    <!-- شاشة انتظار العروض المفتوحة: عداد السائقين + فرز + كروت العروض + زر عرض CV السائق -->
     <div class="card" id="direct-card" style="display:none;">
       <div class="section-title"><span>🛺 طلب مباشر</span><span class="pill pill-warn" id="direct-count">جاري الإرسال</span></div>
       <div id="direct-text" style="font-size:.95rem;font-weight:700;line-height:1.8;"></div>
@@ -545,7 +529,6 @@
         <button type="button" class="btn-secondary" id="cancel-order-btn" style="display:none;background:#fee2e2;border-color:#f87171;" onclick="cancelCurrentOrder()">✖ إلغاء الطلب</button>
       </div>
 
-      <!-- الشات المباشر (كتابة + فويس نوت) يفتح بمجرد اختيار سائق -->
       <div id="trip-chat-wrapper">
         <div class="section-title">💬 الشات المباشر مع السائق (كتابة + فويس نوت)</div>
         <div class="chat-box" id="chat-box">
@@ -587,12 +570,17 @@
   </section>
 
   <section id="tab-city" class="tab-panel">
+    <div class="loy-card" id="loyalty-box" style="display:none;">
+      <div style="font-weight:900;font-size:1.05rem;">🎁 هداياك في أبوكبير</div>
+      <div id="loyalty-card"></div>
+      <button type="button" class="btn-share" onclick="shareReferral()">📲 ابعت لصاحبك وإنتو الاتنين تكسبوا</button>
+    </div>
     <div class="card">
       <div class="section-title">💼 ليه الإعلان في "أبوكبير أسهل بكتير" بيجيب زباين بجد؟</div>
       <p style="font-size:.83rem;color:#475569;margin:0 0 10px;">
         لأن الإعلان بيظهر في شريط الأخبار وشاشة الطلب وشاشة الرحلة وسط أداة يومية بيفتحها أهل أبوكبير، ومعاه زر <strong>"وصّلني للمكان"</strong> وزر <strong>"اتصال"</strong>.
       </p>
-      <div class="pkg-grid">
+      <div class="pkg-grid" id="ad-packages-grid">
         <div class="pkg-card"><div style="font-weight:800;">🥉 باقة البداية</div><div>بانر دوار + ظهور في الدليل</div><div style="color:var(--brand-dark);font-weight:800;margin-top:4px;">عرض تجريبي لأول 10 محلات</div></div>
         <div class="pkg-card"><div style="font-weight:800;">🥈 باقة الانتشار</div><div>أولوية في القسم + زر "وصّلني"</div><div style="color:var(--brand-dark);font-weight:800;margin-top:4px;">إشعار عروض أسبوعي</div></div>
         <div class="pkg-card"><div style="font-weight:800;">🥇 راعي الرحلة</div><div>تثبيت في شاشة الرحلة + كوبون خصم</div><div style="color:var(--brand-dark);font-weight:800;margin-top:4px;">أعلى ظهور في أبوكبير</div></div>
@@ -619,6 +607,11 @@
         <option value="باقة الانتشار">باقة الانتشار</option>
         <option value="راعي الرحلة">راعي الرحلة</option>
       </select>
+      <label style="font-size:.8rem;color:#64748b;">عايز الإعلان يبدأ إمتى؟ ولمدة كام أسبوع؟</label>
+      <div style="display:flex;gap:8px;">
+        <input type="date" id="ad-biz-start" style="flex:1;" />
+        <select id="ad-biz-weeks" style="flex:1;"><option value="1">أسبوع</option><option value="2">أسبوعين</option><option value="3">٣ أسابيع</option><option value="4">شهر</option><option value="8">شهرين</option><option value="12">٣ شهور</option></select>
+      </div>
       <textarea id="ad-biz-offer" rows="2" placeholder="اكتب عرضك للعملاء (مثال: خصم 15% أو توصيل مجاني)..."></textarea>
       <button type="button" class="btn-primary" onclick="submitAdRequest()">إرسال طلب الإعلان</button>
       <div id="ad-req-msg" style="margin-top:8px;font-size:.84rem;font-weight:700;color:var(--ok);"></div>
@@ -627,7 +620,6 @@
 
 </div>
 
-<!-- نافذة منبثقة كبيرة (Large Modal) لـ CV وصورة السائق والمركبة قبل الاختيار -->
 <div class="modal-overlay" id="cv-modal" onclick="if(event.target===this)closeModal('cv-modal')">
   <div class="modal-box cv-modal-large">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -673,7 +665,6 @@
   </div>
 </div>
 
-<!-- Modal: ملف العميل الاختياري -->
 <div class="modal-overlay" id="profile-modal" onclick="if(event.target===this)closeModal('profile-modal')">
   <div class="modal-box">
     <h3 style="margin:0 0 6px;">👤 ملف العميل (اختياري)</h3>
@@ -690,7 +681,6 @@
   </div>
 </div>
 
-<!-- Modal: سجل رحلاتي السابقة -->
 <div class="modal-overlay" id="history-modal" onclick="if(event.target===this)closeModal('history-modal')">
   <div class="modal-box">
     <div class="section-title">
@@ -705,7 +695,6 @@
   </div>
 </div>
 
-<!-- نافذة نهاية الرحلة الفورية التلقائية عند العميل مع تقييم وملاحظة -->
 <div class="modal-overlay" id="rating-modal">
   <div class="modal-box" style="border:2px solid #10b981;">
     <h3 style="margin:0 0 6px;text-align:center;color:#065f46;">🎉 الحمد لله على السلامة — انتهت رحلتك!</h3>
@@ -751,10 +740,9 @@ const STORAGE_KEYS = {
   pricing: "abukabir_pricing_v6",
   ads: "abukabir_ads_v6",
   sponsor: "abukabir_sponsor_v6",
-  orders: "abukabir_local_orders_v6",
-  dispatches: "abukabir_dispatches_v6",
   newsTicker: "abukabir_news_ticker_v6",
-  clientProfile: "abukabir_client_profile_v6"
+  clientProfile: "abukabir_client_profile_v6",
+  merchantProfile: "abukabir_merchant_profile_v6"
 };
 
 const DRIVER_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140"><rect width="140" height="140" rx="20" fill="#1e293b"/><circle cx="70" cy="52" r="24" fill="#f59e0b"/><path d="M28 122c6-24 24-36 42-36s36 12 42 36" fill="#f59e0b"/></svg>');
@@ -766,31 +754,27 @@ const DEFAULT_NEWS = [
   { id: "NW-3", type: "ad", text: "⭐ إعلان: خصم 15% في مطعم ومشويات السلطان بشارع المحطة لعملاء التطبيق", active: true }
 ];
 
-const DEFAULT_DRIVERS = []; /* السائقين بييجوا من الشيت فقط */
-
+const DEFAULT_DRIVERS = [];
 const DEFAULT_PRICING = {
   toktok: 15, motorcycle: 12, tuktukCargo: 35, van: 120, car: 40,
   lessonsExtra: 5, routeChange: 10, weeklyDisc: 10, monthlyDisc: 20
 };
-
 const DEFAULT_ADS = [];
-
-const DEFAULT_SPONSOR = {
-  title: "رحلتك النهاردة برعاية: مطعم ومشويات السلطان — أبوكبير",
-  desc: "اطلب وجبتك دلوقتي واستمتع بخصم 15% لحاملي كود رحلة أبوكبير أسهل بكتير!",
-  phone: "01000000001",
-  place: "مطعم السلطان - شارع المحطة"
-};
-
-const DIRECTORY = []; /* الدليل بييجي من لوحة الأدمن */
+const DIRECTORY = [];
 const DIR_KEY = "abukabir_directory_v7";
+const TOKENS_KEY = "abukabir_order_tokens_v7";
+const PROMPTS_KEY = "abukabir_prompts_v8";
+const CUR_KEY = "abk_current_order_v10";
+const CID_KEY = "abk_cid_v15";
+const REF_KEY = "abk_ref_v15";
+const FAV_KEY = "abk_fav_driver_v15";
 
 function loadStore(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return JSON.parse(JSON.stringify(fallback));
     const parsed = JSON.parse(raw);
-    if (Array.isArray(fallback)) return Array.isArray(parsed) && parsed.length ? parsed : JSON.parse(JSON.stringify(fallback));
+    if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(fallback));
     return { ...fallback, ...parsed };
   } catch (e) {
     return JSON.parse(JSON.stringify(fallback));
@@ -801,35 +785,38 @@ function saveStore(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
 }
 
-function blobToBase64(blob) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(String(reader.result || ""));
-    reader.readAsDataURL(blob);
-  });
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
 }
-
-/* ===== أدوات الأمان والاتصال (v7) ===== */
-const TOKENS_KEY = "abukabir_order_tokens_v7";
-function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function safeUrl(u) { u = String(u || ""); return /^(https:\/\/|blob:)/.test(u) ? u : ""; }
 function safeTel(p) { return String(p || "").replace(/[^0-9+]/g, ""); }
-function numOr(v, d) { const n = Number(v); return Number.isFinite(n) ? n : d; }
 function normalizeDigits(s) { return String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, ""); }
-/* ===== الصوت (v8): تسجيل WAV يشتغل على كل الموبايلات + تشغيل عبر السيرفر ===== */
+
+/* ===== الصوت: تسجيل WAV + تشغيل موحد ===== */
 const VOICE_MAX_MS = 40000;
 function pcmToWavBlob(pcm, rate) {
-  const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
+  const buf = new ArrayBuffer(44 + pcm.length * 2);
+  const v = new DataView(buf);
   const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   w(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); w(8, "WAVE"); w(12, "fmt ");
   v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
   v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
   w(36, "data"); v.setUint32(40, pcm.length * 2, true);
-  for (let i = 0; i < pcm.length; i++) { const s = Math.max(-1, Math.min(1, pcm[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  for (let i = 0; i < pcm.length; i++) {
+    const s = Math.max(-1, Math.min(1, pcm[i]));
+    v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
   return new Blob([buf], { type: "audio/wav" });
 }
 function blobToDataUrl(blob) {
-  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
 }
 async function recordedBlobToWavDataUrl(blob) {
   try {
@@ -837,20 +824,27 @@ async function recordedBlobToWavDataUrl(blob) {
     const ctx = new AC();
     const arr = await blob.arrayBuffer();
     const audio = await new Promise((res, rej) => ctx.decodeAudioData(arr, res, rej));
-    if (ctx.close) ctx.close();
-    const rate = 16000, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (ctx.close) await ctx.close().catch(() => {});
+    const rate = 16000;
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const off = new OAC(1, Math.max(1, Math.ceil(audio.duration * rate)), rate);
-    const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start(0);
+    const src = off.createBufferSource();
+    src.buffer = audio;
+    src.connect(off.destination);
+    src.start(0);
     const rendered = await new Promise((res, rej) => {
       const p = off.startRendering();
       if (p && p.then) p.then(res, rej); else off.oncomplete = e => res(e.renderedBuffer);
     });
     return await blobToDataUrl(pcmToWavBlob(rendered.getChannelData(0), rate));
-  } catch (e) { return await blobToDataUrl(blob); }   /* لو التحويل فشل نبعت الأصلي */
+  } catch (e) {
+    return await blobToDataUrl(blob);
+  }
 }
 async function startVoiceRecording() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const rec = new MediaRecorder(stream), chunks = [];
+  const rec = new MediaRecorder(stream);
+  const chunks = [];
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   let timer = null;
   const done = new Promise(res => {
@@ -865,6 +859,7 @@ async function startVoiceRecording() {
   timer = setTimeout(() => { if (rec.state === "recording") rec.stop(); }, VOICE_MAX_MS);
   return { stop() { if (rec.state === "recording") rec.stop(); }, done };
 }
+
 const _voiceBlobs = new Map();
 let _voiceAudio = null, _voiceBtnEl = null;
 function voiceBtn(url, label) {
@@ -877,7 +872,8 @@ async function voiceObjectUrl(src) {
   if (src.indexOf("action=media") >= 0) {
     const j = await (await fetch(src)).json();
     if (!j.ok) throw new Error("media");
-    const bin = atob(j.data), bytes = new Uint8Array(bin.length);
+    const bin = atob(j.data);
+    const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     obj = URL.createObjectURL(new Blob([bytes], { type: j.mime || "audio/wav" }));
   }
@@ -905,7 +901,6 @@ async function playVoice(btn) {
     btn.textContent = "⏸ إيقاف";
     a.onended = () => { btn.textContent = idle; };
   } catch (e) {
-    /* الآيفون بيمنع التشغيل بعد التحميل — الضغطة التانية بتشتغل فوراً لأن الملف اتحمّل */
     btn.textContent = (e && e.name === "NotAllowedError") ? "🔊 اضغط تاني" : "⚠ تعذر التشغيل";
     if (!(e && e.name === "NotAllowedError")) setTimeout(() => { btn.textContent = idle; }, 2500);
   }
@@ -936,6 +931,8 @@ function tokenFor(id) { return loadTokens()[id] || ""; }
 function netMsg(e) { return (e instanceof TypeError) ? "تعذر الاتصال بالإنترنت" : (e && e.message ? e.message : "حصل خطأ"); }
 
 let pricing = loadStore(STORAGE_KEYS.pricing, DEFAULT_PRICING);
+let orderServiceType = "ride"; // "ride" | "delivery"
+let isAdvertiserMerchant = false;
 let selectedVehicle = "توكتوك";
 let selectedVehicleKey = "toktok";
 let selectedDriver = null;
@@ -945,27 +942,92 @@ let currentOrderId = "";
 let pickupGPS = null;
 let pickupVoiceData = "";
 let dropoffVoiceData = "";
-let mediaRecorder = null, audioChunks = [], isRecording = false;
-let fieldRecorder = null, fieldChunks = [], recordingField = "";
 let selectedModalStars = 5;
 let ratingPromptedForOrder = "";
 let bidsSortBy = "price";
+let voiceCtl = null;
+let destSkipped = false;
 
-/* مزامنة قائمة السائقين من الشيت إذا وجدت */
+/* ===== نظام توصيل المحلات والمطاعم وفرق التاجر المعلن ===== */
+function setOrderServiceType(type) {
+  orderServiceType = type === "delivery" ? "delivery" : "ride";
+  const isDel = orderServiceType === "delivery";
+  document.getElementById("mode-ride-btn").classList.toggle("active", !isDel);
+  document.getElementById("mode-delivery-btn").classList.toggle("active", isDel);
+  document.getElementById("delivery-merchant-section").style.display = isDel ? "block" : "none";
+  document.getElementById("lessons-box-wrap").style.display = isDel ? "none" : "flex";
+  if (isDel) {
+    document.getElementById("lessons-only").checked = false;
+    document.getElementById("pickup-label-text").textContent = "مكان الاستلام (المحل / المطعم)";
+    document.getElementById("dropoff-label-text").textContent = "مكان التسليم (عنوان الزبون)";
+    const savedM = loadStore(STORAGE_KEYS.merchantProfile, { name: "", pickup: "" });
+    const mInp = document.getElementById("merchant-name-input");
+    const pInp = document.getElementById("pickup-input");
+    if (savedM.name && !mInp.value.trim()) mInp.value = savedM.name;
+    if (savedM.pickup && !pInp.value.trim()) pInp.value = savedM.pickup;
+    evaluateMerchantStatus();
+  } else {
+    document.getElementById("pickup-label-text").textContent = "من فين؟";
+    document.getElementById("dropoff-label-text").textContent = "رايح فين؟";
+  }
+  updateEstimatedPrice();
+}
+
+function toggleCollectAmountField() {
+  const isYes = document.getElementById("collect-cash-select").value === "yes";
+  const amtInp = document.getElementById("collect-amount-input");
+  amtInp.style.display = isYes ? "block" : "none";
+  if (!isYes) amtInp.value = "";
+}
+
+function evaluateMerchantStatus() {
+  const name = (document.getElementById("merchant-name-input").value || "").trim();
+  const badge = document.getElementById("merchant-advertiser-badge");
+  const perks = document.getElementById("merchant-adv-perks");
+  const box = document.getElementById("delivery-merchant-section");
+  const dir = loadStore(DIR_KEY, DIRECTORY);
+  const ads = adsAll();
+
+  const matched = Boolean(name) && (
+    dir.some(d => String(d.name || "").trim() && String(d.name || "").trim().includes(name)) ||
+    ads.some(a => (String(a.title || "").includes(name) || String(a.place || "").includes(name)))
+  );
+
+  isAdvertiserMerchant = matched;
+  box.classList.toggle("advertiser", matched);
+  perks.style.display = matched ? "block" : "none";
+  if (matched) {
+    badge.className = "pill pill-ok";
+    badge.textContent = "⭐ تاجر معلن / شريك";
+  } else {
+    badge.className = "pill pill-info";
+    badge.textContent = name ? "محل / مطعم" : "محل عادي";
+  }
+}
+
 async function syncDriversFromRemote() {
   try {
     const remote = await apiGet("drivers");
     if (!Array.isArray(remote)) return;
     const mapped = remote.map(rd => ({
-      name: rd.Name || rd.DriverUser, user: String(rd.DriverUser || "").trim(), phone: "",
-      vehicle: rd.VehicleType || "توكتوك", plate: String(rd.PlateNumber || ""), status: rd.Status || "نشط",
-      trusted: String(rd.Trusted).toUpperCase() === "TRUE", exp: rd.Exp || "5 سنوات",
-      rating: String(rd.Rating || "4.9"), trips: Number(rd.Trips || 0),
-      bio: rd.Bio || "سائق ملتزم ومعتمد داخل أبوكبير.", driverPhoto: rd.DriverPhoto || "", vehiclePhoto: rd.VehiclePhoto || ""
+      name: rd.Name || rd.DriverUser,
+      user: String(rd.DriverUser || "").trim(),
+      phone: "",
+      vehicle: rd.VehicleType || "توكتوك",
+      plate: String(rd.PlateNumber || ""),
+      status: rd.Status || "نشط",
+      trusted: String(rd.Trusted).toUpperCase() === "TRUE",
+      exp: rd.Exp || "5 سنوات",
+      rating: String(rd.Rating || "4.9"),
+      trips: Number(rd.Trips || 0),
+      bio: rd.Bio || "سائق ملتزم ومعتمد داخل أبوكبير.",
+      driverPhoto: rd.DriverPhoto || "",
+      vehiclePhoto: rd.VehiclePhoto || ""
     })).filter(d => d.user);
-    saveStore(STORAGE_KEYS.drivers, mapped);   /* مصدر الحقيقة هو السيرفر */
+    saveStore(STORAGE_KEYS.drivers, mapped);
     renderDrivers();
     renderRadarPins();
+    applyFavorite();
   } catch (e) {}
 }
 
@@ -975,20 +1037,24 @@ async function loadSettings() {
     if (!s || typeof s !== "object") return;
     if (s.pricing) saveStore(STORAGE_KEYS.pricing, s.pricing);
     if (Array.isArray(s.ads)) saveStore(STORAGE_KEYS.ads, s.ads);
-    if (s.prompts) { saveStore(PROMPTS_KEY, s.prompts); Object.values(s.prompts).forEach(u => { if (u) voiceObjectUrl(u).catch(() => {}); }); }
+    if (s.prompts) {
+      saveStore(PROMPTS_KEY, s.prompts);
+      Object.values(s.prompts).forEach(u => { if (u) voiceObjectUrl(u).catch(() => {}); });
+    }
     if (s.sponsor) saveStore(STORAGE_KEYS.sponsor, s.sponsor);
     if (Array.isArray(s.directory)) { saveStore(DIR_KEY, s.directory); renderDirectory(); }
+    if (Array.isArray(s.ad_packages) && s.ad_packages.length) fillAdPackages(s.ad_packages);
     applyPricingLabels();
     applySponsorBanner();
     rebuildAds();
+    evaluateMerchantStatus();
     updateEstimatedPrice();
   } catch (e) {}
 }
 
-/* شريط الأخبار المتحرك */
 function setTicker(html) {
   const wrap = document.getElementById("client-news-ticker");
-  wrap.innerHTML = html + html;   /* نسختين عشان اللفة تبقى سلسة من غير قفزة */
+  wrap.innerHTML = html + html;
   const len = wrap.textContent.length / 2;
   wrap.style.animationDuration = Math.max(16, Math.round(len * 0.3)) + "s";
 }
@@ -1015,7 +1081,6 @@ async function loadNewsTicker() {
   }).join(""));
 }
 
-/* ملف العميل الاختياري + رحلاتي السابقة */
 function initClientProfile() {
   const prof = loadStore(STORAGE_KEYS.clientProfile, { name: "", phone: "" });
   if (prof.name) {
@@ -1068,7 +1133,7 @@ async function openHistoryModal() {
   if (items.length) {
     try {
       const data = await apiPost("my_orders", { items });
-      if (data.ok) orders = data.orders;
+      if (data.ok) orders = data.orders || [];
     } catch (e) {}
   }
   const mine = phoneFilter ? orders.filter(o => normalizeDigits(o.CustomerPhone).includes(phoneFilter)) : orders;
@@ -1103,14 +1168,19 @@ async function resumeActiveTrip() {
     const data = await apiPost("read_order", { orderId: id, orderToken: tokenFor(id) });
     if (!data.ok) { localStorage.removeItem(CUR_KEY); return; }
     const o = data.order;
-    if (["cancelled", "expired"].includes(o.Status) || (o.Status === "completed" && o.Rating)) { localStorage.removeItem(CUR_KEY); return; }
+    if (["cancelled", "expired"].includes(o.Status) || (o.Status === "completed" && o.Rating)) {
+      localStorage.removeItem(CUR_KEY);
+      return;
+    }
     currentOrderId = id;
-    switchTab("tab-trip");   /* العميل يرجع على رحلته مباشرة، تحت الراعي */
+    switchTab("tab-trip");
     startTripMonitor(placeText(o.Pickup, o.PickupVoiceAudio, o.PickupLat), placeText(o.Dropoff, o.DropoffVoiceAudio, "", true), "");
   } catch (e) {}
 }
+
 function resumeOrderFromHistory(orderId) {
   currentOrderId = orderId;
+  try { localStorage.setItem(CUR_KEY, orderId); } catch (e) {}
   closeModal("history-modal");
   switchTab("tab-trip");
   startTripMonitor("رحلة سابقة", orderId, "");
@@ -1147,9 +1217,16 @@ function applyPricingLabels() {
   document.getElementById("opt-monthly").textContent = `اشتراك شهري ثابت (خصم ${pricing.monthlyDisc}%)`;
 }
 
-
-
-
+function getPositionOnce(ms) {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(
+      p => res({ lat: p.coords.latitude.toFixed(5), lng: p.coords.longitude.toFixed(5) }),
+      () => res(null),
+      { enableHighAccuracy: true, timeout: ms }
+    );
+  });
+}
 
 function useRealGPS() {
   const info = document.getElementById("radar-info-text");
@@ -1157,16 +1234,16 @@ function useRealGPS() {
   info.textContent = "جاري تحديد موقعك بدقة عبر GPS...";
   getPositionOnce(8000).then(pos => {
     if (!pos) { info.textContent = "تعذر الحصول على الموقع — فعّل GPS أو اكتب مكانك أو سجّل صوتك."; return; }
-    pickupGPS = pos;                      /* الخانة تفضل فاضية — الإحداثيات هي نقطة الانطلاق */
+    pickupGPS = pos;
     renderFieldStatus("pickup");
-    ensureOrderMap(); if (orderMap) orderMap.setView([Number(pos.lat), Number(pos.lng)], 16); syncOrderMarkers(); loadNearDrivers();
+    ensureOrderMap();
+    if (orderMap) orderMap.setView([Number(pos.lat), Number(pos.lng)], 16);
+    syncOrderMarkers();
+    loadNearDrivers();
     info.textContent = "تم تحديد موقعك الفعلي.";
     updateEstimatedPrice();
   });
 }
-
-let voiceCtl = null;
-let destSkipped = false;
 
 function placeText(txt, audio, lat, isDest) {
   return txt || (audio ? "🎤 رسالة صوتية" : (lat ? "📍 موقع على الخريطة" : (isDest ? "يتحدد مع السائق" : "—")));
@@ -1181,7 +1258,7 @@ function renderFieldStatus(field) {
   const el = document.getElementById(field + "-voice-preview");
   const voice = field === "pickup" ? pickupVoiceData : dropoffVoiceData;
   let h = "";
-  if (voice) h += `<div class="fld-chip">🎤 تم تسجيل صوتك <audio controls src="${voice}"></audio> <button type="button" class="fld-x" onclick="clearFieldVoice('${field}')">🗑</button></div>`;
+  if (voice) h += `<div class="fld-chip">🎤 تم تسجيل صوتك <audio controls src="${safeUrl(voice)}"></audio> <button type="button" class="fld-x" onclick="clearFieldVoice('${field}')">🗑</button></div>`;
   if (field === "pickup" && pickupGPS) h += `<div class="fld-chip">📍 تم تحديد موقعك <button type="button" class="fld-x" onclick="clearGPS()">✖</button></div>`;
   if (field === "dropoff" && dropGPS) h += `<div class="fld-chip">🏁 تم تحديد الوجهة على الخريطة <button type="button" class="fld-x" onclick="clearDropGPS()">✖</button></div>`;
   el.innerHTML = h;
@@ -1191,7 +1268,6 @@ function clearFieldVoice(field) {
   renderFieldStatus(field);
   updateEstimatedPrice();
 }
-
 function hideDestPrompt() { document.getElementById("dest-prompt").style.display = "none"; }
 function onPlaceTyped(field) {
   if (field === "pickup") { if (pickupVoiceData) clearFieldVoice("pickup"); }
@@ -1199,14 +1275,6 @@ function onPlaceTyped(field) {
   updateEstimatedPrice();
 }
 function skipDestination() { destSkipped = true; hideDestPrompt(); submitOrder(); }
-function getPositionOnce(ms) {
-  return new Promise(res => {
-    if (!navigator.geolocation) return res(null);
-    navigator.geolocation.getCurrentPosition(
-      p => res({ lat: p.coords.latitude.toFixed(5), lng: p.coords.longitude.toFixed(5) }),
-      () => res(null), { enableHighAccuracy: true, timeout: ms });
-  });
-}
 
 async function recordFieldVoice(field) {
   if (voiceCtl) { voiceCtl.stop(); return; }
@@ -1231,7 +1299,7 @@ async function recordFieldVoice(field) {
   }
 }
 
-/* ===== الخريطة الحقيقية (v11): OpenStreetMap + موقع السواق الحي ===== */
+/* ===== الخريطة الحقيقية: OpenStreetMap + موقع السواق الحي ===== */
 const TOWN = [30.7258, 31.6660];
 const VEH_EMOJI = { toktok: "🛺", motorcycle: "🏍️", tuktukCargo: "🛵", van: "🚚", car: "🚗" };
 let dropGPS = null, orderMap = null, pickMk = null, dropMk = null, nearLayer = null, mapMode = "pickup";
@@ -1239,7 +1307,9 @@ let tripMap = null, tripDrvMk = null, tripPickMk = null, tripDropMk = null, trip
 let _planFor = "", _planPts = null, _offCount = 0, _warned = false, _lastRR = null;
 
 function hasMaps() { return !!window.L; }
-function dotIcon(emoji, bg) { return L.divIcon({ className: "", html: `<div class="mk" style="background:${bg}">${emoji}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }); }
+function dotIcon(emoji, bg) {
+  return L.divIcon({ className: "", html: `<div class="mk" style="background:${bg}">${emoji}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
+}
 function makeMap(id) {
   const m = L.map(id).setView(TOWN, 14);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m);
@@ -1279,16 +1349,19 @@ async function loadNearDrivers() {
   try {
     const list = await (await fetch(`${SCRIPT_URL}?action=near&lat=${c[0]}&lng=${c[1]}`)).json();
     nearLayer.clearLayers();
-    (Array.isArray(list) ? list : []).filter(d => d.v === selectedVehicle).forEach(d => {
-      L.marker([d.lat, d.lng], { icon: dotIcon(VEH_EMOJI[selectedVehicleKey] || "🛺", "#f59e0b") }).addTo(nearLayer);
-    });
+    (Array.isArray(list) ? list : [])
+      .filter(d => (d.v === selectedVehicle || d.vehicle === selectedVehicle))
+      .forEach(d => {
+        if (typeof d.lat === "number" && typeof d.lng === "number") {
+          L.marker([d.lat, d.lng], { icon: dotIcon(VEH_EMOJI[selectedVehicleKey] || "🛺", "#f59e0b") }).addTo(nearLayer);
+        }
+      });
   } catch (e) {}
 }
 function renderRadarPins() { loadNearDrivers(); }
 function clearGPS() { pickupGPS = null; renderFieldStatus("pickup"); syncOrderMarkers(); updateEstimatedPrice(); }
 function clearDropGPS() { dropGPS = null; renderFieldStatus("dropoff"); syncOrderMarkers(); updateEstimatedPrice(); }
 
-/* ---- متابعة الرحلة على الخريطة ---- */
 function distM(la1, ln1, la2, ln2) {
   const R = 6371000, rad = Math.PI / 180, dLa = (la2 - la1) * rad, dLn = (ln2 - ln1) * rad;
   const x = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLn / 2) ** 2;
@@ -1359,7 +1432,6 @@ function updateTripMap(order) {
   if (pts.length && tripFitted !== order.ID) { tripFitted = order.ID; tripMap.fitBounds(L.latLngBounds(pts), { padding: [34, 34], maxZoom: 17 }); }
   else if (loc && !tripMap.getBounds().contains(loc)) tripMap.panTo(loc);
 
-  /* المسافة والوقت التقريبي */
   let txt = "⏳ بانتظار موقع السواق";
   if (loc) {
     const stale = Date.now() - Number(order.Loc.t || 0) > 90000;
@@ -1371,7 +1443,6 @@ function updateTripMap(order) {
   }
   eta.textContent = txt;
 
-  /* تنبيه الانحراف التلقائي (لو العميل حدد الوجهة بدبوس) */
   if (st === "in_progress" && loc && _planPts) {
     const off = minDistToPlan(loc[0], loc[1]);
     if (off > 250) _offCount++; else if (off < 150) { _offCount = 0; _warned = false; warn.style.display = "none"; }
@@ -1401,8 +1472,6 @@ function checkRouteReply(order) {
   }
 }
 
-
-
 function switchTab(tabId) {
   document.querySelectorAll(".tab-panel").forEach(el => el.classList.remove("active"));
   document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
@@ -1413,11 +1482,7 @@ function switchTab(tabId) {
   if (tabId === "tab-trip" && tripMap) setTimeout(() => tripMap.invalidateSize(), 150);
 }
 
-
-
-/* ===== الإعلانات (v8): بانر الرئيسية + راعي الرحلة ===== */
-const PROMPTS_KEY = "abukabir_prompts_v8";
-const CUR_KEY = "abk_current_order_v10";
+/* ===== الإعلانات ===== */
 let adQueue = {};
 let tripAdIdx = 0;
 function adsAll() { return loadStore(STORAGE_KEYS.ads, DEFAULT_ADS); }
@@ -1526,7 +1591,6 @@ function adGo(id) {
   updateEstimatedPrice();
   switchTab("tab-order");
 }
-function orderToAd() { const a = adsFor("home")[adIndex]; if (a) adGo(a.id); }
 async function playPrompt(key, fallbackText) {
   const p = loadStore(PROMPTS_KEY, {});
   const url = p && p[key];
@@ -1534,23 +1598,19 @@ async function playPrompt(key, fallbackText) {
   speakFallback(fallbackText);
 }
 
-
-
-
-
 function selectVehicle(btn) {
   if (btn.classList.contains("locked")) return;
   document.querySelectorAll(".vcard").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   selectedVehicle = btn.dataset.v;
   selectedVehicleKey = btn.dataset.key;
+  selectedDriver = null;
   document.getElementById("selected-v-label").textContent = selectedVehicle;
   renderDrivers();
   renderRadarPins();
   updateEstimatedPrice();
 }
 
-/* ===== التوجيه الصوتي (v9): تسجيلات الأدمن لو موجودة، وإلا صوت الموبايل ===== */
 const PROMPT_TEXT = {
   welcome: "اضغط على المركبة. اضغط الميكروفون الأخضر وقول إنت فين. والأحمر وقول رايح فين.",
   pickup: "حدد مكانك",
@@ -1585,6 +1645,77 @@ function speakTripStatus() {
   const s = window.__lastStatus || "";
   if (STAGE_PROMPT[s]) speakStage(s); else speakGuide("waiting");
 }
+
+function getCid() {
+  let c = "";
+  try { c = localStorage.getItem(CID_KEY) || ""; } catch (e) {}
+  if (!/^[a-z0-9]{16,40}$/.test(c)) {
+    const a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a);
+    c = Array.from(a, b => b.toString(36).padStart(2, "0")).join("").slice(0, 24);
+    try { localStorage.setItem(CID_KEY, c); } catch (e) {}
+  }
+  return c;
+}
+(function readUrlParams() {
+  const q = new URLSearchParams(location.search);
+  const ref = (q.get("ref") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  try { if (ref && !localStorage.getItem(REF_KEY)) localStorage.setItem(REF_KEY, ref); } catch (e) {}
+  const d = q.get("d");
+  if (d && /^@[A-Za-z0-9_]{3,30}$/.test(d)) {
+    try { localStorage.setItem(FAV_KEY, d); } catch (e) {}
+    window.__favFromUrl = d;
+  }
+})();
+function refCode() { try { return localStorage.getItem(REF_KEY) || ""; } catch (e) { return ""; } }
+let loyaltyData = null;
+async function loadLoyalty() {
+  try { const d = await apiPost("customer_info", { cid: getCid() }); if (d.ok) { loyaltyData = d; renderLoyalty(); } } catch (e) {}
+}
+function renderLoyalty() {
+  const d = loyaltyData, line = document.getElementById("credit-line"), box = document.getElementById("loyalty-box");
+  if (!d || !d.enabled) { if (line) line.style.display = "none"; if (box) box.style.display = "none"; return; }
+  line.style.display = d.credit > 0 ? "block" : "none";
+  line.textContent = `🎁 رصيدك ${d.credit} ج — هيتخصم تلقائي من رحلتك الجاية`;
+  box.style.display = "block";
+  const dots = Array.from({ length: d.stampsNeeded }, (_, i) => i < d.stamps ? "●" : "○").join(" ");
+  document.getElementById("loyalty-card").innerHTML = `رصيدك: <b>${d.credit} ج</b><br>بطاقة الولاء: <span style="letter-spacing:3px;color:#d97706;">${dots}</span><br><span style="font-size:.78rem;color:#64748b;">كل ${d.stampsNeeded} رحلات = ${d.rewardAmount} ج هدية • وصاحبك اللي تدعيه: ${d.referralBonus} ج ليك وله بعد أول رحلة</span>`;
+}
+async function shareReferral() {
+  if (!loyaltyData) await loadLoyalty();
+  const d = loyaltyData; if (!d || !d.code) return;
+  const link = new URL("index.html", location.href).href.split("?")[0] + "?ref=" + d.code;
+  const text = `جرّب «أبوكبير أسهل بكتير» — اطلب توكتوك بالصوت من غير كتابة. استخدم رابطي وإنت وأنا هنكسب ${d.referralBonus} ج بعد أول رحلة:\n${link}`;
+  try { if (navigator.share) { await navigator.share({ title: "أبوكبير أسهل بكتير", text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+function applyFavorite() {
+  let fav = ""; try { fav = localStorage.getItem(FAV_KEY) || ""; } catch (e) {}
+  if (!fav || window.__favApplied) return;
+  const dv = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS).find(x => x.user.toLowerCase() === fav.toLowerCase() && (x.status || "نشط") === "نشط");
+  if (!dv) return;
+  window.__favApplied = true;
+  const key = Object.keys(VEH_LABEL).find(k => VEH_LABEL[k] === dv.vehicle);
+  const card = key && document.getElementById("vbtn-" + key);
+  if (card && !card.classList.contains("locked")) selectVehicle(card);
+  pickDriver(dv.user);
+  if (window.__favFromUrl) { speakFallback("تم اختيار سواقك " + (dv.name || "")); window.__favFromUrl = ""; }
+}
+function fillAdPackages(list) {
+  const sel = document.getElementById("ad-biz-pkg");
+  if (!sel || !list.length) return;
+  sel.innerHTML = list.map(p => `<option value="${esc(p.name)}">${esc(p.name)} — ${p.priceWeek ? esc(p.priceWeek) + " ج/أسبوع" : "حسب الاتفاق"}</option>`).join("");
+  const grid = document.getElementById("ad-packages-grid");
+  if (grid) {
+    grid.innerHTML = list.map(p => `
+      <div class="pkg-card">
+        <div style="font-weight:800;">${esc(p.name)}</div>
+        <div>${esc(p.desc || "ظهور مميز في أبوكبير")}</div>
+        <div style="color:var(--brand-dark);font-weight:800;margin-top:4px;">${p.priceWeek ? esc(p.priceWeek) + " ج/أسبوع" : "حسب الاتفاق"}</div>
+      </div>
+    `).join("");
+  }
+}
+
 function onLessonsToggle() {
   const on = document.getElementById("lessons-only").checked;
   document.querySelectorAll(".vcard").forEach(c => c.classList.toggle("locked", on && c.dataset.key !== "toktok"));
@@ -1597,7 +1728,10 @@ function newTrip() {
   clearInterval(tripPollTimer);
   currentOrderId = "";
   window.__lastStatus = undefined;
-  ["new-trip-btn", "bids-card", "direct-card", "cancel-order-btn", "manual-rate-btn"].forEach(id => { document.getElementById(id).style.display = "none"; });
+  ["new-trip-btn", "bids-card", "direct-card", "cancel-order-btn", "manual-rate-btn"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
   updateStageVisuals("pending_offers", {});
   updateTripMap({ Status: "" }); resetTripMap();
   document.getElementById("order-feedback").textContent = "";
@@ -1622,7 +1756,7 @@ function getBaseForVehicle(key) {
 function getCalcPrice() {
   pricing = loadStore(STORAGE_KEYS.pricing, DEFAULT_PRICING);
   const base = getBaseForVehicle(selectedVehicleKey);
-  const lessons = document.getElementById("lessons-only").checked;
+  const lessons = orderServiceType === "ride" && document.getElementById("lessons-only").checked;
   const extra = selectedDriver ? Number(selectedDriver.extra || 0) : 0;
   let total = base + extra + (lessons ? Number(pricing.lessonsExtra || 0) : 0);
   const plan = document.getElementById("billing-plan").value;
@@ -1644,13 +1778,14 @@ function renderPresence() {
 }
 function updateEstimatedPrice() {
   const price = getCalcPrice();
-  document.getElementById("price-preview").textContent = `الأجرة الاسترشادية: ${price} ج`;
+  const suffix = orderServiceType === "delivery" ? " (أجرة التوصيل)" : "";
+  document.getElementById("price-preview").textContent = `الأجرة الاسترشادية: ${price} ج${suffix}`;
   document.getElementById("trip-route-label").textContent = `${getPlaceLabel("pickup")} ← ${getPlaceLabel("dropoff")}`;
   renderPresence();
 }
 
 function renderDrivers() {
-  const lessonsOnly = document.getElementById("lessons-only").checked;
+  const lessonsOnly = orderServiceType === "ride" && document.getElementById("lessons-only").checked;
   const active = getActiveDrivers();
   const list = active.filter(d => d.vehicle === selectedVehicle && (!lessonsOnly || d.trusted));
 
@@ -1716,11 +1851,10 @@ function updatePaymentSummary() {
 
 function copyWallet() {
   const num = document.getElementById("wallet-num").textContent;
-  navigator.clipboard?.writeText(num);
+  navigator.clipboard?.writeText(num).catch(() => {});
   alert("تم نسخ الرقم: " + num);
 }
 
-/* 1. نظام العروض المفتوحة: إرسال الطلب بحالة pending_offers */
 async function submitOrder() {
   const cName = document.getElementById("name-input").value.trim();
   const phone = normalizeDigits(document.getElementById("phone-input").value);
@@ -1729,10 +1863,15 @@ async function submitOrder() {
   const fb = document.getElementById("order-feedback");
   const btn = document.getElementById("confirm-btn");
 
+  const isDel = orderServiceType === "delivery";
+  const merchantName = isDel ? (document.getElementById("merchant-name-input").value.trim() || cName) : "";
+  const merchantMode = isDel ? document.getElementById("merchant-mode-select").value : "";
+  const collectCash = isDel ? document.getElementById("collect-cash-select").value : "no";
+  const collectAmount = (isDel && collectCash === "yes") ? (document.getElementById("collect-amount-input").value.trim() || "0") : "";
+
   if (!phone) { alert("اكتب رقم الموبايل عشان السواق يقدر يكلمك."); return; }
   if (!/^01[0125][0-9]{8}$/.test(phone)) { alert("رقم الموبايل غير صحيح — مثال: 01012345678"); return; }
 
-  /* 1) نقطة الانطلاق: كتابة أو صوت أو GPS — ولو مفيش حاجة بنحاول نحدد الموقع تلقائي */
   if (!pickupTxt && !pickupVoiceData && !pickupGPS) {
     fb.style.color = "#0369a1"; fb.textContent = "⏳ بحدد موقعك...";
     const pos = await getPositionOnce(7000);
@@ -1745,7 +1884,6 @@ async function submitOrder() {
     }
   }
 
-  /* 2) الوجهة: لو فاضية بنشغّل التنبيه الصوتي، ولو العميل تخطّاه الطلب يروح مباشر لسواق */
   const hasDest = !!(dropTxt || dropoffVoiceData || dropGPS);
   if (!hasDest && !destSkipped) {
     document.getElementById("dest-prompt").style.display = "block";
@@ -1757,24 +1895,45 @@ async function submitOrder() {
   const mode = hasDest ? "bidding" : "direct";
 
   saveStore(STORAGE_KEYS.clientProfile, { name: cName, phone });
+  if (isDel && merchantName) {
+    saveStore(STORAGE_KEYS.merchantProfile, { name: merchantName, pickup: pickupTxt });
+  }
   initClientProfile();
 
   btn.disabled = true;
   fb.style.color = "#0369a1";
-  fb.textContent = mode === "direct" ? "جاري إرسال طلبك لأقرب سواق متاح..." : "جاري فتح الطلب واستقبال عروض الأسعار من سائقي " + selectedVehicle + "...";
+  fb.textContent = mode === "direct"
+    ? "جاري إرسال طلبك لأقرب سواق متاح..."
+    : "جاري فتح الطلب واستقبال عروض الأسعار من سائقي " + selectedVehicle + "...";
 
   const pickupLabel = getPlaceLabel("pickup"), dropLabel = hasDest ? getPlaceLabel("dropoff") : "يتحدد مع السائق";
   const price = getCalcPrice();
   const payload = {
-    clientName: cName, phone, vehicle: selectedVehicle, mode,
-    lessons: document.getElementById("lessons-only").checked ? "نعم" : "لا",
+    clientName: isDel && merchantName ? `${merchantName}${cName ? " (" + cName + ")" : ""}` : cName,
+    phone,
+    vehicle: selectedVehicle,
+    mode,
+    orderType: orderServiceType,
+    merchantName,
+    isAdvertiser: isDel ? isAdvertiserMerchant : false,
+    merchantMode,
+    collectCash,
+    collectAmount,
+    lessons: (!isDel && document.getElementById("lessons-only").checked) ? "نعم" : "لا",
     plan: document.getElementById("billing-plan").value,
     preferredDriver: selectedDriver ? selectedDriver.user : "",
-    pickup: pickupTxt, dropoff: dropTxt,
-    pickupLat: pickupGPS ? pickupGPS.lat : "", pickupLng: pickupGPS ? pickupGPS.lng : "",
-    dropoffLat: dropGPS ? dropGPS.lat : "", dropoffLng: dropGPS ? dropGPS.lng : "",
-    pickupAudio: pickupVoiceData, dropoffAudio: dropoffVoiceData,
-    payment: getSelectedPayment(), price: price + " ج"
+    pickup: pickupTxt,
+    dropoff: dropTxt,
+    pickupLat: pickupGPS ? pickupGPS.lat : "",
+    pickupLng: pickupGPS ? pickupGPS.lng : "",
+    dropoffLat: dropGPS ? dropGPS.lat : "",
+    dropoffLng: dropGPS ? dropGPS.lng : "",
+    pickupAudio: pickupVoiceData,
+    dropoffAudio: dropoffVoiceData,
+    payment: getSelectedPayment(),
+    price: price + " ج",
+    cid: getCid(),
+    ref: refCode()
   };
 
   try {
@@ -1839,23 +1998,34 @@ function translateStatusLabel(st) {
 }
 
 async function pollOrderState() {
-  if (!currentOrderId || document.hidden) return;
-  const token = tokenFor(currentOrderId);
+  const activeId = currentOrderId;
+  if (!activeId || document.hidden) return;
+  const token = tokenFor(activeId);
   if (!token) return;
   let order = null;
   try {
-    const data = await apiPost("read_order", { orderId: currentOrderId, orderToken: token });
+    const data = await apiPost("read_order", { orderId: activeId, orderToken: token });
+    if (currentOrderId !== activeId) return;
     if (data.ok) order = data.order;
     else if (data.code === "auth" || data.code === "not_found") { clearInterval(tripPollTimer); return; }
   } catch (e) { return; }
-  if (!order) return;
+  if (!order || currentOrderId !== activeId) return;
+
   window.__lastOrder = order;
+  const pn = document.getElementById("pay-note") || (() => {
+    const el = document.createElement("div"); el.id = "pay-note"; el.className = "presence";
+    document.getElementById("trip-driver-info").insertAdjacentElement("afterend", el);
+    return el;
+  })();
+  if (order.Discount > 0 && order.PayNow !== "") {
+    pn.style.display = "block";
+    pn.textContent = `🎁 خصم ${order.Discount} ج من رصيدك — هتدفع ${order.PayNow} ج بدل ${order.Price}`;
+  } else pn.style.display = "none";
 
   const st = String(order.Status || "");
   const cancelBtn = document.getElementById("cancel-order-btn");
   cancelBtn.style.display = ["pending_offers", "assigned", "arrived"].includes(st) ? "inline-flex" : "none";
 
-  /* طلب اتلغى أو خلصت مهلته: نوقف المتابعة ونوضح للعميل */
   if (st === "cancelled" || st === "expired") {
     clearInterval(tripPollTimer);
     document.getElementById("bids-card").style.display = "none";
@@ -1871,7 +2041,6 @@ async function pollOrderState() {
     return;
   }
 
-  /* طلب مباشر: بنوضح للعميل السواق اللي الطلب عنده دلوقتي */
   const isDirectWaiting = order.Mode === "direct" && st === "pending_offers";
   const directCard = document.getElementById("direct-card");
   directCard.style.display = isDirectWaiting ? "block" : "none";
@@ -1885,7 +2054,6 @@ async function pollOrderState() {
     document.getElementById("direct-fare").textContent = `💰 الأجرة: ${order.Price || "—"} (حسب تسعيرة أبوكبير) — السعر النهائي متفق عليه من قبل ما السواق يتحرك.`;
   }
 
-  /* شاشة انتظار العروض */
   const rawBids = Array.isArray(order.Bids) ? [...order.Bids] : [];
   const allDrvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
 
@@ -1919,7 +2087,10 @@ async function pollOrderState() {
       document.getElementById("bids-list").innerHTML = `<div style="padding:12px;text-align:center;color:var(--muted);font-size:.85rem;">⏳ بانتظار عروض السائقين المتاحين... ستظهر أسعارهم وصورهم هنا لحظة بلحظة.</div>`;
     } else {
       window.__currentOrderBids = enrichedBids;
-      if ((window.__lastBidCount || 0) === 0 && enrichedBids.length > 0) { speakGuide("bids_arrived"); try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {} }
+      if ((window.__lastBidCount || 0) === 0 && enrichedBids.length > 0) {
+        speakGuide("bids_arrived");
+        try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {}
+      }
       window.__lastBidCount = enrichedBids.length;
       document.getElementById("bids-list").innerHTML = enrichedBids.map((b, idx) => `
         <div class="bid-card">
@@ -1945,7 +2116,7 @@ async function pollOrderState() {
     bidsCard.style.display = "none";
   }
 
-  if (["assigned", "arrived"].includes(window.__lastStatus) && st === "pending_offers") {   /* السواق اعتذر: الطلب رجع للسواقين */
+  if (["assigned", "arrived"].includes(window.__lastStatus) && st === "pending_offers") {
     speakGuide("driver_released"); resetTripMap();
     try { if (navigator.vibrate) navigator.vibrate([300, 120, 300]); } catch (e) {}
   }
@@ -1954,18 +2125,17 @@ async function pollOrderState() {
   checkRouteReply(order);
 
   const isCompleted = st === "completed";
+  if (isCompleted && window.__loyaltyFor !== order.ID) { window.__loyaltyFor = order.ID; setTimeout(loadLoyalty, 1500); }
   document.getElementById("new-trip-btn").style.display = isCompleted ? "block" : "none";
   document.getElementById("share-parent-btn").style.display = ["assigned", "arrived", "in_progress"].includes(st) ? "inline-flex" : "none";
   if (isCompleted && order.Rating) { try { localStorage.removeItem(CUR_KEY); } catch (e) {} }
   document.getElementById("manual-rate-btn").style.display = (isCompleted && !order.Rating) ? "inline-flex" : "none";
 
-  /* نافذة نهاية الرحلة التلقائية مع تقييم وملاحظة */
   if (isCompleted && !order.Rating && ratingPromptedForOrder !== String(order.ID)) {
     ratingPromptedForOrder = String(order.ID);
     openRatingModalAutomatic(order);
   }
 
-  /* الشات (بنعيد الرسم بس لو فيه رسالة جديدة، عشان الصوت ميتقطعش) */
   if (Array.isArray(order.Chat) && order.Chat.length) {
     const box = document.getElementById("chat-box");
     if (box.dataset.n !== String(order.Chat.length)) {
@@ -2058,7 +2228,7 @@ function updateStageVisuals(st, order) {
   if (window.__lastStatus !== s) {
     const first = window.__lastStatus === undefined;
     window.__lastStatus = s;
-    if (!first) speakStage(s);   /* العميل يسمع كل تغيّر في الرحلة من غير ما يقرا */
+    if (!first) speakStage(s);
   }
 
   if (isAssigned) { pct = 30; pinLeft = 34; }
@@ -2109,6 +2279,9 @@ async function submitTripRatingModal() {
     }
   } catch (e) { alert(netMsg(e)); return; }
 
+  if (selectedModalStars >= 4 && window.__lastOrder && window.__lastOrder.DriverUser) {
+    try { localStorage.setItem(FAV_KEY, window.__lastOrder.DriverUser); } catch (e) {}
+  }
   closeModal("rating-modal");
   document.getElementById("manual-rate-btn").style.display = "none";
   alert("شكراً لتقييمك! تم حفظ تقييمك وملاحظتك في ملف السائق بنجاح.");
@@ -2220,7 +2393,11 @@ async function submitAdRequest() {
   if (!/^01[0125][0-9]{8}$/.test(ph)) { alert("رقم الموبايل غير صحيح — مثال: 01012345678"); return; }
   msg.style.color = "var(--muted)"; msg.textContent = "جاري إرسال طلبك...";
   try {
-    const data = await apiPost("submit_ad_request", { business: biz, phone: ph, category: cat, package: pkg, notes });
+    const data = await apiPost("submit_ad_request", {
+      business: biz, phone: ph, category: cat, package: pkg, notes,
+      startDate: (document.getElementById("ad-biz-start").value || ""),
+      weeks: Number(document.getElementById("ad-biz-weeks").value) || 1
+    });
     if (!data.ok) throw new Error(data.error || "تعذر إرسال الطلب");
     msg.style.color = "var(--ok)";
     msg.textContent = `✅ وصل طلبك يا "${biz}" (رقم ${data.id}) — هنتواصل معاك على الموبايل قريب.`;
@@ -2239,11 +2416,15 @@ setInterval(syncDriversFromRemote, 60000);
 setInterval(adFlush, 15000);
 loadPresence();
 setInterval(loadPresence, 30000);
+loadLoyalty();
+setInterval(loadLoyalty, 120000);
 ensureOrderMap();
 setInterval(() => { if (document.getElementById("tab-order").classList.contains("active")) loadNearDrivers(); }, 20000);
 resumeActiveTrip();
-document.addEventListener("visibilitychange", () => { if (document.hidden) adFlush(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && currentOrderId) pollOrderState(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) adFlush();
+  else if (currentOrderId) pollOrderState();
+});
 initClientProfile();
 applyPricingLabels();
 applySponsorBanner();

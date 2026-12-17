@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#f59e0b" />
-<link rel="manifest" href="manifest-driver.json" />
+<meta name="theme-color" content="#0f172a" />
+<link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" href="icons/icon-192.png" />
 <link rel="apple-touch-icon" href="icons/icon-192.png" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -16,326 +16,344 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root {
-    --bg: #0f172a; --card: #1e293b; --ink: #f8fafc; --muted: #94a3b8;
-    --brand: #f59e0b; --ok: #10b981; --warn: #ef4444; --info: #38bdf8; --border: #334155;
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --brand: #f59e0b; --brand-dark: #b45309; --ok: #10b981; --warn: #ef4444;
+    --info: #0284c7; --border: #e2e8f0; --radius: 16px;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 110px; }
-
-  .news-ticker-bar {
-    background: #090d16; color: #fff; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 8px; padding: 6px 12px; overflow: hidden;
-  }
-  .ticker-label {
-    background: var(--brand); color: #0f172a; font-weight: 900; font-size: .72rem;
-    padding: 2px 8px; border-radius: 999px; white-space: nowrap;
-  }
-  .ticker-track { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-size: .78rem; }
-  .ticker-track::-webkit-scrollbar { display: none; }
-  .t-chip { padding: 2px 9px; border-radius: 999px; font-weight: 700; }
-  .t-chip.alert, .t-chip.traffic { background: rgba(239,68,68,.2); color: #fecaca; border: 1px solid #ef4444; }
-  .t-chip.news { background: rgba(56,189,248,.2); color: #bae6fd; border: 1px solid #38bdf8; }
-  .t-chip.ad { background: rgba(245,158,11,.22); color: #fde68a; border: 1px solid #f59e0b; }
+  body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 90px; }
 
   header {
-    background: #111827; padding: 12px 16px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 600;
+    background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff;
+    padding: 12px 16px; position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 4px 14px rgba(15,23,42,.15);
   }
-  .status-pill-btn {
-    border: none; border-radius: 999px; padding: 10px 18px; font-weight: 900; font-size: .95rem;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: .2s;
-  }
-  .status-pill-btn.online { background: var(--ok); color: #052e16; box-shadow: 0 0 18px rgba(16,185,129,.45); }
-  .status-pill-btn.offline { background: #334155; color: #f8fafc; }
-
-  .container { max-width: 580px; margin: 0 auto; padding: 14px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
-
-  input {
-    width: 100%; padding: 12px; border-radius: 14px; border: 1.5px solid var(--border);
-    background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 10px;
-  }
-  .btn {
-    width: 100%; border: none; border-radius: 14px; padding: 13px; font-weight: 900;
-    font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-  }
-  .btn-brand { background: var(--brand); color: #0f172a; }
-  .btn-ok { background: var(--ok); color: #052e16; }
-  .btn-info { background: var(--info); color: #082f49; }
-  .btn-warn { background: var(--warn); color: #fff; }
-
-  .order-rect {
-    background: #0f172a; border: 2px solid var(--brand); border-radius: 16px; padding: 14px; margin-bottom: 12px;
-  }
-  .order-rect-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .order-route { font-size: 1.02rem; font-weight: 900; color: #fef3c7; line-height: 1.5; margin-bottom: 8px; }
-  .speak-btn {
-    background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 10px;
-    padding: 7px 12px; font-size: .84rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  .brand-title { font-weight: 800; font-size: .98rem; }
+  .header-btns { display: flex; gap: 6px; }
+  .btn-hdr {
+    background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.22);
+    border-radius: 10px; padding: 6px 10px; font-size: .78rem; font-weight: 700; cursor: pointer;
   }
 
-  .bid-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  .bid-row input[type="number"] { margin: 0; width: 115px; padding: 10px; font-size: 1rem; text-align: center; font-weight: 900; }
-  .bid-row input[type="text"] { margin: 0; flex: 1; min-width: 140px; padding: 10px; font-size: .88rem; }
-  .bid-row button { width: 100%; padding: 11px 16px; }
+  .container { max-width: 620px; margin: 0 auto; padding: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15,23,42,.04);
+  }
+  .section-title { font-size: .95rem; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
-  /* رادار مراحل الرحلة بالأيقونات المميزة في وضع التركيز */
-  .radar-icons-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;
-  }
-  .stage-ico-btn {
-    border: 2px solid var(--border); background: #0f172a; color: #e2e8f0; border-radius: 16px;
-    padding: 14px 10px; cursor: pointer; text-align: center; transition: .2s;
-  }
-  .stage-ico-btn .big-ico { font-size: 2rem; display: block; margin-bottom: 6px; }
-  .stage-ico-btn .lbl { font-size: .92rem; font-weight: 900; display: block; }
-  .stage-ico-btn.green { border-color: #10b981; background: rgba(16,185,129,.14); color: #a7f3d0; }
-  .stage-ico-btn.blue { border-color: #38bdf8; background: rgba(56,189,248,.14); color: #bae6fd; }
-  .stage-ico-btn.amber { border-color: #f59e0b; background: rgba(245,158,11,.14); color: #fde68a; }
-  .stage-ico-btn.red { border-color: #ef4444; background: rgba(239,68,68,.22); color: #fecaca; }
-  .stage-ico-btn.active-stage { transform: scale(1.02); box-shadow: 0 0 0 3px #fff; }
-
-  #driver-map { height: 210px; width: 100%; border-radius: 14px; border: 1px solid var(--border); margin-top: 12px; }
-
-  /* شات السائق المباشر (نص + فويس نوت) في وضع التركيز */
-  .chat-box {
-    max-height: 250px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border);
-    border-radius: 12px; padding: 10px; margin: 12px 0 8px;
-  }
-  .msg { padding: 8px 11px; border-radius: 12px; margin-bottom: 6px; font-size: .86rem; max-width: 88%; }
-  .msg-drv { background: #065f46; color: #ecfdf5; margin-right: auto; border: 1px solid #10b981; }
-  .msg-cli { background: #334155; color: #f8fafc; margin-left: auto; }
-
-  .fab-mic {
-    position: fixed; bottom: 20px; left: 20px; width: 72px; height: 72px; border-radius: 50%;
-    background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: 3px solid #fff;
-    font-size: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer;
-    z-index: 900; box-shadow: 0 10px 25px rgba(239,68,68,.55);
-    animation: micPulse 1.8s infinite;
-  }
-  .fab-mic.recording {
-    background: #10b981; color: #052e16; animation: micPulseFast .7s infinite;
-  }
-  @keyframes micPulse {
-    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); transform: scale(1); }
-    70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); transform: scale(1.05); }
-    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); }
-  }
-  @keyframes micPulseFast { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-
-  .dispatch-alert {
-    background: linear-gradient(135deg, #78350f, #92400e); border: 2px solid #f59e0b;
-    border-radius: 16px; padding: 14px; margin-bottom: 14px;
+  label { display: block; font-size: .8rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+    border-radius: 12px; font-size: .9rem; margin-bottom: 10px; background: #fff;
   }
 
-  .vn-btn { background: #16a34a; color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font-size: .9rem; font-weight: 800; cursor: pointer; margin-top: 4px; font-family: inherit; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+  .stat-val { font-size: 1.05rem; font-weight: 900; color: var(--brand-dark); }
+  .stat-lbl { font-size: .72rem; color: var(--muted); font-weight: 700; }
+
+  .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filter-pill {
+    border: 1px solid var(--border); background: #f8fafc; color: #334155;
+    border-radius: 999px; padding: 5px 11px; font-size: .76rem; font-weight: 800; cursor: pointer;
+  }
+  .filter-pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+  .order-card {
+    border: 1.5px solid var(--border); border-radius: 16px; padding: 13px; margin-bottom: 12px; background: #fff;
+    box-shadow: 0 2px 6px rgba(15,23,42,.03);
+  }
+  .order-card.active-trip { border-color: var(--ok); background: #f0fdf4; }
+  .order-card.merchant-adv { border-color: #f59e0b; background: #fffbeb; }
+
+  .delivery-meta {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 9px 11px;
+    margin: 8px 0; font-size: .82rem; line-height: 1.65;
+  }
+  .delivery-meta.adv { background: #fef3c7; border-color: #f59e0b; }
+
+  .pill { font-size: .72rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
+  .pill-ok { background: #d1fae5; color: #065f46; }
+  .pill-warn { background: #fef3c7; color: #92400e; }
+  .pill-info { background: #e0f2fe; color: #0369a1; }
+  .pill-adv { background: #f59e0b; color: #0f172a; font-weight: 900; }
+
+  .btn-primary {
+    background: var(--brand); color: #0f172a; border: none; border-radius: 12px;
+    padding: 10px 14px; font-size: .88rem; font-weight: 800; cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--brand-dark); color: #fff; }
+  .btn-success {
+    background: var(--ok); color: #fff; border: none; border-radius: 12px;
+    padding: 9px 13px; font-size: .84rem; font-weight: 800; cursor: pointer;
+  }
+  .btn-secondary {
+    background: #f1f5f9; color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 12px; font-size: .82rem; font-weight: 700; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn-voice {
+    background: #fef2f2; color: #b91c1c; border: 1.5px solid #fca5a5; border-radius: 10px;
+    padding: 8px 12px; font-size: .82rem; font-weight: 800; cursor: pointer;
+  }
+  .btn-voice.recording { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+  .chat-box { max-height: 220px; overflow-y: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+  .msg { padding: 8px 11px; border-radius: 12px; margin-bottom: 6px; font-size: .84rem; max-width: 88%; }
+  .msg-me { background: #dbeafe; margin-right: auto; }
+  .msg-other { background: #fef3c7; margin-left: auto; border: 1px solid #fde68a; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 4px; z-index: 45;
+    box-shadow: 0 -4px 14px rgba(15,23,42,.06);
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted); display: flex; flex-direction: column;
+    align-items: center; gap: 3px; font-size: .76rem; font-weight: 700; cursor: pointer; padding: 6px 2px; border-radius: 10px;
+  }
+  .nav-btn.active { color: var(--brand-dark); background: #fffbeb; }
+  .nav-ico { font-size: 1.15rem; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,.8); z-index: 95;
+    display: none; align-items: center; justify-content: center; padding: 14px; backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #fff; color: var(--ink); border-radius: 20px; max-width: 520px; width: 100%;
+    max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 22px 50px rgba(0,0,0,.4);
+  }
+  .cv-preview-row { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .cv-preview-img { width: 110px; height: 110px; border-radius: 18px; object-fit: cover; border: 3px solid #f59e0b; background: #f8fafc; }
+  .cv-preview-veh { width: 88px; height: 88px; border-radius: 14px; object-fit: cover; border: 2px solid #cbd5e1; background: #f8fafc; }
+
+  .legal-note { text-align: center; font-size: .74rem; color: #64748b; margin-top: 8px; }
+  .legal-note a, .legal-foot a { color: #475569; }
+  .legal-foot { text-align: center; font-size: .78rem; padding: 6px 0 90px; }
+
+  @keyframes abkpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .vn-btn { background: #fbbf24; color: #0f172a; border: 3px solid #f59e0b; border-radius: 999px; font-size: 1.05rem; font-weight: 800; padding: 12px 22px; box-shadow: 0 3px 0 #b45309; cursor: pointer; margin-top: 4px; font-family: inherit; }
   .vn-btn:active { transform: scale(.97); }
-
-  .map-link { display: inline-block; background: #2563eb; color: #fff; text-decoration: none; border-radius: 999px; padding: 8px 14px; font-size: .86rem; font-weight: 800; margin-top: 4px; }
-  .offer-card { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
-  .offer-top { font-size: 1.15rem; font-weight: 900; color: #86efac; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .offer-timer { background: #16a34a; color: #fff; border-radius: 999px; padding: 2px 12px; font-size: 1rem; }
-  .offer-fare { font-size: 1.6rem; font-weight: 900; color: #6ee7b7; margin: 6px 0; }
-  .offer-actions { display: flex; gap: 10px; margin-top: 10px; }
-  .offer-actions button { flex: 1; border: 0; border-radius: 14px; padding: 16px 8px; font-size: 1.1rem; font-weight: 900; cursor: pointer; font-family: inherit; color: #fff; }
-  .offer-accept { background: #16a34a; } .offer-reject { background: #b91c1c; }
-
-  .vn-btn { background: #fbbf24 !important; color: #0f172a !important; border: 3px solid #f59e0b !important; font-size: 1.05rem !important; padding: 12px 22px !important; box-shadow: 0 3px 0 #b45309; }
-
-  .push-btn { width: 100%; background: #f59e0b; color: #0f172a; border: 3px solid #fbbf24; border-radius: 18px; padding: 16px; font-size: 1.1rem; font-weight: 900; cursor: pointer; margin-bottom: 12px; font-family: inherit; }
-  .push-btn:disabled { background: #334155; color: #cbd5e1; border-color: #475569; }
-
-  @keyframes drvpulse { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,.65); } 50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255,255,255,0); } }
-  .stage-ico-btn { background: #0f172a !important; border: 3px solid #334155 !important; color: #94a3b8 !important; transition: .25s; position: relative; }
-  .stage-ico-btn.done { opacity: .55; filter: saturate(.5); }
-  .stage-ico-btn.done::after { content: "✓"; position: absolute; top: 6px; left: 10px; font-size: 1.3rem; font-weight: 900; color: #86efac; }
-  .stage-ico-btn.locked { opacity: .28; filter: grayscale(1); pointer-events: none; }
-  .stage-ico-btn.next { opacity: 1; filter: none; animation: drvpulse 1.1s infinite; color: #fff !important; }
-  .stage-ico-btn.next.blue { background: #0369a1 !important; border-color: #38bdf8 !important; }
-  .stage-ico-btn.next.amber { background: #b45309 !important; border-color: #fbbf24 !important; }
-  .stage-ico-btn.next.red { background: #b91c1c !important; border-color: #f87171 !important; }
-  .stage-ico-btn.next.green { background: #047857 !important; border-color: #34d399 !important; }
-  .stage-ico-btn .big-ico { font-size: 2.4rem !important; }
-
+  .big-duty { width: 100%; border: 0; border-radius: 22px; padding: 18px; font-size: 1.35rem; font-weight: 900; color: #fff; cursor: pointer; font-family: inherit; margin-bottom: 12px; }
+  .big-duty.off { background: #16a34a; box-shadow: 0 5px 0 #166534; }
+  .big-duty.on { background: #dc2626; box-shadow: 0 5px 0 #991b1b; }
+  .offer-banner { background: #fef3c7; border: 3px solid #f59e0b; border-radius: 20px; padding: 14px; margin-bottom: 12px; animation: abkpulse 1.3s infinite; }
+  .offer-banner .ob-t { font-size: 1.2rem; font-weight: 900; color: #92400e; }
+  .offer-banner .ob-c { font-size: 1.4rem; font-weight: 900; color: #dc2626; }
+  .offer-banner .ob-btns { display: flex; gap: 10px; margin-top: 10px; }
+  .offer-banner .ob-ok { flex: 1; background: #16a34a; color: #fff; border: 0; border-radius: 16px; padding: 14px; font-size: 1.15rem; font-weight: 900; cursor: pointer; font-family: inherit; }
+  .offer-banner .ob-no { flex: 1; background: #e2e8f0; color: #0f172a; border: 0; border-radius: 16px; padding: 14px; font-size: 1.15rem; font-weight: 900; cursor: pointer; font-family: inherit; }
+  .big-step { width: 100%; border: 0; border-radius: 20px; padding: 18px; font-size: 1.25rem; font-weight: 900; color: #fff; cursor: pointer; font-family: inherit; margin-top: 8px; }
+  .big-step.arr { background: #2563eb; box-shadow: 0 5px 0 #1e3a8a; }
+  .big-step.go { background: #16a34a; box-shadow: 0 5px 0 #166534; }
+  .big-step.end { background: #dc2626; box-shadow: 0 5px 0 #991b1b; }
+  .big-step.rel { background: #f1f5f9; color: #0f172a; border: 2px solid #cbd5e1; margin-top: 10px; }
+  .real-map { height: 240px; border-radius: 16px; border: 2px solid #cbd5e1; margin: 10px 0; position: relative; z-index: 0; isolation: isolate; }
   .mk { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
-  .gps-status { font-size: .8rem; margin-bottom: 8px; color: #94a3b8; font-weight: 700; }
-  .gps-status.bad { color: #fca5a5; }
-  .route-q { background: #7f1d1d; border: 3px solid #f87171; border-radius: 16px; padding: 12px; margin-bottom: 10px; }
-  .route-q .rq-title { font-weight: 900; font-size: 1.05rem; color: #fff; margin-bottom: 10px; }
-  .route-q .rq-btns { display: flex; gap: 8px; }
-  .route-q .rq-btns button { flex: 1; padding: 16px 6px; font-size: 1.05rem; font-weight: 900; border: 0; border-radius: 14px; cursor: pointer; font-family: inherit; background: #fbbf24; color: #0f172a; }
-
-  .btn-hdr { border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: .85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-  .notice-box { background: #78350f; border: 3px solid #f59e0b; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-  .notice-box .nt-title { font-weight: 900; font-size: 1.05rem; color: #fde68a; margin-bottom: 6px; }
-  .notice-box .nt-text { font-size: 1rem; line-height: 1.7; color: #fff; }
-  .notice-box button { margin-top: 10px; width: 100%; padding: 13px; border: 0; border-radius: 12px; background: #fbbf24; color: #0f172a; font-size: 1.05rem; font-weight: 900; cursor: pointer; font-family: inherit; }
-
-  .release-btn { width: 100%; background: transparent; color: #fca5a5; border: 2px solid #f87171; border-radius: 14px; padding: 12px; font-size: 1rem; font-weight: 900; cursor: pointer; margin-bottom: 10px; font-family: inherit; }
-  .rel-modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
-  .rel-modal.open { display: flex; }
-  .rel-box { background: #1e293b; border: 2px solid #f87171; border-radius: 18px; padding: 16px; width: 100%; max-width: 420px; }
-  .rel-box h3 { margin: 0 0 4px; color: #fff; } .rel-box p { color: #cbd5e1; font-size: .86rem; margin: 0 0 12px; }
-  .rel-box button { width: 100%; padding: 15px; margin-bottom: 8px; border: 0; border-radius: 12px; font-size: 1.05rem; font-weight: 900; cursor: pointer; font-family: inherit; background: #fbbf24; color: #0f172a; }
-  .rel-box button.cancel { background: #334155; color: #fff; }
-  .legal-foot { text-align: center; font-size: .76rem; margin-top: 12px; } .legal-foot a { color: #94a3b8; }
 </style>
 </head>
 <body>
 
-<div class="news-ticker-bar">
-  <span class="ticker-label">📰 أخبار أبوكبير</span>
-  <div class="ticker-track" id="driver-news-ticker">
-    <span class="t-chip news">أهلاً بك يا أسطى — فعّل حالة نشط لاستقبال الطلبات</span>
-  </div>
-</div>
-
 <header>
-  <div>
-    <div style="font-weight:900;font-size:1.02rem;">🛺 أبوكبير أسهل بكتير</div>
-    <div id="drv-badge-info" style="font-size:.76rem;color:var(--muted);">شاشة السائق</div>
-    <button type="button" id="logout-btn" style="display:none;background:none;border:0;color:#fca5a5;font-size:.74rem;padding:0;cursor:pointer;" onclick="logoutDriver()">تسجيل الخروج</button>
+  <div class="brand-title">🛺 بوابة سائق أبوكبير</div>
+  <div class="header-btns">
+    <button type="button" class="btn-hdr" id="pwaInstallBtn" style="display:none;background:#f59e0b;color:#0f172a;border-color:#f59e0b;" onclick="installPwaApp()">📲 تثبيت</button>
+    <button type="button" class="btn-hdr" onclick="switchTab('tab-profile')">🪪 ملفي و CV</button>
+    <button type="button" class="btn-hdr" onclick="logoutDriver()">خروج</button>
   </div>
-  <button type="button" id="top-status-btn" class="status-pill-btn offline" onclick="toggleOnline()">
-    ⚪ غير نشط
-  </button>
-    <button type="button" class="btn-hdr" id="driverPwaInstallBtn" style="display:none;background:#f59e0b;color:#0f172a;border-color:#f59e0b;" onclick="installDriverPwa()">📲 تثبيت</button>
 </header>
 
 <div class="container">
 
-  <div class="card" id="login-card">
-    <h2 style="margin:0 0 8px;text-align:center;">👋 أهلاً يا أسطى</h2>
-    <p style="color:var(--muted);font-size:.86rem;text-align:center;margin:0 0 14px;">اكتب اليوزر وكلمة السر (من الإدارة) للدخول واستقبال طلبات مركبتك فقط</p>
-    <input type="text" id="driver-user-input" style="text-align:center;" placeholder="مثال: @tk_ahmed01 أو @mt_kareem05" onkeydown="if(event.key==='Enter')document.getElementById('driver-pass-input').focus()" />
-    <input type="password" id="driver-pass-input" style="text-align:center;margin-top:8px;" placeholder="كلمة السر" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginDriver()" />
-    <button type="button" class="btn btn-brand" onclick="loginDriver()">دخول للعمل 🚀</button>
-    <div id="login-err" style="color:#fca5a5;font-size:.84rem;text-align:center;margin-top:8px;"></div>
-    <div class="legal-foot"><a href="privacy.html" target="_blank" rel="noopener">الخصوصية وشروط الاستخدام</a></div>
-  </div>
-
-  <div id="work-area" style="display:none;">
-
-    <button type="button" id="push-btn" class="push-btn" style="display:none;" onclick="initPush(true)">🔔 فعّل تنبيه الطلبات</button>
-    <div id="gps-status" class="gps-status"></div>
-    <div id="notice-box" class="notice-box" style="display:none;">
-      <div class="nt-title">⚠ تنبيه من الإدارة</div>
-      <div class="nt-text" id="notice-text"></div>
-      <button type="button" onclick="ackNotice()">فهمت ✔</button>
+  <section id="tab-orders" class="tab-panel active">
+    <div class="card" id="login-card">
+      <div class="section-title">تسجيل دخول السائق</div>
+      <label>اسم المستخدم (مثلاً @ali_toktok)</label>
+      <input type="text" id="login-user" placeholder="@ali_toktok" />
+      <label>كلمة المرور أو رقم الموبايل</label>
+      <input type="password" id="login-pass" placeholder="••••••••" />
+      <button type="button" class="btn-primary" style="width:100%;" onclick="loginDriver()">دخول إلى لوحة السائق</button>
+      <div id="login-msg" style="margin-top:8px;font-size:.82rem;color:#b91c1c;font-weight:700;"></div>
+      <div class="legal-note">بدخولك إنت موافق على <a href="privacy.html" target="_blank" rel="noopener">الخصوصية وشروط الاستخدام</a></div>
     </div>
 
-    <div id="admin-dispatch-box" class="dispatch-alert" style="display:none;">
-      <div style="font-weight:900;color:#fde68a;margin-bottom:6px;">📢 توجيه مباشر من الإدارة ليك:</div>
-      <div id="admin-dispatch-text" style="font-size:.9rem;margin-bottom:8px;"></div>
-      <div id="admin-dispatch-voice"></div>
-    </div>
+    <div id="driver-workspace" style="display:none;">
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <span id="drv-welcome" style="font-size:1rem;">أهلاً يا كابتن</span>
+            <span id="drv-trust-pill" class="pill pill-ok" style="margin-right:6px;">✔ أسطى معتمد</span>
+          </div>
+          <span id="drv-vehicle-badge" class="pill pill-info">توكتوك</span>
+        </div>
 
-    <!-- 1. وضع الانتظار: يعرض الطلبات المفتوحة فقط لتقديم سعر عليها -->
-    <div class="card" id="incoming-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span style="font-weight:900;color:var(--brand);font-size:1.02rem;">📥 الطلبات المفتوحة لـ (<span id="my-vehicle-type">توكتوك</span>)</span>
-        <button type="button" class="speak-btn" onclick="fetchOrders(true)">🔄 تحديث</button>
-      </div>
-      <div id="incoming-orders-list">
-        <div style="text-align:center;color:var(--muted);padding:14px;">فعّل حالة "نشط" بالأعلى لاستقبال طلبات مركبتك...</div>
-      </div>
-    </div>
+        <button type="button" class="big-duty off" id="duty-btn" onclick="toggleDuty()">🟢 أنا شغال دلوقتي</button>
+        <div id="duty-hint" style="text-align:center;font-size:.8rem;color:#64748b;margin-bottom:8px;">مفيش إزعاج بره وقت شغلك</div>
+        <div class="real-map" id="drv-map" style="display:none;"></div>
+        <div id="drv-gps-msg" style="font-size:.78rem;color:#0369a1;text-align:center;margin-bottom:6px;"></div>
 
-    <!-- 2. وضع الرحلة النشطة (وضع التركيز): بمجرد قبول العميل لعرضه تختفي كل الطلبات التانية تماماً وتظهر شاشة الرحلة الحالية فقط -->
-    <div class="card" id="active-trip-card" style="display:none;border:2px solid #10b981;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        <span style="font-weight:900;color:var(--ok);font-size:1.04rem;">🎯 وضع التركيز — رحلتك النشطة الآن</span>
-        <span id="cur-order-id" style="font-size:.82rem;color:#fde68a;font-weight:800;"></span>
-      </div>
-      <div style="font-size:.76rem;color:#94a3b8;margin-bottom:8px;">تم إخفاء باقي الطلبات تلقائياً للتركيز على رحلتك الحالية مع العميل.</div>
-
-      <button type="button" id="release-btn" class="release-btn" style="display:none;" onclick="openRelease()">🚫 مش هقدر أكمل الرحلة</button>
-      <div id="route-q-box" class="route-q" style="display:none;">
-        <div class="rq-title">🧭 العميل بيسأل: ليه غيّرت الطريق؟</div>
-        <div class="rq-btns">
-          <button type="button" onclick="routeReply('traffic')">🚦 زحمة</button>
-          <button type="button" onclick="routeReply('closed')">🚧 مقفول</button>
-          <button type="button" onclick="routeReply('shortcut')">↪️ اختصار</button>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="drv-rating-val">⭐ 4.9</div>
+            <div class="stat-lbl">تقييمك العام</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="drv-trips-val">0</div>
+            <div class="stat-lbl">رحلات مكتملة</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="drv-earnings-val">0 ج</div>
+            <div class="stat-lbl">أرباحك المسجلة</div>
+          </div>
         </div>
       </div>
-      <div id="cur-order-details" style="font-size:.93rem;margin:8px 0;line-height:1.65;background:#0f172a;padding:13px;border-radius:14px;border:1px solid var(--border);"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <button type="button" class="speak-btn" onclick="speakCurrentOrder()">🔊 اسمع تفاصيل الرحلة</button>
-        <a id="call-client-btn" class="speak-btn" style="text-decoration:none;border-color:#10b981;color:#6ee7b7;" href="tel:">📞 اتصال بالعميل</a>
-      </div>
 
-      <!-- الشات المباشر نص/فويس مع العميل -->
-      <div style="font-weight:900;color:#38bdf8;font-size:.9rem;margin-top:10px;">💬 الشات المباشر مع العميل (كتابة + فويس نوت)</div>
-      <div class="chat-box" id="driver-chat-box">
-        <div class="msg msg-cli">أهلاً يا أسطى، يمكنك إرسال رسالة نصية أو الضغط على زر المايك لإرسال فويس نوت للعميل.</div>
-      </div>
-      <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;">
-        <input type="text" id="drv-chat-input" placeholder="اكتب رسالة للعميل..." style="margin:0;flex:1;padding:11px;" onkeydown="if(event.key==='Enter')sendDriverTextChat()" />
-        <button type="button" class="btn btn-info" style="width:auto;padding:11px 15px;font-size:.88rem;" onclick="sendDriverTextChat()">إرسال</button>
-      </div>
+      <div class="card">
+        <div class="section-title">
+          <span>📋 الطلبات المتاحة ورحلاتك (ركاب + محلات ومطاعم)</span>
+          <button type="button" class="btn-secondary" onclick="refreshOrders()">🔄 تحديث</button>
+        </div>
 
-      <!-- أزرار مراحل الرحلة + إنهاء الرحلة الفوري -->
-      <div class="radar-icons-grid">
-        <button type="button" id="ico-accept" class="stage-ico-btn green" onclick="updateTripStage('assigned')">
-          <span class="big-ico">🟢</span>
-          <span class="lbl">تم قبول الرحلة</span>
-        </button>
-        <button type="button" id="ico-arrived" class="stage-ico-btn blue" onclick="updateTripStage('arrived')">
-          <span class="big-ico">📍</span>
-          <span class="lbl">وصلت للعميل</span>
-        </button>
-        <button type="button" id="ico-moving" class="stage-ico-btn amber" onclick="updateTripStage('in_progress')">
-          <span class="big-ico">🚀</span>
-          <span class="lbl">في الطريق للوجهة</span>
-        </button>
-        <button type="button" id="ico-finish" class="stage-ico-btn red" onclick="updateTripStage('completed')">
-          <span class="big-ico">🏁</span>
-          <span class="lbl">إنهاء الرحلة</span>
-        </button>
-      </div>
+        <div class="filter-bar">
+          <button type="button" class="filter-pill active" id="flt-all" onclick="setOrderFilter('all')">الكل</button>
+          <button type="button" class="filter-pill" id="flt-delivery" onclick="setOrderFilter('delivery')">🍽️ محلات ومطاعم</button>
+          <button type="button" class="filter-pill" id="flt-adv" onclick="setOrderFilter('advertiser')">⭐ تجار معلنين</button>
+          <button type="button" class="filter-pill" id="flt-ride" onclick="setOrderFilter('ride')">🛺 مشاوير ركاب</button>
+        </div>
 
-      <div id="driver-map"></div>
-      <div id="voice-feedback" style="margin-top:10px;font-size:.86rem;color:#a7f3d0;font-weight:800;text-align:center;"></div>
+        <div id="direct-offer-banner" class="offer-banner" style="display:none;"></div>
+        <div id="orders-list"></div>
+      </div>
     </div>
+  </section>
 
+  <section id="tab-chat" class="tab-panel">
+    <div class="card">
+      <div class="section-title">
+        <span>💬 الشات المباشر مع العميل / المحل</span>
+        <span id="chat-order-badge" class="pill pill-info">لا توجد رحلة نشطة</span>
+      </div>
+      <div class="chat-box" id="drv-chat-box">
+        <div class="msg msg-other">اختر رحلة نشطة لعرض الرسائل والفويس نوت مع العميل أو المحل.</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <input type="text" id="drv-chat-input" placeholder="اكتب ردك للعميل أو المحل..." style="margin:0;flex:1;" onkeydown="if(event.key==='Enter')sendDriverChat()" />
+        <button type="button" class="btn-voice" id="drv-voice-btn" onclick="toggleDriverVoice()">🎤 فويس نوت</button>
+        <button type="button" class="btn-secondary" onclick="sendDriverChat()">إرسال</button>
+      </div>
+      <div id="drv-voice-status" style="font-size:.78rem;color:#b91c1c;font-weight:700;margin-top:6px;"></div>
+    </div>
+  </section>
+
+  <section id="tab-profile" class="tab-panel">
+    <div class="card">
+      <div class="section-title">
+        <span>🪪 ملفي الشخصي والـ CV (الذي يظهر للعملاء)</span>
+        <button type="button" class="btn-secondary" onclick="openDriverCVPreview()">👁 معاينة كيف يراك العميل</button>
+      </div>
+      <p style="font-size:.8rem;color:#475569;margin:0 0 10px;">
+        صورتك الشخصية وصورة مركبتك وخبراتك تزيد ثقة العملاء وأولياء الأمور وتسرّع قبول عروضك.
+      </p>
+
+      <div class="cv-preview-row">
+        <div>
+          <img id="prof-driver-img" class="cv-preview-img" src="" alt="صورتك" />
+          <label style="margin-top:4px;text-align:center;">صورتك الشخصية</label>
+          <input type="file" id="prof-driver-file" accept="image/*" style="font-size:.76rem;padding:4px;" onchange="handlePhotoUpload(this, 'driver')" />
+        </div>
+        <div>
+          <img id="prof-veh-img" class="cv-preview-veh" src="" alt="صورة المركبة" />
+          <label style="margin-top:4px;text-align:center;">صورة المركبة</label>
+          <input type="file" id="prof-veh-file" accept="image/*" style="font-size:.76rem;padding:4px;" onchange="handlePhotoUpload(this, 'vehicle')" />
+        </div>
+      </div>
+
+      <label>الاسم الكامل / الشهرة</label>
+      <input type="text" id="prof-name" placeholder="مثال: علي محمود" />
+
+      <label>رقم الهاتف (للتواصل عند الحاجة)</label>
+      <input type="tel" id="prof-phone" placeholder="010xxxxxxxx" />
+
+      <label>نوع المركبة</label>
+      <select id="prof-vehicle">
+        <option value="توكتوك">توكتوك</option>
+        <option value="موتوسيكل">موتوسيكل</option>
+        <option value="تروسيكل">تروسيكل</option>
+        <option value="عربية نقل">عربية نقل</option>
+        <option value="ملاكي">ملاكي</option>
+      </select>
+
+      <label>رقم اللوحة</label>
+      <input type="text" id="prof-plate" placeholder="مثال: د ص أ 4821" />
+
+      <label>سنوات الخبرة في أبوكبير</label>
+      <input type="text" id="prof-exp" placeholder="مثال: 6 سنوات خبرة بطرق أبوكبير" />
+
+      <label>نبذة عنك وملاءمتك للعائلات والطلاب والمحلات (CV)</label>
+      <textarea id="prof-bio" rows="3" placeholder="مثال: ملتزم بالمواعيد، أمين في توصيل أوردرات المحلات وتحصيل الكاش، ومناسب لتوصيل الطلاب..."></textarea>
+
+      <button type="button" class="btn-primary" style="width:100%;" onclick="saveDriverProfile()">💾 حفظ بيانات الـ CV والملف</button>
+      <div id="prof-save-msg" style="margin-top:8px;font-size:.84rem;font-weight:700;color:var(--ok);"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="modal-overlay" id="drv-cv-preview-modal" onclick="if(event.target===this)closeModal('drv-cv-preview-modal')">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span class="pill pill-info">معاينة بطاقة السائق للعميل</span>
+      <button type="button" class="btn-secondary" onclick="closeModal('drv-cv-preview-modal')">✕ إغلاق</button>
+    </div>
+    <div class="cv-preview-row">
+      <img id="prev-drv-img" class="cv-preview-img" src="" alt="" />
+      <img id="prev-veh-img" class="cv-preview-veh" src="" alt="" />
+      <div>
+        <h3 id="prev-drv-name" style="margin:0 0 4px;"></h3>
+        <div id="prev-drv-veh" style="font-size:.84rem;color:#475569;font-weight:700;"></div>
+        <div id="prev-drv-exp" style="font-size:.8rem;color:#0284c7;margin-top:4px;font-weight:700;"></div>
+      </div>
+    </div>
+    <div id="prev-drv-bio" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:.86rem;line-height:1.6;"></div>
   </div>
 </div>
 
-<button type="button" id="fab-mic-btn" class="fab-mic" style="display:none;" title="اضغط للتحدث وإرسال فويس نوت" onclick="toggleDriverFabMic()">
-  🎤
-</button>
+<div class="legal-foot"><a href="privacy.html" target="_blank" rel="noopener">الخصوصية وشروط الاستخدام</a></div>
 
-<script src="push-config.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="tab-orders" onclick="switchTab('tab-orders')">
+    <span class="nav-ico">📋</span><span>الطلبات</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="tab-chat" onclick="switchTab('tab-chat')">
+    <span class="nav-ico">💬</span><span>الشات</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="tab-profile" onclick="switchTab('tab-profile')">
+    <span class="nav-ico">🪪</span><span>ملفي و CV</span>
+  </button>
+</nav>
+
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzmmwN_SLsfR1rsmoA1K6qsPF7YyhSiOJrJBgL-TmuDhF5CuLPgK_P_B7nh0ofD5KmYRA/exec";
 const STORAGE_KEYS = {
   drivers: "abukabir_drivers_v6",
-  pricing: "abukabir_pricing_v6",
-  ads: "abukabir_ads_v6",
-  sponsor: "abukabir_sponsor_v6",
-  orders: "abukabir_local_orders_v6",
-  dispatches: "abukabir_dispatches_v6",
-  newsTicker: "abukabir_news_ticker_v6"
+  session: "abukabir_driver_session_v6"
 };
 
-const DEFAULT_NEWS = [
-  { id: "NW-1", type: "traffic", text: "🚦 حالة الطرق: سيولة مرورية في شارع المحطة والطريق الدائري الآن", active: true },
-  { id: "NW-2", type: "news", text: "📰 أخبار أبوكبير: خدمة التوصيل الفوري متاحة طوال اليوم", active: true },
-  { id: "NW-3", type: "ad", text: "⭐ إعلان: خصم 15% في مطعم ومشويات السلطان بشارع المحطة", active: true }
-];
-
-const DEFAULT_DRIVERS = [];
+const DRIVER_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140"><rect width="140" height="140" rx="20" fill="#1e293b"/><circle cx="70" cy="52" r="24" fill="#f59e0b"/><path d="M28 122c6-24 24-36 42-36s36 12 42 36" fill="#f59e0b"/></svg>');
+const VEHICLE_PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140"><rect width="140" height="140" rx="20" fill="#0f172a"/><text x="70" y="84" font-size="56" text-anchor="middle">🛺</text></svg>');
 
 function loadStore(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return JSON.parse(JSON.stringify(fallback));
     const parsed = JSON.parse(raw);
-    if (Array.isArray(fallback)) return Array.isArray(parsed) && parsed.length ? parsed : JSON.parse(JSON.stringify(fallback));
+    if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(fallback));
     return { ...fallback, ...parsed };
   } catch (e) {
     return JSON.parse(JSON.stringify(fallback));
@@ -346,33 +364,36 @@ function saveStore(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
 }
 
-function blobToBase64(blob) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(String(reader.result || ""));
-    reader.readAsDataURL(blob);
-  });
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
 }
+function safeUrl(u) { u = String(u || ""); return /^(https:\/\/|data:image\/|blob:)/.test(u) ? u : ""; }
+function normalizeDigits(s) { return String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, ""); }
 
-/* ===== أدوات الأمان والاتصال (v7) ===== */
-const SESSION_KEY = "abukabir_driver_session_v7";
-function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function safeUrl(u) { u = String(u || ""); return /^(https:\/\/|blob:)/.test(u) ? u : ""; }
-function safeTel(p) { return String(p || "").replace(/[^0-9+]/g, ""); }
-/* ===== الصوت (v8): تسجيل WAV يشتغل على كل الموبايلات + تشغيل عبر السيرفر ===== */
 const VOICE_MAX_MS = 40000;
 function pcmToWavBlob(pcm, rate) {
-  const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
+  const buf = new ArrayBuffer(44 + pcm.length * 2);
+  const v = new DataView(buf);
   const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   w(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); w(8, "WAVE"); w(12, "fmt ");
   v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
   v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
   w(36, "data"); v.setUint32(40, pcm.length * 2, true);
-  for (let i = 0; i < pcm.length; i++) { const s = Math.max(-1, Math.min(1, pcm[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  for (let i = 0; i < pcm.length; i++) {
+    const s = Math.max(-1, Math.min(1, pcm[i]));
+    v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
   return new Blob([buf], { type: "audio/wav" });
 }
 function blobToDataUrl(blob) {
-  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
 }
 async function recordedBlobToWavDataUrl(blob) {
   try {
@@ -380,20 +401,27 @@ async function recordedBlobToWavDataUrl(blob) {
     const ctx = new AC();
     const arr = await blob.arrayBuffer();
     const audio = await new Promise((res, rej) => ctx.decodeAudioData(arr, res, rej));
-    if (ctx.close) ctx.close();
-    const rate = 16000, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (ctx.close) await ctx.close().catch(() => {});
+    const rate = 16000;
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const off = new OAC(1, Math.max(1, Math.ceil(audio.duration * rate)), rate);
-    const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start(0);
+    const src = off.createBufferSource();
+    src.buffer = audio;
+    src.connect(off.destination);
+    src.start(0);
     const rendered = await new Promise((res, rej) => {
       const p = off.startRendering();
       if (p && p.then) p.then(res, rej); else off.oncomplete = e => res(e.renderedBuffer);
     });
     return await blobToDataUrl(pcmToWavBlob(rendered.getChannelData(0), rate));
-  } catch (e) { return await blobToDataUrl(blob); }   /* لو التحويل فشل نبعت الأصلي */
+  } catch (e) {
+    return await blobToDataUrl(blob);
+  }
 }
 async function startVoiceRecording() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const rec = new MediaRecorder(stream), chunks = [];
+  const rec = new MediaRecorder(stream);
+  const chunks = [];
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   let timer = null;
   const done = new Promise(res => {
@@ -408,6 +436,7 @@ async function startVoiceRecording() {
   timer = setTimeout(() => { if (rec.state === "recording") rec.stop(); }, VOICE_MAX_MS);
   return { stop() { if (rec.state === "recording") rec.stop(); }, done };
 }
+
 const _voiceBlobs = new Map();
 let _voiceAudio = null, _voiceBtnEl = null;
 function voiceBtn(url, label) {
@@ -420,7 +449,8 @@ async function voiceObjectUrl(src) {
   if (src.indexOf("action=media") >= 0) {
     const j = await (await fetch(src)).json();
     if (!j.ok) throw new Error("media");
-    const bin = atob(j.data), bytes = new Uint8Array(bin.length);
+    const bin = atob(j.data);
+    const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     obj = URL.createObjectURL(new Blob([bytes], { type: j.mime || "audio/wav" }));
   }
@@ -430,35 +460,22 @@ async function voiceObjectUrl(src) {
 function prefetchVoices(root) {
   (root || document).querySelectorAll(".vn-btn").forEach(b => { voiceObjectUrl(b.dataset.src).catch(() => {}); });
 }
-async function playVoiceUrl(src) {
-  if (!safeUrl(src)) return null;
-  if (_voiceAudio) _voiceAudio.pause();
-  const obj = await voiceObjectUrl(src);
-  _voiceAudio = new Audio(obj);
-  await _voiceAudio.play();
-  return _voiceAudio;
-}
 async function playVoice(btn) {
-  const idle = "🔊 اسمع";
+  const src = btn.dataset.src, idle = "🔊 اسمع";
   if (_voiceBtnEl === btn && _voiceAudio && !_voiceAudio.paused) { _voiceAudio.pause(); btn.textContent = idle; return; }
   if (_voiceBtnEl && _voiceBtnEl !== btn) _voiceBtnEl.textContent = idle;
   _voiceBtnEl = btn; btn.textContent = "⏳ ...";
   try {
-    const a = await playVoiceUrl(btn.dataset.src);
+    if (_voiceAudio) _voiceAudio.pause();
+    const obj = await voiceObjectUrl(src);
+    _voiceAudio = new Audio(obj);
+    await _voiceAudio.play();
     btn.textContent = "⏸ إيقاف";
-    a.onended = () => { btn.textContent = idle; };
+    _voiceAudio.onended = () => { btn.textContent = idle; };
   } catch (e) {
-    /* الآيفون بيمنع التشغيل بعد التحميل — الضغطة التانية بتشتغل فوراً لأن الملف اتحمّل */
     btn.textContent = (e && e.name === "NotAllowedError") ? "🔊 اضغط تاني" : "⚠ تعذر التشغيل";
     if (!(e && e.name === "NotAllowedError")) setTimeout(() => { btn.textContent = idle; }, 2500);
   }
-}
-function speakFallback(text) {
-  try {
-    if (!window.speechSynthesis) return;
-    const u = new SpeechSynthesisUtterance(text); u.lang = "ar-EG"; u.rate = 0.95;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  } catch (e) {}
 }
 
 async function apiPost(action, payload) {
@@ -470,717 +487,604 @@ async function apiGet(action) {
   return await res.json();
 }
 function netMsg(e) { return (e instanceof TypeError) ? "تعذر الاتصال بالإنترنت" : (e && e.message ? e.message : "حصل خطأ"); }
-let driverToken = "";
-let lastOpenSig = "";
-let lastActiveId = "";
 
 let currentDriver = null;
-let isOnline = false;
-let activeOrder = null;
-let lastSpokenOrderId = "";
-let pollTimer = null;
-let map = null, marker = null;
-let fabRecorder = null, fabChunks = [], isFabRecording = false;
+let driverToken = "";
+let ordersPollTimer = null;
+let lastOrders = [];
+let activeChatOrderId = "";
+let tempDriverPhoto = "";
+let tempVehiclePhoto = "";
+let orderFilterMode = "all"; // all | delivery | advertiser | ride
 
-async function loadDriverNewsTicker() {
-  let items = loadStore(STORAGE_KEYS.newsTicker, DEFAULT_NEWS);
-  try {
-    const remote = await apiGet("news");
-    if (Array.isArray(remote)) {
-      items = remote.map(r => ({ type: String(r.Type || "news").toLowerCase(), text: r.Text || "", active: r.Active === true }));
-    }
-  } catch (e) {}
-  const activeItems = items.filter(n => n.active && n.text);
-  const track = document.getElementById("driver-news-ticker");
-  if (!activeItems.length) return;
-  track.innerHTML = activeItems.map(n => {
-    const cls = (n.type === "alert" || n.type === "traffic") ? "alert" : (n.type === "ad" ? "ad" : "news");
-    return `<span class="t-chip ${cls}">${esc(n.text)}</span>`;
-  }).join("");
+const MERCHANT_MODE_LABELS = {
+  no_courier: "محل/مطعم بدون دليفرى (توصيل كامل)",
+  peak_backup: "سواق إضافي وقت الذروة للمحل",
+  own_fleet_track: "توجيه/متابعة طياري المحل"
+};
+
+function setOrderFilter(mode) {
+  orderFilterMode = mode;
+  ["all", "delivery", "advertiser", "ride"].forEach(m => {
+    const el = document.getElementById("flt-" + m);
+    if (el) el.classList.toggle("active", m === mode);
+  });
+  renderOrdersList(lastOrders);
 }
 
-function mapDriver(d) {
-  return {
-    name: d.Name || d.DriverUser, user: d.DriverUser, vehicle: d.VehicleType || "توكتوك", plate: String(d.PlateNumber || ""),
-    status: d.Status || "نشط", trusted: String(d.Trusted).toUpperCase() === "TRUE",
-    rating: String(d.Rating || "4.9"), trips: Number(d.Trips || 0)
-  };
+function isOrderDelivery(o) {
+  return String(o.OrderType || o.orderType || "").toLowerCase() === "delivery" || Boolean(o.MerchantName || o.merchantName);
 }
+function isOrderAdvertiser(o) {
+  const v = o.IsAdvertiser !== undefined ? o.IsAdvertiser : o.isAdvertiser;
+  return v === true || String(v).toUpperCase() === "TRUE";
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+  const btn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+  if (btn) btn.classList.add("active");
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
 async function loginDriver() {
-  let u = document.getElementById("driver-user-input").value.trim();
-  const p = document.getElementById("driver-pass-input").value;
-  const err = document.getElementById("login-err");
-  if (!u || !p) { err.textContent = "اكتب اليوزر وكلمة السر."; return; }
+  let u = document.getElementById("login-user").value.trim();
+  const pass = document.getElementById("login-pass").value.trim();
+  const msg = document.getElementById("login-msg");
+  if (!u) { msg.textContent = "اكتب اسم المستخدم."; return; }
   if (!u.startsWith("@")) u = "@" + u;
-  err.textContent = "جاري تسجيل الدخول...";
+  msg.style.color = "#0369a1"; msg.textContent = "جاري التحقق من الحساب...";
   try {
-    const data = await apiPost("driver_login", { user: u, password: p });
-    if (!data.ok) { err.textContent = data.error || "تعذر تسجيل الدخول"; return; }
+    const data = await apiPost("driver_login", { username: u, password: pass });
+    if (!data.ok) { msg.style.color = "#b91c1c"; msg.textContent = data.error || "بيانات الدخول غير صحيحة."; return; }
     driverToken = data.token;
-    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ token: data.token, driver: data.driver })); } catch (e) {}
-    document.getElementById("driver-pass-input").value = "";
-    err.textContent = "";
-    startDriverSession(mapDriver(data.driver));
-  } catch (e) { err.textContent = netMsg(e) + " — جرّب تاني."; }
+    currentDriver = {
+      name: data.driver.Name || u,
+      user: data.driver.DriverUser || u,
+      phone: data.driver.Phone || "",
+      vehicle: data.driver.VehicleType || "توكتوك",
+      plate: data.driver.PlateNumber || "",
+      trusted: String(data.driver.Trusted).toUpperCase() === "TRUE",
+      exp: data.driver.Exp || "5 سنوات",
+      rating: data.driver.Rating || "4.9",
+      trips: Number(data.driver.Trips || 0),
+      earnings: Number(data.driver.Earnings || 0),
+      bio: data.driver.Bio || "سائق ملتزم ومعتمد داخل أبوكبير.",
+      driverPhoto: data.driver.DriverPhoto || "",
+      vehiclePhoto: data.driver.VehiclePhoto || "",
+      onDuty: String(data.driver.OnDuty).toUpperCase() === "TRUE"
+    };
+    saveStore(STORAGE_KEYS.session, { user: currentDriver.user, token: driverToken });
+    msg.textContent = "";
+    enterWorkspace();
+  } catch (e) {
+    msg.style.color = "#b91c1c"; msg.textContent = "⚠ " + netMsg(e);
+  }
 }
 
-function startDriverSession(found) {
-  currentDriver = found;
-  document.getElementById("login-card").style.display = "none";
-  document.getElementById("work-area").style.display = "block";
-  document.getElementById("fab-mic-btn").style.display = "flex";
-  document.getElementById("logout-btn").style.display = "inline";
-  document.getElementById("drv-badge-info").textContent = `${found.name} • ${found.vehicle} (${found.user})`;
-  document.getElementById("my-vehicle-type").textContent = found.vehicle;
-  setOnlineState(true);
-  initMap();
-  initPush(false);
-  requestWake();
-  startGeo();
-  fetchOrders(true);
-  clearInterval(pollTimer);
-  pollTimer = setInterval(() => fetchOrders(false), 4000);
-}
-
-function forceLogout(msg) {
-  clearInterval(pollTimer);
-  stopGeo();
-  driverToken = ""; currentDriver = null; activeOrder = null; lastOpenSig = ""; lastActiveId = "";
-  try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
-  document.getElementById("work-area").style.display = "none";
-  document.getElementById("fab-mic-btn").style.display = "none";
-  document.getElementById("logout-btn").style.display = "none";
-  document.getElementById("login-card").style.display = "block";
-  document.getElementById("login-err").textContent = msg || "";
-  document.getElementById("drv-badge-info").textContent = "شاشة السائق";
-  setOnlineState(false);
+async function restoreSession() {
+  const s = loadStore(STORAGE_KEYS.session, null);
+  if (!s || !s.user || !s.token) return;
+  try {
+    const data = await apiPost("driver_session", { username: s.user, token: s.token });
+    if (!data.ok) { localStorage.removeItem(STORAGE_KEYS.session); return; }
+    driverToken = s.token;
+    currentDriver = {
+      name: data.driver.Name || s.user,
+      user: data.driver.DriverUser || s.user,
+      phone: data.driver.Phone || "",
+      vehicle: data.driver.VehicleType || "توكتوك",
+      plate: data.driver.PlateNumber || "",
+      trusted: String(data.driver.Trusted).toUpperCase() === "TRUE",
+      exp: data.driver.Exp || "5 سنوات",
+      rating: data.driver.Rating || "4.9",
+      trips: Number(data.driver.Trips || 0),
+      earnings: Number(data.driver.Earnings || 0),
+      bio: data.driver.Bio || "سائق ملتزم ومعتمد داخل أبوكبير.",
+      driverPhoto: data.driver.DriverPhoto || "",
+      vehiclePhoto: data.driver.VehiclePhoto || "",
+      onDuty: String(data.driver.OnDuty).toUpperCase() === "TRUE"
+    };
+    enterWorkspace();
+  } catch (e) {}
 }
 
 function logoutDriver() {
-  if (activeOrder && !confirm("عندك رحلة شغالة. متأكد إنك عايز تخرج؟")) return;
-  forceLogout("تم تسجيل الخروج.");
+  clearInterval(ordersPollTimer);
+  stopGpsWatch();
+  currentDriver = null;
+  driverToken = "";
+  localStorage.removeItem(STORAGE_KEYS.session);
+  document.getElementById("driver-workspace").style.display = "none";
+  document.getElementById("login-card").style.display = "block";
 }
 
-async function tryRestoreSession() {
-  try {
-    const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-    if (!s || !s.token) return;
-    driverToken = s.token;
-    const data = await apiPost("read_driver_orders", { token: s.token });
-    if (data.ok) { startDriverSession(mapDriver(data.driver)); }
-    else { driverToken = ""; sessionStorage.removeItem(SESSION_KEY); }
-  } catch (e) {}
+function enterWorkspace() {
+  document.getElementById("login-card").style.display = "none";
+  document.getElementById("driver-workspace").style.display = "block";
+  renderDriverHeaderAndProfile();
+  refreshOrders();
+  clearInterval(ordersPollTimer);
+  ordersPollTimer = setInterval(refreshOrders, 4000);
 }
 
-function toggleOnline() {
+function renderDriverHeaderAndProfile() {
   if (!currentDriver) return;
-  setOnlineState(!isOnline);
+  document.getElementById("drv-welcome").textContent = `أهلاً يا كابتن ${currentDriver.name} (${currentDriver.user})`;
+  document.getElementById("drv-vehicle-badge").textContent = currentDriver.vehicle;
+  const tp = document.getElementById("drv-trust-pill");
+  tp.className = currentDriver.trusted ? "pill pill-ok" : "pill pill-warn";
+  tp.textContent = currentDriver.trusted ? "✔ أسطى معتمد" : "سائق نشط";
+
+  document.getElementById("drv-rating-val").textContent = `⭐ ${currentDriver.rating || "4.9"}`;
+  document.getElementById("drv-trips-val").textContent = String(currentDriver.trips || 0);
+  document.getElementById("drv-earnings-val").textContent = `${currentDriver.earnings || 0} ج`;
+
+  setDutyUi(!!currentDriver.onDuty);
+  if (currentDriver.onDuty) startGpsWatch(); else stopGpsWatch();
+
+  tempDriverPhoto = currentDriver.driverPhoto || "";
+  tempVehiclePhoto = currentDriver.vehiclePhoto || "";
+  document.getElementById("prof-driver-img").src = safeUrl(tempDriverPhoto) || DRIVER_PLACEHOLDER;
+  document.getElementById("prof-veh-img").src = safeUrl(tempVehiclePhoto) || VEHICLE_PLACEHOLDER;
+  document.getElementById("prof-name").value = currentDriver.name || "";
+  document.getElementById("prof-phone").value = currentDriver.phone || "";
+  document.getElementById("prof-vehicle").value = currentDriver.vehicle || "توكتوك";
+  document.getElementById("prof-plate").value = currentDriver.plate || "";
+  document.getElementById("prof-exp").value = currentDriver.exp || "";
+  document.getElementById("prof-bio").value = currentDriver.bio || "";
 }
 
-function setOnlineState(state) {
-  isOnline = state;
-  lastOpenSig = "";
-  const btn = document.getElementById("top-status-btn");
-  if (isOnline) {
-    btn.className = "status-pill-btn online";
-    btn.innerHTML = "🟢 نشط الآن";
-    if (currentDriver) fetchOrders(false);
-  } else {
-    btn.className = "status-pill-btn offline";
-    btn.innerHTML = "⚪ غير نشط";
-    document.getElementById("incoming-orders-list").innerHTML = `<div style="text-align:center;color:var(--muted);padding:14px;">أنت الآن "غير نشط" — لن تصلك طلبات جديدة حتى تفعّل الحالة.</div>`;
-  }
-}
-
-function initMap() {
-  if (map) return;
-  map = L.map("driver-map").setView([30.7258, 31.6660], 14);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "© OpenStreetMap"
-  }).addTo(map);
-  marker = L.marker([30.7258, 31.6660]).addTo(map).bindPopup("موقعك الحالي").openPopup();
-  refreshMyLocation();
-}
-
-function refreshMyLocation(label) {
-  if (!navigator.geolocation || !map || !marker) return;
-  navigator.geolocation.getCurrentPosition(pos => {
-    const ll = [pos.coords.latitude, pos.coords.longitude];
-    marker.setLatLng(ll);
-    if (label) marker.setPopupContent(label).openPopup();
-    map.setView(ll, 15);
-  }, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 });
-}
-
-function speakArabic(text) {
-  try {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "ar-EG";
-    utter.rate = 0.95;
-    window.speechSynthesis.speak(utter);
-  } catch (e) {}
-}
-
-function placeSpeak(txt, audio, lat, isDest) {
-  return txt || (audio ? "مسجل صوتياً، اضغط استمع" : (lat ? "موقع العميل على الخريطة" : (isDest ? "يتفق عليها مع العميل" : "غير محدد")));
-}
-function placeHtml(txt, audio, lat, lng, isDest) {
-  const parts = [];
-  if (txt) parts.push(esc(txt));
-  if (safeUrl(audio)) parts.push(voiceBtn(audio, "اسمع المكان"));
-  if (lat && lng) parts.push(`<a class="map-link" href="https://www.google.com/maps?q=${encodeURIComponent(lat + "," + lng)}" target="_blank" rel="noopener">📍 افتح الموقع</a>`);
-  if (!parts.length) return isDest ? "👈 يتفق عليها مع العميل" : "—";
-  return parts.join(" ");
-}
-/* ===== تنبيه الطلبات (v10): نغمة + إعلان مختصر + إشعارات Push ===== */
-const STAGE_SPEAK = { assigned: "تم القبول", arrived: "وصلت", in_progress: "في الطريق", completed: "تم الوصول" };
-let _actx = null, _announcing = false, _pushMsg = null, _pushBound = false, _wake = null;
-
-function playAlarm() {
-  try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
-  return new Promise(res => {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      _actx = _actx || new AC();
-      if (_actx.state === "suspended") _actx.resume();
-      const t0 = _actx.currentTime;
-      [0, 0.35, 0.7].forEach(off => {
-        const o = _actx.createOscillator(), g = _actx.createGain();
-        o.type = "square"; o.frequency.value = 880;
-        g.gain.setValueAtTime(0.0001, t0 + off);
-        g.gain.exponentialRampToValueAtTime(0.5, t0 + off + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.28);
-        o.connect(g); g.connect(_actx.destination); o.start(t0 + off); o.stop(t0 + off + 0.3);
-      });
-      setTimeout(res, 1100);
-    } catch (e) { res(); }
-  });
-}
-function speakAsync(text) {
-  return new Promise(res => {
-    try {
-      if (!window.speechSynthesis) return res();
-      const u = new SpeechSynthesisUtterance(text); u.lang = "ar-EG"; u.rate = 0.95;
-      u.onend = res; u.onerror = res;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-      setTimeout(res, 9000);
-    } catch (e) { res(); }
-  });
-}
-async function playClip(url) {
-  try {
-    const a = await playVoiceUrl(url);
-    if (!a) return;
-    await new Promise(res => { a.onended = res; a.onerror = res; setTimeout(res, 45000); });
-  } catch (e) {}
-}
-/* الإعلان المختصر: «طلب جديد» ثم «من» (كتابة أو فويس العميل) ثم «إلى» (كتابة أو فويس العميل) */
-async function announceOrder(o, force) {
-  if (_announcing && !force) return;
-  _announcing = true;
-  try {
-    await speakAsync("طلب جديد");
-    if (o.PickupVoiceAudio) { await speakAsync("من"); await playClip(o.PickupVoiceAudio); }
-    else if (o.Pickup) await speakAsync("من " + o.Pickup);
-    else if (o.PickupLat) await speakAsync("من موقع العميل");
-    if (o.DropoffVoiceAudio) { await speakAsync("إلى"); await playClip(o.DropoffVoiceAudio); }
-    else if (o.Dropoff) await speakAsync("إلى " + o.Dropoff);
-    else if (o.DropLat) await speakAsync("إلى مكان محدد على الخريطة");
-  } finally { _announcing = false; }
-}
-async function notifyNewOrder(o) { await playAlarm(); await announceOrder(o); }
-function speakOrderObj(o) { announceOrder(o, true); }
-
-
-/* ===== موقع السواق الحي (v11): العميل يشوفك على الخريطة أثناء الرحلة ===== */
-let _geoId = null, _lastPos = null, _locTimer = null, _lastSent = 0, _ordMk = [], _shownMap = "";
-function setGpsStatus(ok, denied) {
-  const el = document.getElementById("gps-status");
-  if (!el) return;
-  el.className = "gps-status" + (ok ? "" : " bad");
-  el.textContent = ok ? "📍 موقعك شغال — العميل بيشوفك في الرحلة" : (denied ? "📍 الموقع مقفول — افتح إعدادات الموقع واسمح بالموقع" : "📍 بدوّر على موقعك...");
-}
-function startGeo() {
-  if (!navigator.geolocation || _geoId !== null) { if (!navigator.geolocation) setGpsStatus(false, false); return; }
-  setGpsStatus(false, false);
-  _geoId = navigator.geolocation.watchPosition(p => {
-    _lastPos = { lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now() };
-    setGpsStatus(true);
-    if (typeof marker !== "undefined" && marker) marker.setLatLng([_lastPos.lat, _lastPos.lng]);
-  }, err => { setGpsStatus(false, err && err.code === 1); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 25000 });
-  if (!_locTimer) _locTimer = setInterval(sendLocation, 4000);
-}
-function stopGeo() {
-  if (_geoId !== null && navigator.geolocation) navigator.geolocation.clearWatch(_geoId);
-  _geoId = null; clearInterval(_locTimer); _locTimer = null; _lastPos = null;
-}
-async function sendLocation() {
-  if (!currentDriver || !driverToken || !_lastPos) return;
-  const trip = !!(activeOrder && ["assigned", "arrived", "in_progress"].includes(activeOrder.Status));
-  if (!isOnline && !trip) return;
-  if (Date.now() - _lastSent < (trip ? 8000 : 30000)) return;   /* في الرحلة كل ٨ ثواني، وبره الرحلة كل ٣٠ */
-  _lastSent = Date.now();
-  try {
-    await apiPost("driver_location", { token: driverToken, lat: _lastPos.lat.toFixed(5), lng: _lastPos.lng.toFixed(5), orderId: trip ? activeOrder.ID : "", online: isOnline });
-  } catch (e) {}
-}
-function showOrderOnMap(o) {
-  const key = o.ID + ":" + o.PickupLat + o.DropLat;
-  if (_shownMap === key || typeof map === "undefined" || !map || !window.L) return;
-  _shownMap = key;
-  _ordMk.forEach(m => map.removeLayer(m)); _ordMk = [];
-  const mk = (lat, lng, emoji, bg) => L.marker([Number(lat), Number(lng)], { icon: L.divIcon({ className: "", html: `<div class="mk" style="background:${bg}">${emoji}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] }) }).addTo(map);
-  if (o.PickupLat && o.PickupLng) _ordMk.push(mk(o.PickupLat, o.PickupLng, "🟢", "#16a34a"));
-  if (o.DropLat && o.DropLng) _ordMk.push(mk(o.DropLat, o.DropLng, "🏁", "#dc2626"));
-}
-function openRelease() { document.getElementById("release-modal").classList.add("open"); }
-function closeRelease() { document.getElementById("release-modal").classList.remove("open"); }
-async function doRelease(reason) {
-  if (!activeOrder) { closeRelease(); return; }
-  try {
-    const data = await apiPost("driver_release", { token: driverToken, orderId: activeOrder.ID, reason });
-    if (!data.ok) { alert(data.error || "تعذر الاعتذار"); closeRelease(); fetchOrders(false); return; }
-  } catch (e) { alert(netMsg(e)); return; }
-  closeRelease();
-  activeOrder = null; lastActiveId = ""; lastOpenSig = "";
-  speakArabic("تم الاعتذار");
-  fetchOrders(false);
-}
-async function routeReply(reason) {
-  if (!activeOrder) return;
-  try {
-    const data = await apiPost("route_reply", { token: driverToken, orderId: activeOrder.ID, reason });
-    if (!data.ok) { alert(data.error || "تعذر الإرسال"); return; }
-  } catch (e) { alert(netMsg(e)); return; }
-  document.getElementById("route-q-box").style.display = "none";
-  speakArabic("تم الإرسال");
-  fetchOrders(false);
-}
-
-const NOTICE_KEY = "abk_notice_ack_v12";
-function showNotice(n) {
-  const box = document.getElementById("notice-box");
-  if (!box) return;
-  let ack = "";
-  try { ack = localStorage.getItem(NOTICE_KEY) || ""; } catch (e) {}
-  if (!n || n.id === ack) { box.style.display = "none"; return; }
-  box.style.display = "block"; box.dataset.id = n.id;
-  document.getElementById("notice-text").textContent = n.text;
-  if (window.__noticeSpoken !== n.id) { window.__noticeSpoken = n.id; speakArabic("تنبيه من الإدارة"); }
-}
-function ackNotice() {
-  const box = document.getElementById("notice-box");
-  try { localStorage.setItem(NOTICE_KEY, box.dataset.id || ""); } catch (e) {}
-  box.style.display = "none";
-}
-async function requestWake() {
-  try {
-    if ("wakeLock" in navigator && !_wake) {
-      _wake = await navigator.wakeLock.request("screen");
-      _wake.addEventListener("release", () => { _wake = null; });
+/* ===== موقع السائق الحي على الخريطة ===== */
+let gpsWatchId = null, lastGpsSent = 0, drvMap = null, drvMeMk = null, drvOrderLayer = null;
+function setDutyUi(on) {
+  const b = document.getElementById("duty-btn"), h = document.getElementById("duty-hint"), m = document.getElementById("drv-map");
+  b.className = "big-duty " + (on ? "on" : "off");
+  b.textContent = on ? "🔴 أنا مش شغال دلوقتي" : "🟢 أنا شغال دلوقتي";
+  h.textContent = on ? "العملاء شايفينك متاح وبيجيلك طلبات" : "مفيش إزعاج بره وقت شغلك";
+  m.style.display = (on && window.L) ? "block" : "none";
+  if (on && window.L) {
+    if (!drvMap) {
+      drvMap = L.map("drv-map").setView([30.7258, 31.6660], 14);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(drvMap);
+      drvOrderLayer = L.layerGroup().addTo(drvMap);
     }
-  } catch (e) {}
+    setTimeout(() => drvMap.invalidateSize(), 150);
+  }
 }
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && currentDriver) { requestWake(); fetchOrders(false); }   /* السواق رجع للصفحة: نحدّث فوراً */
-});
-
-function isIOSTab() { return /iPad|iPhone|iPod/.test(navigator.userAgent) && !(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)); }
-function waitSwActive(reg) {
-  return new Promise(res => {
-    if (reg.active) return res();
-    const sw = reg.installing || reg.waiting;
-    if (!sw) return res();
-    const t = setTimeout(res, 8000);
-    sw.addEventListener("statechange", () => { if (sw.state === "activated") { clearTimeout(t); res(); } });
+function showGpsOnMap(lat, lng) {
+  if (!drvMap || !window.L) return;
+  const ic = L.divIcon({ className: "", html: '<div class="mk" style="background:#16a34a">🛺</div>', iconSize: [34, 34], iconAnchor: [17, 17] });
+  if (!drvMeMk) { drvMeMk = L.marker([lat, lng], { icon: ic }).addTo(drvMap); drvMap.setView([lat, lng], 15); }
+  else drvMeMk.setLatLng([lat, lng]);
+}
+function showOrdersOnMap(orders) {
+  if (!drvOrderLayer || !window.L) return;
+  drvOrderLayer.clearLayers();
+  (orders || []).forEach(o => {
+    if (o.PickupLat && o.PickupLng) {
+      const ic = L.divIcon({ className: "", html: '<div class="mk" style="background:#f59e0b">📍</div>', iconSize: [34, 34], iconAnchor: [17, 17] });
+      L.marker([Number(o.PickupLat), Number(o.PickupLng)], { icon: ic }).bindPopup(esc(o.Pickup || "مكان الطلب")).addTo(drvOrderLayer);
+    }
   });
 }
-async function initPush(fromClick) {
-  const btn = document.getElementById("push-btn");
-  if (!btn) return;
-  if (!window.PUSH_CONFIG || !PUSH_CONFIG.apiKey || !PUSH_CONFIG.vapidKey) { btn.style.display = "none"; return; }   /* لسه الإدارة مفعّلتش الإشعارات */
-  if (!window.firebase || !("serviceWorker" in navigator) || !("Notification" in window)) {
-    btn.style.display = "block"; btn.disabled = true;
-    btn.textContent = isIOSTab() ? "📲 على الآيفون: أضف الصفحة للشاشة الرئيسية الأول ثم افتحها من الأيقونة" : "⚠ المتصفح ده مش بيدعم التنبيهات — استخدم Chrome";
-    return;
-  }
-  if (Notification.permission === "denied") {
-    btn.style.display = "block"; btn.disabled = true;
-    btn.textContent = "🔕 التنبيهات مقفولة — افتح إعدادات الموقع واسمح بالإشعارات";
-    return;
-  }
-  if (Notification.permission !== "granted" && !fromClick) {
-    btn.style.display = "block"; btn.disabled = false;
-    btn.textContent = "🔔 اضغط هنا عشان توصلك تنبيهات الطلبات";
-    return;
-  }
-  try {
-    btn.disabled = true; btn.textContent = "⏳ جاري التفعيل...";
-    if (Notification.permission !== "granted") {
-      const p = await Notification.requestPermission();
-      if (p !== "granted") { btn.disabled = false; btn.textContent = "🔔 لازم تسمح بالإشعارات — اضغط تاني"; return; }
+function startGpsWatch() {
+  const msg = document.getElementById("drv-gps-msg");
+  if (!navigator.geolocation) { msg.textContent = "المتصفح لا يدعم GPS"; return; }
+  if (gpsWatchId !== null) return;
+  msg.textContent = "جاري تشغيل GPS...";
+  gpsWatchId = navigator.geolocation.watchPosition(pos => {
+    const lat = Number(pos.coords.latitude.toFixed(5)), lng = Number(pos.coords.longitude.toFixed(5));
+    showGpsOnMap(lat, lng);
+    msg.textContent = "موقعك شغال على الخريطة ✔";
+    const now = Date.now();
+    if (now - lastGpsSent >= 12000 && currentDriver && currentDriver.onDuty) {
+      lastGpsSent = now;
+      apiPost("loc", { username: currentDriver.user, token: driverToken, lat, lng }).catch(() => {});
     }
-    /* scope مستقل عشان ما يتعارضش مع sw.js بتاع التثبيت (اتنين على نفس الـ scope بيمسحوا بعض) */
-    const reg = await navigator.serviceWorker.register("firebase-messaging-sw.js", { scope: "./firebase-cloud-messaging-push-scope" });
-    await waitSwActive(reg);
-    if (!firebase.apps.length) firebase.initializeApp(PUSH_CONFIG);
-    _pushMsg = _pushMsg || firebase.messaging();
-    const tok = await _pushMsg.getToken({ vapidKey: PUSH_CONFIG.vapidKey, serviceWorkerRegistration: reg });
-    if (!tok) throw new Error("no token");
-    const data = await apiPost("register_push", { token: driverToken, fcmToken: tok });
-    if (!data.ok) throw new Error(data.error || "register");
-    if (!_pushBound) { _pushBound = true; _pushMsg.onMessage(() => { fetchOrders(false); }); }
-    btn.style.display = "none";
-    if (fromClick) alert("تمام ✅ التنبيهات اتفعّلت على الموبايل ده.");
+  }, () => { msg.textContent = "فعّل GPS من تليفونك عشان العملاء يشوفوك"; }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+}
+function stopGpsWatch() {
+  if (gpsWatchId !== null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
+  if (drvMeMk && drvMap) { drvMap.removeLayer(drvMeMk); drvMeMk = null; }
+  document.getElementById("drv-gps-msg").textContent = "";
+}
+async function toggleDuty() {
+  if (!currentDriver) return;
+  const next = !currentDriver.onDuty;
+  const btn = document.getElementById("duty-btn"); btn.disabled = true;
+  try {
+    const d = await apiPost("duty", { username: currentDriver.user, token: driverToken, onDuty: next });
+    if (d.ok) { currentDriver.onDuty = !!d.onDuty; setDutyUi(currentDriver.onDuty); if (currentDriver.onDuty) startGpsWatch(); else stopGpsWatch(); }
+    else alert(d.error || "تعذر تغيير الحالة");
+  } catch (e) { alert(netMsg(e)); }
+  btn.disabled = false;
+}
+
+function handlePhotoUpload(input, kind) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 1200000) { alert("حجم الصورة كبير — اختر صورة أصغر من 1.2 ميجابايت."); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = reader.result;
+    if (kind === "driver") {
+      tempDriverPhoto = dataUrl;
+      document.getElementById("prof-driver-img").src = dataUrl;
+    } else {
+      tempVehiclePhoto = dataUrl;
+      document.getElementById("prof-veh-img").src = dataUrl;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveDriverProfile() {
+  if (!currentDriver) return;
+  const name = document.getElementById("prof-name").value.trim() || currentDriver.name;
+  const phone = normalizeDigits(document.getElementById("prof-phone").value);
+  const vehicle = document.getElementById("prof-vehicle").value;
+  const plate = document.getElementById("prof-plate").value.trim();
+  const exp = document.getElementById("prof-exp").value.trim();
+  const bio = document.getElementById("prof-bio").value.trim();
+  const msg = document.getElementById("prof-save-msg");
+  msg.style.color = "#0369a1"; msg.textContent = "جاري حفظ بيانات الـ CV...";
+
+  try {
+    const data = await apiPost("update_driver_profile", {
+      username: currentDriver.user, token: driverToken,
+      name, phone, vehicle, plate, exp, bio,
+      driverPhoto: tempDriverPhoto, vehiclePhoto: tempVehiclePhoto
+    });
+    if (!data.ok) throw new Error(data.error || "تعذر الحفظ");
+    currentDriver = { ...currentDriver, name, phone, vehicle, plate, exp, bio, driverPhoto: tempDriverPhoto, vehiclePhoto: tempVehiclePhoto };
+    renderDriverHeaderAndProfile();
+    msg.style.color = "var(--ok)";
+    msg.textContent = "✅ تم حفظ بياناتك وصورك بنجاح وأصبحت ظاهرة للعملاء عند تقديم عروضك.";
   } catch (e) {
-    btn.style.display = "block"; btn.disabled = false;
-    btn.textContent = "⚠ تعذر تفعيل التنبيهات — اضغط تاني";
+    msg.style.color = "#b91c1c"; msg.textContent = "⚠ " + netMsg(e);
   }
 }
 
-function speakCurrentOrder() {
-  if (activeOrder) speakOrderObj(activeOrder);
+function openDriverCVPreview() {
+  if (!currentDriver) return;
+  document.getElementById("prev-drv-img").src = safeUrl(tempDriverPhoto || currentDriver.driverPhoto) || DRIVER_PLACEHOLDER;
+  document.getElementById("prev-veh-img").src = safeUrl(tempVehiclePhoto || currentDriver.vehiclePhoto) || VEHICLE_PLACEHOLDER;
+  document.getElementById("prev-drv-name").textContent = document.getElementById("prof-name").value.trim() || currentDriver.name;
+  document.getElementById("prev-drv-veh").textContent = `${document.getElementById("prof-vehicle").value} • لوحة: ${document.getElementById("prof-plate").value.trim() || "—"}`;
+  document.getElementById("prev-drv-exp").textContent = document.getElementById("prof-exp").value.trim() || "خبرة في أبوكبير";
+  document.getElementById("prev-drv-bio").textContent = document.getElementById("prof-bio").value.trim() || "سائق ملتزم ومعتمد داخل أبوكبير.";
+  document.getElementById("drv-cv-preview-modal").classList.add("open");
 }
 
-function translateStatusAr(st) {
-  const s = String(st || "");
-  if (s === "assigned" || s.includes("قبول")) return "تم قبول الطلب — توجه للعميل";
-  if (s === "arrived" || s.includes("وصل")) return "وصلت لمكان العميل";
-  if (s === "in_progress" || s.includes("الطريق")) return "في الطريق للوجهة";
-  if (s === "completed" || s.includes("إنهاء")) return "تم إنهاء الرحلة";
-  return s;
+function placeText(txt, audio, lat, isDest) {
+  return txt || (audio ? "🎤 رسالة صوتية" : (lat ? "📍 موقع على الخريطة" : (isDest ? "يتحدد مع السائق" : "—")));
 }
 
-async function fetchOrders(manual) {
-  if (!currentDriver || !driverToken) return;
+let _lastOfferId = "";
+function renderOfferBanner(orders) {
+  const el = document.getElementById("direct-offer-banner");
+  if (!currentDriver || !currentDriver.onDuty) { el.style.display = "none"; _lastOfferId = ""; return; }
+  const me = currentDriver.user.toLowerCase();
+  const o = (orders || []).find(x => x.Status === "pending_offers" && (x.OfferOpen || String(x.OfferUser || "").toLowerCase() === me));
+  if (!o) { el.style.display = "none"; _lastOfferId = ""; return; }
+  el.style.display = "block";
+  const isDel = isOrderDelivery(o);
+  const isAdv = isOrderAdvertiser(o);
+  const mName = o.MerchantName || o.merchantName || "";
+  const titleHead = isDel
+    ? `🍽️ توصيل ${mName ? "من " + mName : "محل/مطعم"} ${isAdv ? "⭐ (تاجر معلن)" : ""}`
+    : `🛺 طلب ${o.Vehicle} ${o.Lessons === "نعم" ? "🎒 دروس" : ""}`;
 
-  let data;
-  try { data = await apiPost("read_driver_orders", { token: driverToken, online: isOnline }); } catch (e) { return; }
-  if (!data.ok) {
-    if (data.code === "auth" || data.code === "frozen") forceLogout(data.error || "انتهت الجلسة — سجّل دخول تاني.");
-    return;
+  el.innerHTML = `<div class="ob-t">${esc(titleHead)} — ${esc(o.Price || "")}</div>
+    <div>🟢 ${esc(placeText(o.Pickup, o.PickupVoiceAudio, o.PickupLat))} ← 🏁 ${esc(placeText(o.Dropoff, o.DropoffVoiceAudio, o.DropLat, true))}</div>
+    <div class="ob-c">${o.OfferOpen ? "متاح لكل السواقين" : "باقي " + (o.OfferLeft || 0) + " ثانية"}</div>
+    <div class="ob-btns"><button type="button" class="ob-ok" data-id="${esc(o.ID)}" onclick="acceptDirectOffer(this.dataset.id)">✅ أوافق</button>
+    <button type="button" class="ob-no" data-id="${esc(o.ID)}" onclick="declineDirectOffer(this.dataset.id)">✖ أعتذر</button></div>`;
+  if (_lastOfferId !== o.ID) {
+    _lastOfferId = o.ID;
+    try { if (navigator.vibrate) navigator.vibrate([300, 120, 300]); } catch (e) {}
   }
+}
+async function acceptDirectOffer(id) {
+  try {
+    const d = await apiPost("offer_respond", { orderId: id, username: currentDriver.user, token: driverToken, accept: true });
+    if (!d.ok) alert(d.error || "سبقك سواق تاني");
+  } catch (e) { alert(netMsg(e)); }
+  refreshOrders();
+}
+async function declineDirectOffer(id) {
+  try { await apiPost("offer_respond", { orderId: id, username: currentDriver.user, token: driverToken, accept: false }); } catch (e) {}
+  refreshOrders();
+}
 
-  /* توجيه الإدارة (نص + فويس) */
-  const dBox = document.getElementById("admin-dispatch-box");
-  if (data.dispatch) {
-    dBox.style.display = "block";
-    document.getElementById("admin-dispatch-text").textContent = data.dispatch.note || "رسالة صوتية من الإدارة";
-    const vb = document.getElementById("admin-dispatch-voice");
-    const html = voiceBtn(data.dispatch.audio, "اسمع توجيه الإدارة");
-    if (vb.innerHTML !== html) { vb.innerHTML = html; prefetchVoices(vb); }
-  } else {
-    dBox.style.display = "none";
-  }
+async function refreshOrders() {
+  if (!currentDriver || document.hidden) return;
+  try {
+    const data = await apiPost("driver_orders", { username: currentDriver.user, token: driverToken });
+    if (!data.ok) {
+      if (data.code === "auth") logoutDriver();
+      return;
+    }
+    if (data.driver) {
+      currentDriver.rating = data.driver.Rating || currentDriver.rating;
+      currentDriver.trips = Number(data.driver.Trips ?? currentDriver.trips);
+      currentDriver.earnings = Number(data.driver.Earnings ?? currentDriver.earnings);
+      currentDriver.onDuty = String(data.driver.OnDuty).toUpperCase() === "TRUE";
+      document.getElementById("drv-rating-val").textContent = `⭐ ${currentDriver.rating}`;
+      document.getElementById("drv-trips-val").textContent = String(currentDriver.trips);
+      document.getElementById("drv-earnings-val").textContent = `${currentDriver.earnings} ج`;
+      setDutyUi(currentDriver.onDuty);
+    }
+    lastOrders = data.orders || [];
+    renderOfferBanner(lastOrders);
+    showOrdersOnMap(lastOrders);
+    renderOrdersList(lastOrders);
+  } catch (e) {}
+}
 
-  showNotice(data.notice);
+function translateStatus(st) {
+  if (st === "pending_offers") return "مفتوح لاستقبال العروض";
+  if (st === "assigned") return "تم إسنادها لك";
+  if (st === "arrived") return "وصلت لمكان الاستلام";
+  if (st === "in_progress") return "جارية الآن في الطريق";
+  if (st === "completed") return "مكتملة";
+  return st || "جديد";
+}
 
-  if (!isOnline) return;
+function renderDeliveryBoxHtml(o) {
+  if (!isOrderDelivery(o)) return "";
+  const isAdv = isOrderAdvertiser(o);
+  const mName = o.MerchantName || o.merchantName || o.CustomerName || "محل / مطعم";
+  const mMode = MERCHANT_MODE_LABELS[o.MerchantMode || o.merchantMode] || "توصيل محل/مطعم";
+  const collectCash = String(o.CollectCash || o.collectCash || "no") === "yes";
+  const collectAmt = o.CollectAmount || o.collectAmount || "";
 
-  const orders = Array.isArray(data.orders) ? data.orders : [];
-  window.__ordersById = {};
-  orders.forEach(o => { window.__ordersById[o.ID] = o; });
+  return `
+    <div class="delivery-meta ${isAdv ? "adv" : ""}">
+      <div>
+        <strong>🏪 المحل / المطعم:</strong> ${esc(mName)}
+        ${isAdv ? '<span class="pill pill-adv" style="margin-right:6px;">⭐ تاجر معلن</span>' : '<span class="pill pill-info" style="margin-right:6px;">محل/مطعم</span>'}
+      </div>
+      <div style="margin-top:3px;"><strong>⚙️ نوع الخدمة:</strong> ${esc(mMode)}</div>
+      <div style="margin-top:3px;">
+        <strong>💵 التحصيل من الزبون:</strong>
+        ${collectCash
+          ? `<span class="pill pill-warn">تحصيل كاش ${collectAmt ? "(" + esc(collectAmt) + " ج)" : ""}</span>`
+          : `<span class="pill pill-ok">مدفوع مسبقاً</span>`}
+      </div>
+    </div>
+  `;
+}
+
+function renderOrdersList(orders) {
+  const box = document.getElementById("orders-list");
+  if (!currentDriver) return;
   const me = currentDriver.user.toLowerCase();
 
-  /* وضع الرحلة النشطة: بمجرد قبول الطلب تختفي باقي الطلبات */
-  const ongoing = orders.find(o => String(o.DriverUser).toLowerCase() === me && ["assigned", "arrived", "in_progress"].includes(o.Status));
-  if (ongoing) {
-    if (lastActiveId !== ongoing.ID) { const cb = document.getElementById("driver-chat-box"); cb.dataset.n = ""; cb.innerHTML = ""; }
-    lastActiveId = ongoing.ID;
-    activeOrder = ongoing;
-    lastOpenSig = "";
-    document.getElementById("incoming-card").style.display = "none";
-    renderActiveTrip(ongoing);
+  let filtered = (orders || []).filter(o => {
+    const isDel = isOrderDelivery(o);
+    const isAdv = isOrderAdvertiser(o);
+    if (orderFilterMode === "delivery") return isDel;
+    if (orderFilterMode === "advertiser") return isAdv;
+    if (orderFilterMode === "ride") return !isDel;
+    return true;
+  });
+
+  if (!filtered.length) {
+    box.innerHTML = `<div style="padding:16px;text-align:center;color:var(--muted);">لا توجد طلبات مطابقة للفلتر الحالي — سيتم التحديث تلقائياً كل 4 ثوانٍ.</div>`;
     return;
   }
 
-  const cancelledMine = orders.find(o => o.Status === "cancelled" && String(o.DriverUser).toLowerCase() === me);
-  if (cancelledMine && lastActiveId === cancelledMine.ID) {
-    lastActiveId = "";
-    speakArabic("العميل ألغى الرحلة");
-    alert("⚠ العميل ألغى الرحلة #" + cancelledMine.ID);
+  const activeTrip = filtered.find(o => String(o.DriverUser || "").toLowerCase() === me && ["assigned", "arrived", "in_progress"].includes(o.Status)) || null;
+  activeChatOrderId = activeTrip ? activeTrip.ID : (filtered[0] ? filtered[0].ID : "");
+  document.getElementById("chat-order-badge").textContent = activeChatOrderId ? `الطلب #${activeChatOrderId}` : "لا توجد رحلة نشطة";
+
+  if (activeTrip && Array.isArray(activeTrip.Chat)) {
+    renderDriverChatBox(activeTrip.Chat);
   }
 
-  activeOrder = null;
-  document.getElementById("active-trip-card").style.display = "none";
-  document.getElementById("incoming-card").style.display = "block";
+  box.innerHTML = filtered.map(o => {
+    const isAssignedToMe = String(o.DriverUser || "").toLowerCase() === me;
+    const isOpen = o.Status === "pending_offers";
+    const isDel = isOrderDelivery(o);
+    const isAdv = isOrderAdvertiser(o);
+    const myBid = (o.Bids || []).find(b => String(b.driverUser || "").toLowerCase() === me);
+    const cardCls = isAssignedToMe ? "active-trip" : (isAdv ? "merchant-adv" : "");
+    const typeBadge = isDel
+      ? `<span class="pill ${isAdv ? "pill-adv" : "pill-info"}">${isAdv ? "⭐ تاجر معلن • توصيل" : "🍽️ توصيل محل/مطعم"}</span>`
+      : `<span class="pill pill-info">🛺 مشوار راكب</span>`;
 
-  const pending = orders.filter(o => o.Status === "pending_offers").reverse();
-  const offers = pending.filter(o => o.Mode === "direct");
-  const bidding = pending.filter(o => o.Mode !== "direct");
-  const list = offers.concat(bidding);
-  const listEl = document.getElementById("incoming-orders-list");
-  if (!list.length) {
-    lastOpenSig = "";
-    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:14px;">لا توجد طلبات حالياً لمركبة (${esc(currentDriver.vehicle)}).</div>`;
-    return;
-  }
-
-  const newest = list[0];
-  if (newest && String(newest.ID) !== lastSpokenOrderId) {
-    lastSpokenOrderId = String(newest.ID);
-    notifyNewOrder(newest);   /* نغمة + «طلب جديد» + من/إلى زي ما العميل قالهم */
-  }
-
-  /* منعيدش رسم القايمة لو مفيش تغيير، عشان اللي السائق بيكتبه في خانة السعر ميتمسحش */
-  const sig = JSON.stringify(list.map(o => [o.ID, o.Mode, o.OfferUser ? 1 : 0, o.Bids[0] ? o.Bids[0].offerPrice : "", o.Bids[0] ? o.Bids[0].note : ""]));
-  if (sig === lastOpenSig) return;
-  lastOpenSig = sig;
-
-  listEl.innerHTML = list.map(o => {
-    const pickupH = placeHtml(o.Pickup, o.PickupVoiceAudio, o.PickupLat, o.PickupLng);
-    const dropH = placeHtml(o.Dropoff, o.DropoffVoiceAudio, o.DropLat, o.DropLng, true);
-    if (o.Mode === "direct") {
-      const forMe = !!o.OfferUser;
-      return `
-      <div class="order-rect offer-card">
-        <div class="offer-top">
-          <span>${forMe ? "📨 طلب مباشر ليك!" : "📢 طلب متاح لأي سواق"}</span>
-          ${forMe ? `<span><span class="offer-timer" data-until="${Date.now() + (o.OfferLeft || 0) * 1000}">${esc(o.OfferLeft)}</span> ث</span>` : ""}
-        </div>
-        <div style="color:#cbd5e1;font-size:.85rem;">${esc(o.Vehicle)} ${o.Lessons === 'نعم' ? '• 🎒 دروس' : ''} • 👤 ${esc(o.ClientName || "عميل")}</div>
-        <div class="offer-fare">💰 الأجرة: ${esc(o.Price)}</div>
-        <div class="order-route">🟢 من: ${pickupH}<br>🏁 إلى: ${dropH}</div>
-        <div class="offer-actions">
-          <button type="button" class="offer-accept" data-id="${esc(o.ID)}" onclick="acceptDirect(this.dataset.id)">✅ قبول</button>
-          ${forMe ? `<button type="button" class="offer-reject" data-id="${esc(o.ID)}" onclick="rejectDirect(this.dataset.id)">❌ رفض</button>` : ""}
-        </div>
-      </div>`;
-    }
-    const baseNum = parseInt(String(o.Price || "20").replace(/[^0-9]/g, ""), 10) || 20;
-    const myBid = Array.isArray(o.Bids) && o.Bids.length ? o.Bids[0] : null;
     return `
-      <div class="order-rect">
-        <div class="order-rect-head">
-          <span style="font-weight:900;color:var(--brand);">#${esc(o.ID)} • ${esc(o.Vehicle)} ${o.Lessons === 'نعم' ? '• 🎒 دروس' : ''}</span>
-          <button type="button" class="speak-btn" data-id="${esc(o.ID)}" onclick="speakOrderById(this.dataset.id)">🔊 اسمع الطلب</button>
+      <div class="order-card ${cardCls}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div>
+            <strong>#${esc(o.ID)}</strong> • ${typeBadge} • <strong>${esc(o.Vehicle)}</strong>
+            ${o.Lessons === 'نعم' ? '<span class="pill pill-ok">🎒 توصيل دروس</span>' : ''}
+          </div>
+          <span class="pill ${isAssignedToMe ? 'pill-ok' : 'pill-warn'}">${esc(translateStatus(o.Status))}</span>
         </div>
-        <div class="order-route">🟢 من: ${pickupH}<br>🏁 إلى: ${dropH}</div>
-        <div style="font-size:.82rem;color:#cbd5e1;">
-          👤 العميل: ${esc(o.ClientName || "عميل")} • الاسترشادي: <strong style="color:#6ee7b7;">${esc(o.Price)}</strong>
+
+        ${renderDeliveryBoxHtml(o)}
+
+        <div style="margin-top:8px;font-size:.88rem;font-weight:700;">
+          🟢 الاستلام: ${esc(placeText(o.Pickup, o.PickupVoiceAudio, o.PickupLat))}
+          <br/>
+          🏁 التسليم: ${esc(placeText(o.Dropoff, o.DropoffVoiceAudio, o.DropLat, true))}
         </div>
-        ${myBid ? `<div style="margin-top:6px;color:#38bdf8;font-size:.83rem;font-weight:800;">✔ عرضك المرسل: ${esc(myBid.offerPrice)} ج (${esc(myBid.note || '')}) — بانتظار قرار العميل</div>` : ''}
-        <div class="bid-row">
-          <input type="number" id="bid-price-${esc(o.ID)}" value="${myBid ? esc(myBid.offerPrice) : baseNum}" min="5" placeholder="السعر (ج)" />
-          <input type="text" id="bid-note-${esc(o.ID)}" value="${myBid ? esc(myBid.note || '') : ''}" maxlength="80" placeholder="ملاحظة قصيرة (مثال: 3 دقائق وأكون عندك)" />
-          <button type="button" class="btn btn-brand" data-id="${esc(o.ID)}" onclick="submitDriverBid(this.dataset.id)">💰 ${myBid ? 'تحديث السعر والملاحظة' : 'تقديم عرض السعر'}</button>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          ${voiceBtn(o.PickupVoiceAudio, "اسمع الاستلام")}
+          ${voiceBtn(o.DropoffVoiceAudio, "اسمع التسليم")}
         </div>
+
+        <div style="font-size:.8rem;color:#475569;margin-top:6px;">
+          العميل: ${esc(o.CustomerName || '—')} • الدفع: ${esc(o.Payment || 'نقدي')} • الاسترشادي: <strong>${esc(o.Price || '—')}</strong>
+        </div>
+
+        ${isOpen ? `
+          <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+            ${myBid ? `<div class="pill pill-ok" style="margin-bottom:6px;">✔ عرضك المقدم حالياً: ${esc(myBid.offerPrice)} ج (${esc(myBid.note || '')})</div>` : ''}
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="number" id="bid-price-${esc(o.ID)}" placeholder="سعرك (ج)" value="${myBid ? esc(myBid.offerPrice) : ''}" style="width:115px;margin:0;" />
+              <input type="text" id="bid-note-${esc(o.ID)}" placeholder="ملاحظة (مثلاً: دقيقتين وأكون عندك)" value="${myBid ? esc(myBid.note || '') : ''}" style="flex:1;min-width:150px;margin:0;" />
+              <button type="button" class="btn-primary" data-id="${esc(o.ID)}" onclick="sendDriverBid(this.dataset.id)">💰 ${myBid ? 'تحديث العرض' : 'تقديم عرض'}</button>
+            </div>
+          </div>
+        ` : ''}
+
+        ${isAssignedToMe && o.Status === "assigned" ? `
+          <div style="margin-top:10px;">
+            <button type="button" class="big-step arr" data-id="${esc(o.ID)}" onclick="advanceTripStage(this.dataset.id, 'arrived')">📍 وصلت مكان الاستلام</button>
+            <button type="button" class="big-step rel" data-id="${esc(o.ID)}" onclick="releaseOrder(this.dataset.id)">↩ أعتذر عن الطلب</button>
+          </div>
+        ` : ''}
+
+        ${isAssignedToMe && o.Status === "arrived" ? `
+          <div style="margin-top:10px;">
+            <button type="button" class="big-step go" data-id="${esc(o.ID)}" onclick="advanceTripStage(this.dataset.id, 'in_progress')">🚀 بدأت التوصيل / الرحلة</button>
+            <button type="button" class="big-step rel" data-id="${esc(o.ID)}" onclick="releaseOrder(this.dataset.id)">↩ أعتذر عن الطلب</button>
+          </div>
+        ` : ''}
+
+        ${isAssignedToMe && o.Status === "in_progress" ? `
+          <div style="margin-top:10px;">
+            <button type="button" class="big-step end" data-id="${esc(o.ID)}" onclick="advanceTripStage(this.dataset.id, 'completed')">🏁 تم التسليم / إنهاء الرحلة</button>
+          </div>
+        ` : ''}
       </div>
     `;
   }).join("");
-  prefetchVoices(listEl);
+  prefetchVoices(box);
 }
 
-async function acceptDirect(orderId) {
+async function releaseOrder(orderId) {
+  if (!currentDriver || !confirm("متأكد إنك عايز تعتذر عن الطلب؟ هيرجع يتعرض لباقي السواقين.")) return;
   try {
-    const data = await apiPost("accept_direct", { token: driverToken, orderId });
-    if (!data.ok) {
-      alert(data.error || "تعذر قبول الطلب");
-      if (data.code === "auth" || data.code === "frozen") { forceLogout(data.error); return; }
-    } else {
-      speakArabic("تم القبول");
-    }
-  } catch (e) { alert(netMsg(e)); return; }
-  lastOpenSig = "";
-  fetchOrders(false);
+    const d = await apiPost("release_order", { orderId, username: currentDriver.user, token: driverToken });
+    if (!d.ok) alert(d.error || "تعذر الاعتذار");
+  } catch (e) { alert(netMsg(e)); }
+  refreshOrders();
 }
 
-async function rejectDirect(orderId) {
+async function sendDriverBid(orderId) {
+  if (!currentDriver) return;
+  const priceVal = document.getElementById("bid-price-" + orderId).value.trim();
+  const noteVal = document.getElementById("bid-note-" + orderId).value.trim();
+  if (!priceVal || Number(priceVal) <= 0) { alert("اكتب قيمة العرض بالجنيه."); return; }
+
   try {
-    const data = await apiPost("reject_direct", { token: driverToken, orderId });
-    if (!data.ok) alert(data.error || "تعذر رفض الطلب");
-  } catch (e) { alert(netMsg(e)); return; }
-  lastOpenSig = "";
-  fetchOrders(false);
+    const data = await apiPost("submit_bid", {
+      orderId, username: currentDriver.user, token: driverToken,
+      driverName: currentDriver.name, offerPrice: Number(priceVal), note: noteVal || "جاهز للتحرك فوراً"
+    });
+    if (!data.ok) { alert(data.error || "تعذر إرسال العرض"); return; }
+    alert("✅ تم إرسال عرضك للعميل بنجاح.");
+    refreshOrders();
+  } catch (e) { alert(netMsg(e)); }
 }
 
-setInterval(() => {
-  document.querySelectorAll(".offer-timer").forEach(el => {
-    el.textContent = Math.max(0, Math.ceil((Number(el.dataset.until) - Date.now()) / 1000));
-  });
-}, 1000);
-
-function speakOrderById(id) {
-  const o = (window.__ordersById || {})[id];
-  if (o) speakOrderObj(o);
+async function advanceTripStage(orderId, nextStatus) {
+  if (!currentDriver) return;
+  try {
+    const data = await apiPost("update_order_status", {
+      orderId, username: currentDriver.user, token: driverToken, status: nextStatus
+    });
+    if (!data.ok) { alert(data.error || "تعذر تحديث حالة الرحلة"); return; }
+    refreshOrders();
+  } catch (e) { alert(netMsg(e)); }
 }
 
-async function submitDriverBid(orderId) {
-  const inp = document.getElementById("bid-price-" + orderId);
-  const noteInp = document.getElementById("bid-note-" + orderId);
-  const offerPrice = Math.round(Number(inp ? inp.value : 0));
-  const customNote = (noteInp ? noteInp.value.trim() : "") || `${currentDriver.vehicle} • لوحة ${currentDriver.plate} • ⭐ ${currentDriver.rating || '4.9'}`;
-
-  if (!offerPrice || offerPrice < 1 || offerPrice > 5000) {
-    alert("اكتب السعر المناسب بالأرقام (من 1 لـ 5000 ج).");
+function renderDriverChatBox(chatArr) {
+  const box = document.getElementById("drv-chat-box");
+  if (!box) return;
+  if (!chatArr.length) {
+    box.innerHTML = `<div class="msg msg-other">لا توجد رسائل بعد في هذا الطلب.</div>`;
     return;
   }
-
-  try {
-    const data = await apiPost("submit_bid", { token: driverToken, orderId, offerPrice, note: customNote });
-    if (!data.ok) {
-      alert(data.error || "تعذر إرسال العرض");
-      if (data.code === "auth" || data.code === "frozen") forceLogout(data.error);
-      else { lastOpenSig = ""; fetchOrders(false); }
-      return;
-    }
-  } catch (e) { alert(netMsg(e)); return; }
-
-  lastOpenSig = "";
-  speakArabic("تم الإرسال");
-  fetchOrders(false);
+  box.innerHTML = chatArr.map(m => `
+    <div class="msg ${m.from === 'driver' ? 'msg-me' : 'msg-other'}">
+      ${m.text ? `<div>${esc(m.text)}</div>` : ''}
+      ${voiceBtn(m.audio)}
+      <div style="font-size:.66rem;color:#64748b;margin-top:2px;">${esc(m.time || '')}</div>
+    </div>
+  `).join("");
+  box.scrollTop = box.scrollHeight;
+  prefetchVoices(box);
 }
 
-function renderActiveTrip(o) {
-  const card = document.getElementById("active-trip-card");
-  card.style.display = "block";
-  showOrderOnMap(o);
-  document.getElementById("release-btn").style.display = ["assigned", "arrived"].includes(o.Status) ? "block" : "none";
-  /* العميل سأل عن تغيير الطريق: تنبيه عالي + ٣ ردود بضغطة */
-  const rqBox = document.getElementById("route-q-box");
-  rqBox.style.display = o.RouteQ ? "block" : "none";
-  const lastQ = (o.Chat || []).filter(c => c.k === "rq").pop();
-  if (o.RouteQ && lastQ && window.__rqTs !== lastQ.ts) { window.__rqTs = lastQ.ts; playAlarm(); speakArabic("العميل بيسأل عن الطريق"); }
-  document.getElementById("cur-order-id").textContent = `#${o.ID}`;
-  document.getElementById("call-client-btn").href = "tel:" + safeTel(o.CustomerPhone);
-  document.getElementById("cur-order-details").innerHTML = `
-    <div><strong>👤 العميل:</strong> ${esc(o.ClientName || "عميل")} • <strong>📞 الهاتف:</strong> <a href="tel:${safeTel(o.CustomerPhone)}" style="color:#38bdf8;">${esc(o.CustomerPhone || "—")}</a></div>
-    <div><strong>🟢 الانطلاق:</strong> ${placeHtml(o.Pickup, o.PickupVoiceAudio, o.PickupLat, o.PickupLng)}</div>
-    <div><strong>🏁 الوجهة:</strong> ${placeHtml(o.Dropoff, o.DropoffVoiceAudio, o.DropLat, o.DropLng, true)}</div>
-    <div><strong>💰 الأجرة المتفق عليها:</strong> <span style="color:#6ee7b7;font-weight:900;">${esc(o.Price)}</span> (${esc(o.Payment || 'نقدي')})</div>
-    <div style="color:#fde68a;margin-top:4px;"><strong>المرحلة الحالية:</strong> ${esc(translateStatusAr(o.Status))}</div>
-  `;
-
-  const st = String(o.Status || "");
-  /* أربع بطاقات: اللي خلصت ✓ باهتة، واللي ليها الدور بتنبض وتتضغط، والباقي مقفول */
-  const rank = { assigned: 1, arrived: 2, in_progress: 3, completed: 4 }[String(o.Status)] || 1;
-  ["ico-accept", "ico-arrived", "ico-moving", "ico-finish"].forEach((id, i) => {
-    const b = document.getElementById(id), n = i + 1;
-    b.classList.toggle("done", n <= rank);
-    b.classList.toggle("next", n === rank + 1);
-    b.classList.toggle("locked", n > rank + 1);
-    b.disabled = n !== rank + 1;
-  });
-
-  if (Array.isArray(o.Chat) && o.Chat.length) {
-    const box = document.getElementById("driver-chat-box");
-    if (box.dataset.n !== String(o.Chat.length)) {   /* إعادة الرسم بس لو فيه رسالة جديدة */
-      box.dataset.n = String(o.Chat.length);
-      box.innerHTML = o.Chat.map(m => `
-        <div class="msg ${m.from === 'driver' ? 'msg-drv' : 'msg-cli'}">
-          ${m.text ? `<div>${esc(m.text)}</div>` : ''}
-          ${voiceBtn(m.audio)}
-          <div style="font-size:.66rem;opacity:.75;margin-top:2px;">${esc(m.time || '')}</div>
-        </div>
-      `).join("");
-      box.scrollTop = box.scrollHeight;
-      prefetchVoices(box);
-    }
-  }
-
-  setTimeout(() => map?.invalidateSize(), 200);
-}
-
-async function sendDriverTextChat() {
-  if (!activeOrder) return;
+function sendDriverChat() {
   const inp = document.getElementById("drv-chat-input");
   const txt = inp.value.trim();
   if (!txt) return;
   inp.value = "";
+  pushDriverChat(txt, "");
+}
+
+async function pushDriverChat(text, audio) {
+  if (!activeChatOrderId) { alert("لا يوجد طلب نشط لإرسال رسالة عليه."); return; }
   try {
-    const data = await apiPost("send_chat", { token: driverToken, orderId: activeOrder.ID, text: txt, audio: "" });
+    const data = await apiPost("send_driver_chat", {
+      orderId: activeChatOrderId, username: currentDriver.user, token: driverToken, text, audio
+    });
     if (!data.ok) alert(data.error || "تعذر إرسال الرسالة");
   } catch (e) { alert(netMsg(e)); }
-  fetchOrders(false);
+  refreshOrders();
 }
 
-async function updateTripStage(stageCode) {
-  if (!activeOrder) return;
-  try {
-    const data = await apiPost("update_status", { token: driverToken, orderId: activeOrder.ID, status: stageCode });
-    if (!data.ok) { alert(data.error || "تعذر تحديث الحالة"); fetchOrders(false); return; }
-  } catch (e) { alert(netMsg(e)); return; }
-
-  refreshMyLocation(translateStatusAr(stageCode));
-  speakArabic(STAGE_SPEAK[stageCode] || "");
-  fetchOrders(false);
-}
-
-let fabCtl = null;
-async function toggleDriverFabMic() {
-  const btn = document.getElementById("fab-mic-btn");
-  const fb = document.getElementById("voice-feedback");
-  if (fabCtl) { fabCtl.stop(); return; }
+let drvVoiceCtl = null;
+async function toggleDriverVoice() {
+  const btn = document.getElementById("drv-voice-btn");
+  const st = document.getElementById("drv-voice-status");
+  if (drvVoiceCtl) { drvVoiceCtl.stop(); return; }
   try {
     btn.classList.add("recording");
-    btn.textContent = "⏹";
-    if (fb) fb.textContent = "🔴 جاري تسجيل صوتك... اضغط مرة أخرى للإرسال";
-    fabCtl = await startVoiceRecording();
-    fabCtl.done.then(async data => {
-      fabCtl = null;
+    btn.textContent = "⏹ إيقاف وإرسال";
+    st.textContent = "جاري تسجيل الفويس نوت...";
+    drvVoiceCtl = await startVoiceRecording();
+    drvVoiceCtl.done.then(async data => {
+      drvVoiceCtl = null;
       btn.classList.remove("recording");
-      btn.textContent = "🎤";
-      if (!data) { if (fb) fb.textContent = "التسجيل فاضي — جرّب تاني."; return; }
-      if (!activeOrder) { if (fb) fb.textContent = "الفويس نوت متاح أثناء رحلة نشطة فقط."; return; }
-      try {
-        const res = await apiPost("send_chat", {
-          token: driverToken, orderId: activeOrder.ID,
-          text: `🎤 رسالة صوتية من السائق (${currentDriver.name}):`, audio: data
-        });
-        if (!res.ok) { if (fb) fb.textContent = "⚠ " + (res.error || "تعذر إرسال الفويس نوت"); return; }
-      } catch (e) { if (fb) fb.textContent = "⚠ " + netMsg(e); return; }
-      if (fb) fb.textContent = "✅ تم إرسال الفويس نوت للعميل فوراً!";
-      speakArabic("تم الإرسال");
-      fetchOrders(false);
+      btn.textContent = "🎤 فويس نوت";
+      if (!data) { st.textContent = "التسجيل فاضي."; return; }
+      st.textContent = "جاري الإرسال...";
+      await pushDriverChat("🎤 رسالة صوتية من السائق:", data);
+      st.textContent = "تم إرسال الفويس نوت.";
     });
-  } catch (e) {
-    fabCtl = null;
+  } catch (err) {
+    drvVoiceCtl = null;
     btn.classList.remove("recording");
-    btn.textContent = "🎤";
-    alert("من فضلك اسمح للمتصفح باستخدام الميكروفون.");
+    btn.textContent = "🎤 فويس نوت";
+    st.textContent = "تعذر الوصول للميكروفون.";
   }
 }
 
-loadDriverNewsTicker();
-setInterval(loadDriverNewsTicker, 30000);
-tryRestoreSession();
+restoreSession();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && currentDriver) refreshOrders(); });
 
-/* ===== تثبيت التطبيق (PWA) ===== */
-let deferredDriverPrompt = null;
+let deferredInstallPrompt = null;
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
-  deferredDriverPrompt = e;
-  const btn = document.getElementById("driverPwaInstallBtn");
-  if (btn) btn.style.display = "inline-flex";
+  deferredInstallPrompt = e;
+  const installBtn = document.getElementById("pwaInstallBtn");
+  if (installBtn) installBtn.style.display = "inline-flex";
 });
-async function installDriverPwa() {
-  if (!deferredDriverPrompt) return;
-  deferredDriverPrompt.prompt();
-  await deferredDriverPrompt.userChoice;
-  deferredDriverPrompt = null;
-  const btn = document.getElementById("driverPwaInstallBtn");
-  if (btn) btn.style.display = "none";
+async function installPwaApp() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  const installBtn = document.getElementById("pwaInstallBtn");
+  if (installBtn) installBtn.style.display = "none";
 }
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((err) => { console.error("Driver SW registration failed:", err); });
+    navigator.serviceWorker.register("./sw.js").catch((err) => { console.error("SW registration failed:", err); });
   });
 }
 </script>
-<div class="rel-modal" id="release-modal">
-  <div class="rel-box">
-    <h3>🚫 اعتذار عن الرحلة</h3>
-    <p>الطلب هيرجع لسواقين تانيين. الاعتذار بيتسجّل، وكتر الاعتذارات بتأثر على حسابك. اختار السبب:</p>
-    <button type="button" data-r="far" onclick="doRelease(this.dataset.r)">📍 المكان بعيد</button>
-    <button type="button" data-r="emergency" onclick="doRelease(this.dataset.r)">🆘 ظرف طارئ</button>
-    <button type="button" data-r="vehicle" onclick="doRelease(this.dataset.r)">🔧 عطل في المركبة</button>
-    <button type="button" data-r="customer" onclick="doRelease(this.dataset.r)">🙍 مشكلة مع العميل</button>
-    <button type="button" data-r="other" onclick="doRelease(this.dataset.r)">سبب آخر</button>
-    <button type="button" class="cancel" onclick="closeRelease()">رجوع — هكمّل الرحلة</button>
-  </div>
-</div>
 </body>
 </html>
