@@ -181,6 +181,14 @@
   .rel-box button { width: 100%; padding: 15px; margin-bottom: 8px; border: 0; border-radius: 12px; font-size: 1.05rem; font-weight: 900; cursor: pointer; font-family: inherit; background: #fbbf24; color: #0f172a; }
   .rel-box button.cancel { background: #334155; color: #fff; }
   .legal-foot { text-align: center; font-size: .76rem; margin-top: 12px; } .legal-foot a { color: #94a3b8; }
+
+  .earn-strip { background: #052e16; border: 2px solid #22c55e; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; color: #bbf7d0; font-size: .95rem; }
+  .earn-strip button { background: #fbbf24; color: #0f172a; border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 900; cursor: pointer; font-family: inherit; }
+  .qr-modal { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+  .qr-modal.open { display: flex; }
+  .qr-box { background: #fff; color: #0f172a; border-radius: 18px; padding: 16px; width: 100%; max-width: 360px; text-align: center; }
+  .qr-box img { width: 100%; image-rendering: pixelated; } .qr-box .nm { font-weight: 900; font-size: 1.1rem; } .qr-box .hint { font-size: .8rem; color: #475569; margin: 6px 0; word-break: break-all; }
+  .qr-box button { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: #0f172a; color: #fff; font-weight: 900; cursor: pointer; font-family: inherit; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -220,6 +228,7 @@
 
     <button type="button" id="push-btn" class="push-btn" style="display:none;" onclick="initPush(true)">🔔 فعّل تنبيه الطلبات</button>
     <div id="gps-status" class="gps-status"></div>
+    <div class="earn-strip"><span id="earn-text">💰 دخلك النهاردة: —</span><button type="button" onclick="showDriverQr()">🔳 QR بتاعي</button></div>
     <div id="notice-box" class="notice-box" style="display:none;">
       <div class="nt-title">⚠ تنبيه من الإدارة</div>
       <div class="nt-text" id="notice-text"></div>
@@ -308,6 +317,7 @@
 </button>
 
 <script src="push-config.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
@@ -538,6 +548,7 @@ function startDriverSession(found) {
   initPush(false);
   requestWake();
   startGeo();
+  loadEarnings(); clearInterval(window._earnTimer); window._earnTimer = setInterval(loadEarnings, 60000);
   fetchOrders(true);
   clearInterval(pollTimer);
   pollTimer = setInterval(() => fetchOrders(false), 4000);
@@ -545,6 +556,7 @@ function startDriverSession(found) {
 
 function forceLogout(msg) {
   clearInterval(pollTimer);
+  clearInterval(window._earnTimer);
   stopGeo();
   driverToken = ""; currentDriver = null; activeOrder = null; lastOpenSig = ""; lastActiveId = "";
   try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
@@ -748,6 +760,23 @@ async function doRelease(reason) {
   activeOrder = null; lastActiveId = ""; lastOpenSig = "";
   speakArabic("تم الاعتذار");
   fetchOrders(false);
+}
+async function loadEarnings() {
+  if (!driverToken) return;
+  try {
+    const e = await apiPost("driver_earnings", { token: driverToken });
+    if (e.ok) document.getElementById("earn-text").innerHTML = `💰 النهاردة: <b>${e.today.trips}</b> رحلة • <b>${e.today.fares} ج</b> &nbsp;|&nbsp; الأسبوع: <b>${e.week.fares} ج</b> (${e.week.trips})`;
+  } catch (err) {}
+}
+function showDriverQr() {
+  if (!currentDriver) return;
+  if (typeof qrcode === "undefined") { alert("جاري تحميل المكتبة — جرّب بعد ثواني."); return; }
+  const url = new URL("index.html", location.href).href.split("?")[0] + "?d=" + encodeURIComponent(currentDriver.user);
+  const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+  document.getElementById("qr-img").src = qr.createDataURL(8, 3);
+  document.getElementById("qr-name").textContent = `${currentDriver.name}${currentDriver.plate ? " • لوحة " + currentDriver.plate : ""}`;
+  document.getElementById("qr-link").textContent = url;
+  document.getElementById("qr-modal").classList.add("open");
 }
 async function routeReply(reason) {
   if (!activeOrder) return;
@@ -1051,6 +1080,7 @@ function renderActiveTrip(o) {
     <div><strong>🟢 الانطلاق:</strong> ${placeHtml(o.Pickup, o.PickupVoiceAudio, o.PickupLat, o.PickupLng)}</div>
     <div><strong>🏁 الوجهة:</strong> ${placeHtml(o.Dropoff, o.DropoffVoiceAudio, o.DropLat, o.DropLng, true)}</div>
     <div><strong>💰 الأجرة المتفق عليها:</strong> <span style="color:#6ee7b7;font-weight:900;">${esc(o.Price)}</span> (${esc(o.Payment || 'نقدي')})</div>
+    ${o.Discount > 0 ? `<div style="background:#052e16;border:1px solid #22c55e;border-radius:10px;padding:6px 10px;margin-top:4px;color:#bbf7d0;">🎁 خصم <b>${esc(o.Discount)} ج</b> من الإدارة — العميل هيدفعلك <b>${esc(o.PayNow)} ج</b> والإدارة بتعوّضك الباقي</div>` : ""}
     <div style="color:#fde68a;margin-top:4px;"><strong>المرحلة الحالية:</strong> ${esc(translateStatusAr(o.Status))}</div>
   `;
 
@@ -1106,6 +1136,7 @@ async function updateTripStage(stageCode) {
 
   refreshMyLocation(translateStatusAr(stageCode));
   speakArabic(STAGE_SPEAK[stageCode] || "");
+  if (stageCode === "completed") setTimeout(loadEarnings, 1500);
   fetchOrders(false);
 }
 
@@ -1180,6 +1211,16 @@ if ("serviceWorker" in navigator) {
     <button type="button" data-r="customer" onclick="doRelease(this.dataset.r)">🙍 مشكلة مع العميل</button>
     <button type="button" data-r="other" onclick="doRelease(this.dataset.r)">سبب آخر</button>
     <button type="button" class="cancel" onclick="closeRelease()">رجوع — هكمّل الرحلة</button>
+  </div>
+</div>
+<div class="qr-modal" id="qr-modal">
+  <div class="qr-box">
+    <div class="nm" id="qr-name"></div>
+    <img id="qr-img" alt="QR" />
+    <div class="hint">اطبعه وحطه على التوكتوك — العميل يمسحه ويطلبك على طول ويحفظك سواقه المفضل</div>
+    <div class="hint" id="qr-link"></div>
+    <button type="button" onclick="window.print()">🖨 اطبع</button>
+    <button type="button" style="background:#e2e8f0;color:#0f172a;" onclick="document.getElementById('qr-modal').classList.remove('open')">إغلاق</button>
   </div>
 </div>
 </body>

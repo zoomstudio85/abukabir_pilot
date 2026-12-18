@@ -146,7 +146,29 @@
   .rt-rev { border-top: 1px solid var(--border); padding: 6px 0; font-size: .82rem; }
   .rt-rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
   .rt-rules-grid label { font-size: .74rem; color: var(--muted); display: block; margin-bottom: 2px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+  .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+  .kpi b { display: block; font-size: 1.35rem; color: var(--brand); } .kpi span { font-size: .74rem; color: var(--muted); }
+  .dash-chart { display: flex; align-items: flex-end; gap: 2px; height: 150px; background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 8px 6px 2px; }
+  .dc-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; min-width: 0; }
+  .dc-bar { background: #334155; border-radius: 3px 3px 0 0; display: flex; align-items: flex-end; } .dc-bar i { display: block; width: 100%; background: #22c55e; border-radius: 3px 3px 0 0; }
+  .dc-col span { font-size: .55rem; color: var(--muted); text-align: center; height: 14px; overflow: hidden; }
+  .hr-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin-top: 6px; }
+  .hr-cell { background: #0f172a; border: 1px solid var(--border); border-radius: 6px; text-align: center; font-size: .66rem; padding: 3px 0; color: var(--muted); }
+  .hr-cell.peak { background: #92400e; border-color: #f59e0b; color: #fff; font-weight: 800; }
+  .bk-row { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0 12px; }
+  .bk-cell { width: 34px; height: 34px; border-radius: 7px; font-size: .68rem; display: flex; align-items: center; justify-content: center; font-weight: 800; border: 1px solid transparent; cursor: default; }
+  .bk-cell.free { background: rgba(34,197,94,.22); border-color: #22c55e; } .bk-cell.part { background: rgba(245,158,11,.25); border-color: #f59e0b; } .bk-cell.full { background: rgba(239,68,68,.3); border-color: #ef4444; }
+  .bk-mon { width: 100%; font-size: .72rem; color: var(--muted); margin-top: 4px; }
+  .pk-row { display: grid; grid-template-columns: 1.4fr 1fr .8fr 2fr; gap: 6px; margin-bottom: 6px; }
+  .qr-modal { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+  .qr-modal.open { display: flex; }
+  .qr-box { background: #fff; color: #0f172a; border-radius: 18px; padding: 16px; width: 100%; max-width: 360px; text-align: center; }
+  .qr-box img { width: 100%; image-rendering: pixelated; } .qr-box .nm { font-weight: 900; } .qr-box .hint { font-size: .78rem; color: #475569; margin: 6px 0; word-break: break-all; }
+  .qr-box button { width: 100%; padding: 11px; border: 0; border-radius: 10px; background: #0f172a; color: #fff; font-weight: 800; cursor: pointer; margin-top: 6px; font-family: inherit; }
 </style>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
 </head>
 <body>
 
@@ -202,6 +224,8 @@
     <button class="tab-btn" onclick="openPanel('p-pricing', this)">💰 التحكم في التسعيرة</button>
     <button class="tab-btn" onclick="openPanel('p-orders', this)">📋 الطلبات الواردة والعروض</button>
     <button class="tab-btn" onclick="openPanel('p-ads', this)">📢 البانر الإعلاني والراعي</button>
+    <button class="tab-btn" onclick="openPanel('p-dash', this); loadDashboard()">📊 لوحة الأرقام</button>
+    <button class="tab-btn" onclick="openPanel('p-booking', this); loadBooking()">📅 حجز المساحات</button>
     <button class="tab-btn" onclick="openPanel('p-maint', this); loadMaint()">🛠 الصيانة</button>
     <button class="tab-btn" onclick="openPanel('p-ratings', this); loadRatings()">⭐ تقييمات السائقين</button>
     <button class="tab-btn" onclick="openPanel('p-adreq', this)">📥 طلبات الإعلان <span id="adreq-badge" class="adreq-badge" style="display:none;"></span></button>
@@ -463,6 +487,58 @@
   </div>
 
   <!-- إدارة البانر الإعلاني والراعي -->
+  <div id="p-dash" class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <h3 style="margin:0;color:var(--brand);">📊 لوحة الأرقام والإيراد</h3>
+      <div><select id="dash-days" onchange="loadDashboard()" style="width:auto;"><option value="7">آخر ٧ أيام</option><option value="30" selected>آخر ٣٠ يوم</option><option value="90">آخر ٩٠ يوم</option></select>
+      <button class="btn btn-sm btn-ghost" onclick="loadDashboard()">🔄</button></div>
+    </div>
+    <div class="kpi-grid" id="dash-kpis"></div>
+    <h4>📈 الطلبات يومياً <span style="font-size:.74rem;color:var(--muted);">(الرمادي = كل الطلبات، الأخضر = المكتمل)</span></h4>
+    <div class="dash-chart" id="dash-chart"></div>
+    <h4>🕐 أوقات الذروة (حسب ساعة الطلب)</h4>
+    <div id="dash-peaks" style="font-size:.86rem;"></div>
+    <div class="hr-grid" id="dash-hours"></div>
+    <h4>💼 حساب السواقين (العمولة والتسوية)</h4>
+    <div style="overflow-x:auto;"><table class="tbl" style="width:100%;"><thead><tr><th>السواق</th><th>رحلات</th><th>قيمة المشاوير</th><th>العمولة</th><th>خصم ولاء (ليه)</th><th>دفع</th><th>الرصيد</th><th></th></tr></thead><tbody id="dash-drivers"></tbody></table></div>
+    <div style="font-size:.76rem;color:var(--muted);margin-top:6px;">الرصيد = العمولة − خصومات الولاء اللي الإدارة بتعوّضها للسواق − اللي دفعه. موجب = عليه للإدارة، سالب = ليه عند الإدارة.</div>
+    <details style="margin-top:14px;background:#0f172a;border:1px solid var(--border);border-radius:12px;padding:10px;">
+      <summary style="cursor:pointer;font-weight:800;">⚙️ العمولة وقواعد الولاء والإحالة</summary>
+      <div class="rt-rules-grid" style="margin-top:10px;">
+        <div><label>عمولة المنصة % من كل رحلة</label><input type="number" step="0.5" id="fn-pct" /></div>
+        <div><label>الولاء شغال؟</label><select id="lo-enabled"><option value="1">أيوه</option><option value="0">لأ</option></select></div>
+        <div><label>مكافأة الإحالة (ج لكل واحد)</label><input type="number" id="lo-bonus" /></div>
+        <div><label>كل كام رحلة = هدية</label><input type="number" id="lo-stamps" /></div>
+        <div><label>قيمة الهدية (ج)</label><input type="number" id="lo-reward" /></div>
+        <div><label>أقصى خصم من سعر الرحلة %</label><input type="number" id="lo-pct" /></div>
+      </div>
+      <button class="btn btn-sm" style="margin-top:10px;" onclick="saveFinanceLoyalty()">💾 حفظ</button>
+      <span id="fn-msg" style="font-size:.8rem;margin-right:8px;color:var(--ok);"></span>
+    </details>
+  </div>
+
+  <div id="p-booking" class="panel">
+    <h3 style="margin:0 0 6px;color:var(--brand);">📅 حجز المساحات الإعلانية</h3>
+    <div style="font-size:.82rem;color:var(--muted);margin-bottom:8px;">كل خانة = يوم. 🟩 فاضي • 🟧 فيه إعلانات وفيه مكان • 🟥 ممتلئ (وصل للحد الأقصى). حط مؤشر الماوس (أو اضغط) على الخانة تشوف مين فيها.</div>
+    <div id="bk-grid"></div>
+    <div class="rt-card">
+      <strong>⚙️ السعة (أقصى عدد إعلانات في اليوم)</strong>
+      <div class="rt-rules-grid" style="margin-top:8px;">
+        <div><label>البانر الدوار في الرئيسية</label><input type="number" id="bk-cap-home" /></div>
+        <div><label>راعي شاشة الرحلة</label><input type="number" id="bk-cap-trip" /></div>
+      </div>
+      <button class="btn btn-sm" style="margin-top:8px;" onclick="saveCapacity()">💾 حفظ السعة</button>
+      <span id="bk-cap-msg" style="font-size:.8rem;margin-right:8px;color:var(--ok);"></span>
+    </div>
+    <div class="rt-card">
+      <strong>🏷 الباقات والأسعار (بتظهر للمعلن في النموذج)</strong>
+      <div style="font-size:.78rem;color:var(--muted);margin:4px 0 8px;">سعر الأسبوع صفر = «حسب الاتفاق».</div>
+      <div id="bk-pkgs"></div>
+      <button class="btn btn-sm" onclick="savePackages()">💾 حفظ الباقات</button>
+      <span id="bk-pk-msg" style="font-size:.8rem;margin-right:8px;color:var(--ok);"></span>
+    </div>
+  </div>
+
   <div id="p-maint" class="panel">
     <h3 style="margin:0 0 10px;color:var(--brand);">🛠 الصيانة والنسخ الاحتياطي</h3>
     <div class="rt-card">
@@ -1240,6 +1316,7 @@ async function loadAdRequests() {
     const d = await adminApi("admin_ad_requests", {});
     if (!d.ok) return;
     adReqs = d.requests;
+    await loadBooking(true);
     renderAdRequests();
   } catch (e) {}
 }
@@ -1278,7 +1355,7 @@ function renderAdRequests() {
         <a class="btn btn-sm btn-ok" href="https://wa.me/${wa}?text=${waText}" target="_blank" rel="noopener" style="text-decoration:none;" data-id="${esc(r.ID)}" onclick="adReqContacted(this.dataset.id)">💬 واتساب</a>
       </div>
       ${r.Notes ? `<div style="margin-top:8px;font-size:.85rem;background:#1e293b;border-radius:10px;padding:8px;">📝 ${esc(r.Notes)}</div>` : ""}
-      <textarea class="adreq-note" id="adr-note-${esc(r.ID)}" rows="2" placeholder="ملاحظاتك الداخلية (مش بتظهر للمعلن)">${esc(r.AdminNote)}</textarea>
+      ${adReqBooking(r)}<textarea class="adreq-note" id="adr-note-${esc(r.ID)}" rows="2" placeholder="ملاحظاتك الداخلية (مش بتظهر للمعلن)">${esc(r.AdminNote)}</textarea>
       <div class="adreq-row">
         <button class="btn btn-sm btn-ghost" data-id="${esc(r.ID)}" onclick="saveAdReqNote(this.dataset.id)">💾 حفظ الملاحظة</button>
         ${Object.keys(AR_LABEL).map(k => `<button class="btn btn-sm ${k === "approved" ? "btn-ok" : (k === "rejected" ? "btn-warn" : "btn-ghost")}" data-id="${esc(r.ID)}" data-st="${k}" ${r.Status === k ? "disabled" : ""} onclick="setAdReqStatus(this.dataset.id, this.dataset.st)">${esc(AR_LABEL[k])}</button>`).join("")}
@@ -1328,7 +1405,8 @@ function adReqToAd(id) {
   document.getElementById("adf-cat").value = r.Category;
   document.getElementById("adf-phone").value = r.Phone;
   document.getElementById("adf-wa").value = r.Phone;
-  document.getElementById("adf-placement").value = /راعي/.test(r.Package) ? "trip" : "home";
+  document.getElementById("adf-placement").value = pkgPlacement(r.Package);
+  const rg = reqRange(r); if (rg) { document.getElementById("adf-start").value = rg[0]; document.getElementById("adf-end").value = rg[1]; }
   document.getElementById("adf-head").textContent = `➕ إعلان جديد من طلب ${r.ID} (${r.Package})`;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1463,6 +1541,158 @@ async function saveContact() {
   msg.style.color = e ? "#f87171" : "var(--ok)"; msg.textContent = e ? "⚠ " + e : "✅ اتحفظت";
 }
 
+
+/* ===== لوحة الأرقام والإيراد ===== */
+function fmtSec(s) { return s === null ? "—" : (s < 90 ? s + " ثانية" : Math.round(s / 60) + " دقيقة"); }
+async function loadDashboard() {
+  if (!ADMIN_KEY) return;
+  try {
+    const d = await adminApi("admin_dashboard", { days: Number(document.getElementById("dash-days").value) });
+    if (!d.ok) return;
+    renderDashboard(d);
+  } catch (e) {}
+  try {
+    const s = await apiGet("settings"), L = s.loyalty || {};
+    document.getElementById("lo-enabled").value = L.enabled === false ? "0" : "1";
+    document.getElementById("lo-bonus").value = L.referralBonus ?? 5; document.getElementById("lo-stamps").value = L.stampsForReward ?? 10;
+    document.getElementById("lo-reward").value = L.rewardAmount ?? 10; document.getElementById("lo-pct").value = L.maxDiscountPct ?? 50;
+  } catch (e) {}
+}
+function renderDashboard(d) {
+  const k = d.kpis;
+  const card = (v, l) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
+  document.getElementById("fn-pct").value = d.commissionPct;
+  document.getElementById("dash-kpis").innerHTML =
+    card(k.created, "طلبات") + card(`${k.completed} <small style="font-size:.7rem;">(${k.completionRate}%)</small>`, "مكتملة") +
+    card(`${k.cancelled + k.expired} <small style="font-size:.7rem;">(${k.cancelRate}%)</small>`, "ملغية / منتهية") + card(k.direct, "طلبات مباشرة") +
+    card(fmtSec(k.avgAcceptSec), "متوسط وقت قبول الطلب") + card(k.avgTripMin === null ? "—" : k.avgTripMin + " د", "متوسط مدة الرحلة") +
+    card(k.fares + " ج", "قيمة المشاوير المكتملة") + card(k.commission + " ج", `عمولة المنصة (${d.commissionPct}%)`) +
+    card(k.discounts + " ج", "خصومات ولاء مدفوعة") + card((d.adRevenue.month) + " ج", `إعلانات الشهر (الإجمالي ${d.adRevenue.total})`) +
+    card(k.avgRating === null ? "—" : k.avgRating + " ⭐", "متوسط التقييم");
+  const mx = Math.max(1, ...d.daily.map(x => x.created));
+  document.getElementById("dash-chart").innerHTML = d.daily.map((x, i) =>
+    `<div class="dc-col" title="${esc(x.day)}: ${x.created} طلب • ${x.completed} مكتمل • ${x.fares} ج"><div class="dc-bar" style="height:${Math.round(x.created / mx * 100)}%"><i style="height:${x.created ? Math.round(x.completed / x.created * 100) : 0}%"></i></div><span>${i % 5 === 0 ? esc(x.day.slice(5)) : ""}</span></div>`).join("");
+  const order = d.hours.map((v, h) => [h, v]).sort((p, q) => q[1] - p[1]).filter(x => x[1] > 0).slice(0, 3);
+  const peak = new Set(order.map(x => x[0]));
+  const hl = h => (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? "ص" : "م");
+  document.getElementById("dash-peaks").textContent = order.length ? "أعلى ٣ ساعات: " + order.map(x => `${hl(x[0])} (${x[1]} طلب)`).join(" • ") : "مفيش بيانات لسه.";
+  document.getElementById("dash-hours").innerHTML = d.hours.map((v, h) => `<div class="hr-cell ${peak.has(h) ? "peak" : ""}" title="${hl(h)}: ${v} طلب">${hl(h)}<br>${v}</div>`).join("");
+  document.getElementById("dash-drivers").innerHTML = d.drivers.length ? d.drivers.map(x => {
+    const bal = x.balance > 0 ? `<b style="color:#f87171;">عليه ${x.balance} ج</b>` : (x.balance < 0 ? `<b style="color:#4ade80;">ليه ${-x.balance} ج</b>` : "✔ متسوّى");
+    return `<tr><td>${esc(x.name)}<div style="font-size:.7rem;color:var(--muted);">${esc(x.user)}</div></td><td>${x.trips}</td><td>${x.fares} ج</td><td>${x.commissionDue} ج</td><td>${x.discountOwed} ج</td><td>${x.paid} ج</td><td>${bal}</td><td><button class="btn btn-sm btn-ghost" data-user="${esc(x.user)}" onclick="recordPayment(this.dataset.user)">💵 سجّل دفعة</button></td></tr>`;
+  }).join("") : `<tr><td colspan="8">مفيش سواقين.</td></tr>`;
+}
+async function recordPayment(user) {
+  const amt = prompt("المبلغ اللي السواق دفعه للإدارة (ج). اكتب رقم سالب لو إنت اللي دفعتله:", "");
+  if (amt === null) return;
+  const n = Number(amt);
+  if (!isFinite(n) || !n) { alert("اكتب رقم صحيح."); return; }
+  const note = prompt("ملاحظة (اختياري):", "") || "";
+  try { const d = await adminApi("admin_driver_payment", { driverUser: user, amount: n, note }); if (!d.ok) { alert(d.error || "تعذر التسجيل"); return; } } catch (e) { alert(netMsg(e)); return; }
+  loadDashboard();
+}
+async function saveFinanceLoyalty() {
+  const msg = document.getElementById("fn-msg");
+  const e1 = await saveSettingRemote("finance", { commissionPct: Number(document.getElementById("fn-pct").value) });
+  const e2 = await saveSettingRemote("loyalty", { enabled: document.getElementById("lo-enabled").value === "1", referralBonus: Number(document.getElementById("lo-bonus").value),
+    stampsForReward: Number(document.getElementById("lo-stamps").value), rewardAmount: Number(document.getElementById("lo-reward").value), maxDiscountPct: Number(document.getElementById("lo-pct").value) });
+  msg.style.color = (e1 || e2) ? "#f87171" : "var(--ok)"; msg.textContent = (e1 || e2) ? "⚠ " + (e1 || e2) : "✅ اتحفظت";
+  if (!e1 && !e2) loadDashboard();
+}
+
+/* ===== حجز المساحات الإعلانية ===== */
+const DEFAULT_PKGS = [{ name: "باقة البداية", placement: "home", priceWeek: 0, desc: "بانر دوار في الصفحة الرئيسية" }, { name: "باقة الانتشار", placement: "home", priceWeek: 0, desc: "بانر دوار + أولوية في العرض" }, { name: "راعي الرحلة", placement: "trip", priceWeek: 0, desc: "ثابت في شاشة الرحلة" }];
+let bookingData = null, bookingPkgs = DEFAULT_PKGS, bookingAt = 0;
+async function loadBooking(quiet) {
+  if (!ADMIN_KEY) return;
+  if (quiet && bookingData && Date.now() - bookingAt < 60000) return;
+  try {
+    const [av, st] = await Promise.all([adminApi("admin_ad_availability", { days: 60 }), apiGet("settings")]);
+    if (av.ok) { bookingData = av; bookingAt = Date.now(); }
+    if (st && Array.isArray(st.ad_packages) && st.ad_packages.length) bookingPkgs = st.ad_packages;
+  } catch (e) {}
+  if (!quiet) renderBooking();
+}
+function renderBooking() {
+  const d = bookingData; if (!d) return;
+  document.getElementById("bk-cap-home").value = d.capacity.home; document.getElementById("bk-cap-trip").value = d.capacity.trip;
+  const row = (p, label) => {
+    let h = `<strong>${label}</strong> <span style="color:var(--muted);font-size:.75rem;">(الحد الأقصى ${d.capacity[p]} في اليوم)</span><div class="bk-row">`, lastMon = "";
+    d.days.forEach((day, i) => {
+      const used = d.used[p][i], cap = d.capacity[p], cls = used >= cap ? "full" : (used > 0 ? "part" : "free");
+      if (day.slice(0, 7) !== lastMon) { lastMon = day.slice(0, 7); h += `<div class="bk-mon">${esc(lastMon)}</div>`; }
+      h += `<div class="bk-cell ${cls}" title="${esc(day)} — ${used}/${cap}${d.names[p][i].length ? "\n" + esc(d.names[p][i].join("، ")) : ""}">${esc(day.slice(8))}</div>`;
+    });
+    return h + "</div>";
+  };
+  document.getElementById("bk-grid").innerHTML = row("home", "🏠 البانر الدوار (الرئيسية)") + row("trip", "🛺 راعي شاشة الرحلة");
+  const list = bookingPkgs.slice(); while (list.length < 4) list.push({ name: "", placement: "home", priceWeek: 0, desc: "" });
+  document.getElementById("bk-pkgs").innerHTML = list.slice(0, 4).map((p, i) => `<div class="pk-row">
+    <input type="text" id="pk-${i}-name" placeholder="اسم الباقة" value="${esc(p.name)}" />
+    <select id="pk-${i}-pl"><option value="home" ${p.placement === "home" ? "selected" : ""}>الرئيسية</option><option value="trip" ${p.placement === "trip" ? "selected" : ""}>شاشة الرحلة</option><option value="both" ${p.placement === "both" ? "selected" : ""}>الاتنين</option></select>
+    <input type="number" id="pk-${i}-price" placeholder="سعر الأسبوع" value="${esc(p.priceWeek || 0)}" />
+    <input type="text" id="pk-${i}-desc" placeholder="وصف قصير" value="${esc(p.desc || "")}" /></div>`).join("");
+}
+async function saveCapacity() {
+  const msg = document.getElementById("bk-cap-msg");
+  const e = await saveSettingRemote("ad_capacity", { home: Number(document.getElementById("bk-cap-home").value), trip: Number(document.getElementById("bk-cap-trip").value) });
+  msg.style.color = e ? "#f87171" : "var(--ok)"; msg.textContent = e ? "⚠ " + e : "✅ اتحفظت";
+  if (!e) { bookingAt = 0; await loadBooking(); }
+}
+async function savePackages() {
+  const msg = document.getElementById("bk-pk-msg"), list = [];
+  for (let i = 0; i < 4; i++) {
+    const name = document.getElementById(`pk-${i}-name`).value.trim();
+    if (name) list.push({ name, placement: document.getElementById(`pk-${i}-pl`).value, priceWeek: Number(document.getElementById(`pk-${i}-price`).value) || 0, desc: document.getElementById(`pk-${i}-desc`).value.trim() });
+  }
+  if (!list.length) { alert("اكتب باقة واحدة على الأقل."); return; }
+  const e = await saveSettingRemote("ad_packages", list);
+  msg.style.color = e ? "#f87171" : "var(--ok)"; msg.textContent = e ? "⚠ " + e : "✅ اتحفظت وبتظهر للمعلنين";
+  if (!e) bookingPkgs = list;
+}
+function pkgOf(name) { return bookingPkgs.find(x => x.name === name); }
+function pkgPlacement(name) { const p = pkgOf(name); return p ? p.placement : (/راعي/.test(name) ? "trip" : "home"); }
+function reqRange(r) {
+  if (!r.StartDate) return null;
+  const s = new Date(r.StartDate + "T12:00:00Z"), e = new Date(s.getTime() + (r.Weeks * 7 - 1) * 86400000);
+  return [r.StartDate, e.toISOString().slice(0, 10)];
+}
+function adReqBooking(r) {
+  const rg = reqRange(r), p = pkgOf(r.Package), pl = pkgPlacement(r.Package);
+  let avail = "";
+  if (rg && bookingData) {
+    const places = pl === "both" ? ["home", "trip"] : [pl], full = new Set(); let beyond = false;
+    rg.forEach(() => {});
+    if (rg[1] > bookingData.days[bookingData.days.length - 1]) beyond = true;
+    bookingData.days.forEach((day, i) => { if (day >= rg[0] && day <= rg[1]) places.forEach(q => { if (bookingData.used[q][i] >= bookingData.capacity[q]) full.add(day); }); });
+    avail = full.size ? `<span class="adreq-pill" style="border-color:#ef4444;color:#fecaca;">⚠ ممتلئ أيام: ${esc([...full].slice(0, 4).join("، "))}${full.size > 4 ? "…" : ""}</span>` : `<span class="adreq-pill" style="border-color:#22c55e;color:#bbf7d0;">✅ متاح${beyond ? " (جزء من المدة بعيد عن الجدول)" : ""}</span>`;
+  }
+  const hint = p && p.priceWeek ? ` (حسب الباقة: ${p.priceWeek * r.Weeks} ج)` : "";
+  return `<div class="adreq-row"><span class="adreq-pill">📅 ${rg ? `من ${esc(rg[0])} لحد ${esc(rg[1])} (${r.Weeks} أسبوع)` : "التواريخ: لسه محددش"}</span>${avail}</div>
+      <div class="adreq-row"><input type="number" id="adr-price-${esc(r.ID)}" value="${esc(r.Price || "")}" placeholder="السعر ج${esc(hint)}" style="width:170px;" />
+        <label style="display:flex;align-items:center;gap:4px;font-size:.84rem;"><input type="checkbox" id="adr-paid-${esc(r.ID)}" ${r.Paid === "paid" ? "checked" : ""} style="width:auto;" /> ✅ مدفوع</label>
+        <button class="btn btn-sm" data-id="${esc(r.ID)}" onclick="saveAdReqMoney(this.dataset.id)">💾 السعر والدفع</button></div>
+      `;
+}
+async function saveAdReqMoney(id) {
+  const price = Number(document.getElementById("adr-price-" + id).value) || 0, paid = document.getElementById("adr-paid-" + id).checked;
+  try { const d = await adminApi("update_ad_request", { id, price, paid }); if (!d.ok) { alert(d.error || "تعذر الحفظ"); return; } } catch (e) { alert(netMsg(e)); return; }
+  await loadAdRequests();
+}
+
+/* ===== QR السواق ===== */
+function showDriverQrAdmin(idx) {
+  const d = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS)[idx];
+  if (!d) return;
+  if (typeof qrcode === "undefined") { alert("المكتبة لسه بتتحمّل — جرّب بعد ثواني."); return; }
+  const url = new URL("index.html", location.href).href.split("?")[0] + "?d=" + encodeURIComponent(d.user);
+  const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+  document.getElementById("qr-img").src = qr.createDataURL(8, 3);
+  document.getElementById("qr-name").textContent = `${d.name}${d.plate ? " • لوحة " + d.plate : ""}`;
+  document.getElementById("qr-link").textContent = url;
+  document.getElementById("qr-modal").classList.add("open");
+}
+
 async function testPush(idx) {
   const drvs = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS);
   if (!drvs[idx]) return;
@@ -1528,6 +1758,7 @@ function renderDriversTable() {
           <button class="btn btn-sm btn-ghost" onclick="editDriver(${i})">تعديل</button>
           <button class="btn btn-sm btn-ghost" onclick="resetDriverPassword(${i})">🔑 كلمة السر</button>
           <button class="btn btn-sm btn-ghost" onclick="testPush(${i})">🔔 اختبار</button>
+          <button class="btn btn-sm btn-ghost" onclick="showDriverQrAdmin(${i})">🔳 QR</button>
           <button class="btn btn-sm ${d.status === 'مجمد' ? 'btn-ok' : 'btn-warn'}" onclick="toggleFreezeDriver(${i})">
             ${d.status === 'مجمد' ? 'فك التجميد' : 'تجميد'}
           </button>
@@ -1586,7 +1817,7 @@ function saveSponsorSettings() {}
 
 /* ===== الإعلانات (v8) ===== */
 const PROMPT_KEY = "abukabir_prompts_v8";
-let adStats = {};
+let adStats = {}, adKeys = {};
 let adDraft = { image: "", logo: "" };
 function adToday() { return new Date().toLocaleDateString("en-CA"); }
 function adState(a) {
@@ -1635,7 +1866,7 @@ function renderAdminAds() {
 async function loadAdStats() {
   try {
     const d = await adminApi("admin_ad_stats", {});
-    if (d.ok) adStats = d.stats || {};
+    if (d.ok) { adStats = d.stats || {}; adKeys = d.keys || {}; }
   } catch (e) {}
   renderAdminAds();
 }
@@ -1732,7 +1963,8 @@ function copyAdReport(i) {
   const ctr = st.views ? ((st.clicks / st.views) * 100).toFixed(1) : "0.0";
   const txt = `📊 تقرير إعلان "${a.title || "إعلانك"}" — أبوكبير أسهل بكتير\n` +
     `الفترة: ${a.start || "من بداية الإعلان"} ← ${a.end || adToday()}\n` +
-    `👁 مرات الظهور: ${st.views}\n👆 الضغطات (اتصال / واتساب / وصّلني): ${st.clicks}\nنسبة التفاعل: ${ctr}%`;
+    `👁 مرات الظهور: ${st.views}\n👆 الضغطات (اتصال / واتساب / وصّلني): ${st.clicks}\nنسبة التفاعل: ${ctr}%` +
+    (adKeys[a.id] ? `\n🔗 تتابع أرقامك لحظة بلحظة: ${new URL("report.html", location.href).href.split("?")[0]}?a=${a.id}&k=${adKeys[a.id]}` : "");
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(
     () => alert("تم نسخ التقرير — ابعته للمعلن على واتساب."), () => prompt("انسخ التقرير:", txt));
 }
@@ -1942,5 +2174,15 @@ function renderOrders(orders) {
   }).join("");
 }
 </script>
+<div class="qr-modal" id="qr-modal">
+  <div class="qr-box">
+    <div class="nm" id="qr-name"></div>
+    <img id="qr-img" alt="QR" />
+    <div class="hint">اطبعه وحطه على التوكتوك — العميل يمسحه ويطلب السواق ده على طول</div>
+    <div class="hint" id="qr-link"></div>
+    <button type="button" onclick="window.print()">🖨 اطبع</button>
+    <button type="button" style="background:#e2e8f0;color:#0f172a;" onclick="document.getElementById('qr-modal').classList.remove('open')">إغلاق</button>
+  </div>
+</div>
 </body>
 </html>

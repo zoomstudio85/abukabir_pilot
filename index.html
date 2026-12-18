@@ -363,6 +363,9 @@
   .legal-note { text-align: center; font-size: .74rem; color: #64748b; margin-top: 8px; }
   .legal-note a, .legal-foot a { color: #475569; }
   .legal-foot { text-align: center; font-size: .78rem; padding: 6px 0 90px; }
+
+  .loy-card { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 2px solid #f59e0b; border-radius: 18px; padding: 14px; margin-bottom: 12px; line-height: 2; }
+  .loy-card .btn-share { width: 100%; margin-top: 8px; background: #16a34a; color: #fff; border: 0; border-radius: 14px; padding: 14px; font-size: 1.05rem; font-weight: 900; cursor: pointer; font-family: inherit; }
 </style>
 </head>
 <body>
@@ -476,6 +479,7 @@
         <span id="price-preview" style="color:var(--brand-dark);font-weight:800;">الأجرة الاسترشادية: 20 ج</span>
       </div>
       <div id="drivers-list"></div>
+      <div id="credit-line" class="presence" style="display:none;"></div>
       <div id="presence-line" class="presence"></div>
       <button type="button" class="btn-primary" id="confirm-btn" onclick="submitOrder()">🚀 اطلب دلوقتي</button>
       <div id="order-feedback" style="margin-top:10px;font-size:.86rem;font-weight:700;text-align:center;"></div>
@@ -587,6 +591,11 @@
   </section>
 
   <section id="tab-city" class="tab-panel">
+    <div class="loy-card" id="loyalty-box" style="display:none;">
+      <div style="font-weight:900;font-size:1.05rem;">🎁 هداياك في أبوكبير</div>
+      <div id="loyalty-card"></div>
+      <button type="button" class="btn-share" onclick="shareReferral()">📲 ابعت لصاحبك وإنتو الاتنين تكسبوا</button>
+    </div>
     <div class="card">
       <div class="section-title">💼 ليه الإعلان في "أبوكبير أسهل بكتير" بيجيب زباين بجد؟</div>
       <p style="font-size:.83rem;color:#475569;margin:0 0 10px;">
@@ -619,6 +628,11 @@
         <option value="باقة الانتشار">باقة الانتشار</option>
         <option value="راعي الرحلة">راعي الرحلة</option>
       </select>
+      <label style="font-size:.8rem;color:#64748b;">عايز الإعلان يبدأ إمتى؟ ولمدة كام أسبوع؟</label>
+      <div style="display:flex;gap:8px;">
+        <input type="date" id="ad-biz-start" style="flex:1;" />
+        <select id="ad-biz-weeks" style="flex:1;"><option value="1">أسبوع</option><option value="2">أسبوعين</option><option value="3">٣ أسابيع</option><option value="4">شهر</option><option value="8">شهرين</option><option value="12">٣ شهور</option></select>
+      </div>
       <textarea id="ad-biz-offer" rows="2" placeholder="اكتب عرضك للعملاء (مثال: خصم 15% أو توصيل مجاني)..."></textarea>
       <button type="button" class="btn-primary" onclick="submitAdRequest()">إرسال طلب الإعلان</button>
       <div id="ad-req-msg" style="margin-top:8px;font-size:.84rem;font-weight:700;color:var(--ok);"></div>
@@ -966,6 +980,7 @@ async function syncDriversFromRemote() {
     saveStore(STORAGE_KEYS.drivers, mapped);   /* مصدر الحقيقة هو السيرفر */
     renderDrivers();
     renderRadarPins();
+    applyFavorite();
   } catch (e) {}
 }
 
@@ -978,6 +993,7 @@ async function loadSettings() {
     if (s.prompts) { saveStore(PROMPTS_KEY, s.prompts); Object.values(s.prompts).forEach(u => { if (u) voiceObjectUrl(u).catch(() => {}); }); }
     if (s.sponsor) saveStore(STORAGE_KEYS.sponsor, s.sponsor);
     if (Array.isArray(s.directory)) { saveStore(DIR_KEY, s.directory); renderDirectory(); }
+    if (Array.isArray(s.ad_packages) && s.ad_packages.length) fillAdPackages(s.ad_packages);
     applyPricingLabels();
     applySponsorBanner();
     rebuildAds();
@@ -1585,6 +1601,66 @@ function speakTripStatus() {
   const s = window.__lastStatus || "";
   if (STAGE_PROMPT[s]) speakStage(s); else speakGuide("waiting");
 }
+
+/* ===== الولاء والإحالة والسواق المفضل (v15) ===== */
+const CID_KEY = "abk_cid_v15", REF_KEY = "abk_ref_v15", FAV_KEY = "abk_fav_driver_v15";
+function getCid() {
+  let c = "";
+  try { c = localStorage.getItem(CID_KEY) || ""; } catch (e) {}
+  if (!/^[a-z0-9]{16,40}$/.test(c)) {
+    const a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a);
+    c = Array.from(a, b => b.toString(36).padStart(2, "0")).join("").slice(0, 24);
+    try { localStorage.setItem(CID_KEY, c); } catch (e) {}
+  }
+  return c;
+}
+(function readUrlParams() {
+  const q = new URLSearchParams(location.search);
+  const ref = (q.get("ref") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  try { if (ref && !localStorage.getItem(REF_KEY)) localStorage.setItem(REF_KEY, ref); } catch (e) {}
+  const d = q.get("d");
+  if (d && /^@[A-Za-z0-9_]{3,30}$/.test(d)) { try { localStorage.setItem(FAV_KEY, d); } catch (e) {} window.__favFromUrl = d; }
+})();
+function refCode() { try { return localStorage.getItem(REF_KEY) || ""; } catch (e) { return ""; } }
+let loyaltyData = null;
+async function loadLoyalty() {
+  try { const d = await apiPost("customer_info", { cid: getCid() }); if (d.ok) { loyaltyData = d; renderLoyalty(); } } catch (e) {}
+}
+function renderLoyalty() {
+  const d = loyaltyData, line = document.getElementById("credit-line"), box = document.getElementById("loyalty-box");
+  if (!d || !d.enabled) { if (line) line.style.display = "none"; if (box) box.style.display = "none"; return; }
+  line.style.display = d.credit > 0 ? "block" : "none";
+  line.textContent = `🎁 رصيدك ${d.credit} ج — هيتخصم تلقائي من رحلتك الجاية`;
+  box.style.display = "block";
+  const dots = Array.from({ length: d.stampsNeeded }, (_, i) => i < d.stamps ? "●" : "○").join(" ");
+  document.getElementById("loyalty-card").innerHTML = `رصيدك: <b>${d.credit} ج</b><br>بطاقة الولاء: <span style="letter-spacing:3px;color:#d97706;">${dots}</span><br><span style="font-size:.78rem;color:#64748b;">كل ${d.stampsNeeded} رحلات = ${d.rewardAmount} ج هدية • وصاحبك اللي تدعيه: ${d.referralBonus} ج ليك وله بعد أول رحلة</span>`;
+}
+async function shareReferral() {
+  if (!loyaltyData) await loadLoyalty();
+  const d = loyaltyData; if (!d || !d.code) return;
+  const link = new URL("index.html", location.href).href.split("?")[0] + "?ref=" + d.code;
+  const text = `جرّب «أبوكبير أسهل بكتير» — اطلب توكتوك بالصوت من غير كتابة. استخدم رابطي وإنت وأنا هنكسب ${d.referralBonus} ج بعد أول رحلة:\n${link}`;
+  try { if (navigator.share) { await navigator.share({ title: "أبوكبير أسهل بكتير", text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+function applyFavorite() {
+  let fav = ""; try { fav = localStorage.getItem(FAV_KEY) || ""; } catch (e) {}
+  if (!fav || window.__favApplied) return;
+  const dv = loadStore(STORAGE_KEYS.drivers, DEFAULT_DRIVERS).find(x => x.user.toLowerCase() === fav.toLowerCase() && (x.status || "نشط") === "نشط");
+  if (!dv) return;
+  window.__favApplied = true;
+  const key = Object.keys(VEH_LABEL).find(k => VEH_LABEL[k] === dv.vehicle);
+  const card = key && document.getElementById("vbtn-" + key);
+  if (card && !card.classList.contains("locked")) selectVehicle(card);
+  pickDriver(dv.user);
+  if (window.__favFromUrl) { speakFallback("تم اختيار سواقك " + (dv.name || "")); window.__favFromUrl = ""; }
+}
+function fillAdPackages(list) {
+  const sel = document.getElementById("ad-biz-pkg");
+  if (!sel || !list.length) return;
+  sel.innerHTML = list.map(p => `<option value="${esc(p.name)}">${esc(p.name)} — ${p.priceWeek ? esc(p.priceWeek) + " ج/أسبوع" : "حسب الاتفاق"}</option>`).join("");
+}
+
 function onLessonsToggle() {
   const on = document.getElementById("lessons-only").checked;
   document.querySelectorAll(".vcard").forEach(c => c.classList.toggle("locked", on && c.dataset.key !== "toktok"));
@@ -1774,7 +1850,8 @@ async function submitOrder() {
     pickupLat: pickupGPS ? pickupGPS.lat : "", pickupLng: pickupGPS ? pickupGPS.lng : "",
     dropoffLat: dropGPS ? dropGPS.lat : "", dropoffLng: dropGPS ? dropGPS.lng : "",
     pickupAudio: pickupVoiceData, dropoffAudio: dropoffVoiceData,
-    payment: getSelectedPayment(), price: price + " ج"
+    payment: getSelectedPayment(), price: price + " ج",
+    cid: getCid(), ref: refCode()
   };
 
   try {
@@ -1850,6 +1927,8 @@ async function pollOrderState() {
   } catch (e) { return; }
   if (!order) return;
   window.__lastOrder = order;
+  const pn = document.getElementById("pay-note") || (() => { const el = document.createElement("div"); el.id = "pay-note"; el.className = "presence"; document.getElementById("trip-driver-info").insertAdjacentElement("afterend", el); return el; })();
+  if (order.Discount > 0 && order.PayNow !== "") { pn.style.display = "block"; pn.textContent = `🎁 خصم ${order.Discount} ج من رصيدك — هتدفع ${order.PayNow} ج بدل ${order.Price}`; } else pn.style.display = "none";
 
   const st = String(order.Status || "");
   const cancelBtn = document.getElementById("cancel-order-btn");
@@ -1954,6 +2033,7 @@ async function pollOrderState() {
   checkRouteReply(order);
 
   const isCompleted = st === "completed";
+  if (isCompleted && window.__loyaltyFor !== order.ID) { window.__loyaltyFor = order.ID; setTimeout(loadLoyalty, 1500); }
   document.getElementById("new-trip-btn").style.display = isCompleted ? "block" : "none";
   document.getElementById("share-parent-btn").style.display = ["assigned", "arrived", "in_progress"].includes(st) ? "inline-flex" : "none";
   if (isCompleted && order.Rating) { try { localStorage.removeItem(CUR_KEY); } catch (e) {} }
@@ -2109,6 +2189,7 @@ async function submitTripRatingModal() {
     }
   } catch (e) { alert(netMsg(e)); return; }
 
+  if (selectedModalStars >= 4 && window.__lastOrder && window.__lastOrder.DriverUser) { try { localStorage.setItem(FAV_KEY, window.__lastOrder.DriverUser); } catch (e) {} }   /* السواق اللي اتقيّم ٤+ بقى مفضّل */
   closeModal("rating-modal");
   document.getElementById("manual-rate-btn").style.display = "none";
   alert("شكراً لتقييمك! تم حفظ تقييمك وملاحظتك في ملف السائق بنجاح.");
@@ -2220,7 +2301,7 @@ async function submitAdRequest() {
   if (!/^01[0125][0-9]{8}$/.test(ph)) { alert("رقم الموبايل غير صحيح — مثال: 01012345678"); return; }
   msg.style.color = "var(--muted)"; msg.textContent = "جاري إرسال طلبك...";
   try {
-    const data = await apiPost("submit_ad_request", { business: biz, phone: ph, category: cat, package: pkg, notes });
+    const data = await apiPost("submit_ad_request", { business: biz, phone: ph, category: cat, package: pkg, notes, startDate: (document.getElementById("ad-biz-start").value || ""), weeks: Number(document.getElementById("ad-biz-weeks").value) || 1 });
     if (!data.ok) throw new Error(data.error || "تعذر إرسال الطلب");
     msg.style.color = "var(--ok)";
     msg.textContent = `✅ وصل طلبك يا "${biz}" (رقم ${data.id}) — هنتواصل معاك على الموبايل قريب.`;
@@ -2239,6 +2320,8 @@ setInterval(syncDriversFromRemote, 60000);
 setInterval(adFlush, 15000);
 loadPresence();
 setInterval(loadPresence, 30000);
+loadLoyalty();
+setInterval(loadLoyalty, 120000);
 ensureOrderMap();
 setInterval(() => { if (document.getElementById("tab-order").classList.contains("active")) loadNearDrivers(); }, 20000);
 resumeActiveTrip();
